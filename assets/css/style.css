@@ -221,7 +221,10 @@ body{background:#e9d9b8;font-family:var(--serif)}
 .header-bread .eth{font-size:15px;color:rgb(136,20,34)}
 .header-bread .hb-latin{font-weight:600;font-size:16.5px}
 .header-bread .hb-theme{font-size:13.5px;color:var(--ink-soft);font-style:italic}
-.wordmark .latin{letter-spacing:2.5px}
+.brand{text-align:center}
+.wordmark{text-align:center}
+.wordmark .latin{letter-spacing:.2em;padding-left:.2em;line-height:.95}
+.wordmark .eth{letter-spacing:.12em;padding-left:.12em;margin-top:4px;line-height:1.15}
 .glory{text-transform:none;letter-spacing:.3px;font-weight:600;font-style:italic;font-size:15.5px}
 .get-app{margin:0 0 16px;text-align:center}
 .get-app a{display:block;background:rgb(124,27,11);color:#fdf3e7;text-decoration:none;border-radius:10px;

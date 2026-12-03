@@ -6,11 +6,12 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 @media(min-width:700px){.app{margin:18px auto;border-radius:14px}}
 
 /* Header (mockup: logo left, wordmark + glory centre, Today's Bread right) */
-.app-header{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center}
-.header-logo{width:76px;height:76px;border-radius:16px;display:block}
-.wordmark{margin:0;font-size:34px;font-weight:600;letter-spacing:2.5px;line-height:1}
-.wordmark-eth{margin:2px 0 0;font-size:16px}
-.glory{margin:5px 0 0;font-size:13.5px;font-style:italic;color:var(--ink-soft);line-height:1.3}
+.app-header{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center}
+.header-logo{width:72px;height:72px;border-radius:15px;display:block}
+.brand{text-align:center;min-width:0}
+.wordmark{margin:0;font-size:32px;font-weight:600;line-height:.95;letter-spacing:.2em;padding-left:.2em}
+.wordmark-eth{margin:4px 0 0;font-size:15px;line-height:1.15;letter-spacing:.14em;padding-left:.14em;color:var(--ink)}
+.glory{margin:5px 0 0;font-size:12.5px;font-style:italic;color:var(--ink-soft);line-height:1.25;text-align:center}
 .header-bread{text-align:right;border-left:1.5px solid var(--gold-soft);padding-left:11px}
 .header-bread p{margin:0}
 .header-bread .eth{font-size:15px;color:var(--pom)}
