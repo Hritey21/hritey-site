@@ -249,6 +249,22 @@
   })();
 
   // ---- Share -------------------------------------------------------------
+  // Pomegranate logo for the share canvases: a dedicated same-origin copy,
+  // preloaded so a card never depends on the header <img> being ready, and
+  // drawn round (clipped) like the header logo. Same-origin, so the canvas
+  // stays untainted and toBlob/toDataURL keep working.
+  var cardLogo = new Image();
+  var cardLogoReady = new Promise(function (res) {
+    cardLogo.onload = function () { res(true); };
+    cardLogo.onerror = function () { res(false); };
+  });
+  cardLogo.src = 'assets/img/logo-pomegranate-512.jpg';
+  function drawCardLogo(x, cx, y, size) {
+    var img = (cardLogo.complete && cardLogo.naturalWidth) ? cardLogo : document.querySelector('.header-logo');
+    if (!img || !img.complete || !img.naturalWidth) return false;
+    x.save(); x.beginPath(); x.arc(cx, y + size / 2, size / 2, 0, Math.PI * 2); x.clip();
+    x.drawImage(img, cx - size / 2, y, size, size); x.restore(); return true;
+  }
   function shareText(day, theme) {
     var head = 'Today’s Bread' + (theme ? '\nThis week: ' + theme : '');
     return head + '\n\n' + day.verses.map(function (v) { return v.ref + ' — ' + v.text; }).join('\n\n');
@@ -263,6 +279,20 @@
     $('share-x').href = 'https://x.com/intent/post?text=' + enc(xText) + '&url=' + enc(SITE);
     if ($('share-facebook')) $('share-facebook').href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(SITE);
     $('share-telegram').href = 'https://t.me/share/url?url=' + enc(SITE) + '&text=' + enc(full);
+    var copyBtn = $('copy-link');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      var url = SITE + '/';
+      function done() { var s = $('share-status'); if (s) s.textContent = 'Link copied: ' + url; }
+      function fallback() {
+        var ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+        ta.select(); ta.setSelectionRange(0, ta.value.length);
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+        ta.remove(); var s = $('share-status'); if (s) s.textContent = ok ? ('Link copied: ' + url) : url;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(fallback);
+      else fallback();
+    });
     setupPicture(day, theme, full);
   }
 
@@ -286,9 +316,8 @@
     x.strokeStyle = '#e2d7c6'; x.lineWidth = 3;
     x.strokeRect(36, 36, W - 72, H - 72);
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    var theo = document.querySelector('.header-logo');
     var y = 110;
-    if (theo && theo.complete && theo.naturalWidth) { x.drawImage(theo, W / 2 - 42, y, 84, 84); y += 84 + 70; }
+    if (drawCardLogo(x, W / 2, y, 96)) { y += 96 + 62; } else { y += 40; }
     x.fillStyle = INK; x.font = '600 64px ' + SERIF;
     x.fillText('Today’s Bread', W / 2, y); y += 50;
     if (theme) {
@@ -339,8 +368,7 @@
     x.strokeStyle = '#881422'; x.lineWidth = 2; x.strokeRect(52, 52, W - 104, H - 104);
     x.textAlign = 'center'; x.fillStyle = '#381e14';
     var y = 58;
-    var logo = document.querySelector('.header-logo');
-    if (logo && logo.complete && logo.naturalWidth) { x.drawImage(logo, W / 2 - 48, y, 96, 96); y += 96 + 62; } else { y += 56; }
+    if (drawCardLogo(x, W / 2, y, 110)) { y += 110 + 54; } else { y += 56; }
     x.font = '600 58px ' + SERIF; x.fillText('HRITEY', W / 2, y); y += 46;
     x.font = '600 40px ' + SERIF; x.fillStyle = '#881422'; x.fillText("Today's Bread", W / 2, y); y += 40;
     if (theme) { x.font = 'italic 600 30px ' + SERIF; x.fillStyle = '#6e5138'; x.fillText('This week: ' + theme, W / 2, y); y += 84; }
@@ -364,42 +392,74 @@
   }
   function setupPicture(day, theme, text) {
     var btn = $('share-picture');
+    var status = $('share-status');
     var side = day.side || '';
-    var canShareFiles = false;
-    try {
-      canShareFiles = !!(navigator.canShare && window.File &&
-        navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 't.png', { type: 'image/png' })] }));
-    } catch (e) { canShareFiles = false; }
-    btn.textContent = canShareFiles ? 'Share as picture' : 'Save picture';
-    btn.hidden = false;
-    btn.addEventListener('click', function () {
-      var logoEl = document.querySelector('.header-logo');
-      var imgReady = (logoEl && !logoEl.complete)
-        ? new Promise(function (res) { logoEl.onload = logoEl.onerror = res; })
-        : Promise.resolve();
-      var fontsReady = document.fonts && document.fonts.load ?
+    var NAME = 'hritey-todays-bread.png';
+    // The PNG File is generated up front (and regenerated when a quiz score
+    // lands), so the tap handler can call navigator.share synchronously,
+    // with ONLY the file: no title/text/url alongside. On iOS that keeps
+    // "Save Image" in the sheet and gives the image its best chance of a
+    // thumbnail; any other failure falls back to saving the picture.
+    var preparedFile = null, preparedURL = null;
+    function setStatus(t) { if (status) status.textContent = t; }
+    function canShareFile(f) {
+      try { return !!(f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); }
+      catch (e) { return false; }
+    }
+    function renderCanvas() {
+      var ls = window.HRITEY.lastScore;
+      return ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
+    }
+    function prepare() {
+      var fontsReady = (document.fonts && document.fonts.load) ?
         Promise.all([document.fonts.load('600 64px "Cormorant Garamond"'), document.fonts.load('italic 400 40px "Cormorant Garamond"')]) :
         Promise.resolve();
-      Promise.all([fontsReady, imgReady]).then(function () {
-        var ls = window.HRITEY.lastScore;
-        var c = ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
-        c.toBlob(function (blob) {
-          if (!blob) return;
-          var name = 'hritey-todays-bread.png';
-          if (canShareFiles) {
-            var file = new File([blob], name, { type: 'image/png' });
-            navigator.share({ files: [file], title: 'Today’s Bread', text: text + '\n\n' + SITE })
-              .catch(function () { /* user cancelled */ });
-          } else {
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = name;
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-          }
-        }, 'image/png');
+      var waited = Promise.race([
+        Promise.all([fontsReady, cardLogoReady]),
+        new Promise(function (res) { setTimeout(res, 2500); })
+      ]);
+      return waited.then(function () {
+        var c = renderCanvas();
+        return new Promise(function (res) {
+          if (!c.toBlob) { res(); return; }
+          c.toBlob(function (blob) {
+            if (blob) {
+              try { preparedFile = new File([blob], NAME, { type: 'image/png', lastModified: Date.now() }); }
+              catch (e) { preparedFile = null; }
+              if (preparedURL) URL.revokeObjectURL(preparedURL);
+              preparedURL = URL.createObjectURL(blob);
+            }
+            res();
+          }, 'image/png');
+        });
       });
+    }
+    function download() {
+      var a = document.createElement('a');
+      a.href = preparedURL || renderCanvas().toDataURL('image/png');
+      a.download = NAME;
+      document.body.appendChild(a); a.click(); a.remove();
+      setStatus('Picture saved. Your score stays private unless you share it.');
+    }
+    function sharePrepared() {
+      if (!canShareFile(preparedFile)) return false;
+      try {
+        var p = navigator.share({ files: [preparedFile] });
+        if (p && p.catch) p.catch(function (err) {
+          if (err && err.name !== 'AbortError' && err.name !== 'InvalidStateError') download();
+        });
+      } catch (e) { download(); }
+      return true;
+    }
+    btn.textContent = 'Share as picture';
+    btn.hidden = false;
+    prepare();
+    btn.addEventListener('click', function () {
+      if (sharePrepared()) return;
+      if (preparedFile || preparedURL) { download(); return; }
+      prepare().then(function () { if (!sharePrepared()) download(); });
     });
+    window.HRITEY.refreshSharePicture = prepare;
     window.HRITEY.drawCard = function () { return drawCard(day, theme, side); };
     window.HRITEY.drawScoreCanvas = function (score, total) { return drawScoreCanvas(day, theme, score, total); };
   }
@@ -479,6 +539,7 @@
       window.HRITEY.lastScore = { score: score, total: qs.length };
       var picBtn = $('share-picture');
       if (picBtn) picBtn.textContent = 'Share my score card';
+      if (window.HRITEY.refreshSharePicture) window.HRITEY.refreshSharePicture();
       quiz.appendChild(el('p', 'score', 'You got ' + score + ' of ' + qs.length + '.'));
       quiz.appendChild(el('p', 'sub', score === qs.length ? 'Well done! Glory to God.' : 'Read the verses again and return tomorrow.'));
       if (nextSide) {

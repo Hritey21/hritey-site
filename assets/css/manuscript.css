@@ -23,14 +23,17 @@ html[data-church="malankara"]{--accent:#8a6d1f}
 
 .eth{font-family:var(--eth);font-weight:500}
 
-/* Decorative side borders in the wide-screen margins (site + app).
-   Low contrast, one pattern per church in the daily rotation (data-church,
-   also used for --accent). Hidden below 900px, where there are no margins. */
+/* Decorative side panels in the wide-screen margins (site + app): one wide
+   continuous pomegranate vine per side, scaled up as a single panel (never
+   tiled), softened under a warm parchment wash so it frames the page gently.
+   Hidden below 900px, where there are no margins. */
 @media (min-width:900px){
   :root{--vine-w:clamp(28px,3.2vw,52px)}
   body::before,body::after{content:"";position:fixed;top:0;bottom:0;z-index:0;pointer-events:none;
-    width:50vw;opacity:.96;
-    background-color:rgb(245,228,196);background-image:url("../img/border-strip.jpg");background-repeat:repeat;background-size:54px auto;background-position:left top}
+    width:max(0px,calc((100vw - var(--colw,1100px))/2));
+    background-color:rgb(245,228,196);
+    background-image:linear-gradient(rgba(243,224,184,.74),rgba(243,224,184,.74)),url("../img/border-strip.jpg");
+    background-repeat:no-repeat;background-size:cover;background-position:center 72%}
   body::before{left:0}
   body::after{right:0;transform:scaleX(-1)}
   body .page,body .app{position:relative;z-index:1}
