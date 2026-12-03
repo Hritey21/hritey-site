@@ -108,9 +108,9 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 @media (max-width:480px){
   .folder-tab{gap:7px;padding-left:12px;padding-right:12px}
   .folder-tab .folder-theme{white-space:nowrap;font-size:16px}
-  .folder-tab .folder-range{font-size:13px}
-  .folder-tab .seeds{gap:3px;flex:0 1 auto;min-width:0}
-  .folder-tab .seed{width:12px;height:12px;flex:0 1 12px}
+  .folder-tab .folder-range{font-size:15px}
+  .folder-tab .seeds{gap:2px;flex:0 1 auto;min-width:0}
+  .folder-tab .seed{width:11px;height:11px;flex:0 1 11px}
 }
 .verses.blurred,.scroll.blurred{filter:blur(6px);opacity:.85;-webkit-user-select:none;user-select:none;pointer-events:none}
 .verses,.scroll{transition:filter .5s ease,opacity .5s ease}
@@ -230,4 +230,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   .ep-card{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:center;text-align:left}
   .ep-media{width:100%}
   .ep-body{padding-top:0}
+}
+
+/* Phones: keep small text readable — nothing under ~15px. */
+@media (max-width:480px){
+  .week-list .wl-state,.verses .words,.exit-quiz,.ep-latest,.tab{font-size:15px}
 }
