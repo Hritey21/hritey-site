@@ -1,11 +1,11 @@
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-size:19px;font-weight:500;line-height:1.45}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Bottom padding = tab bar height + safe-area inset + a comfortable ~32px margin,
    so the saint scroll and social row are never hidden behind the fixed tab bar. */
-.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--cream);
-  padding:14px 16px calc(136px + env(safe-area-inset-bottom));position:relative}
+.app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--cream);
+  padding:calc(14px + env(safe-area-inset-top, 0px)) 16px calc(136px + env(safe-area-inset-bottom));position:relative}
 @media(min-width:700px){.app{margin:18px auto;border-radius:14px}}
 
 /* Header (mockup: logo left, wordmark + glory centre, Today's Bread right) */
@@ -25,6 +25,19 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 @media (max-width:411px){
   .wordmark{font-size:24px;letter-spacing:.1em;padding-left:.1em}
   .wordmark-eth{letter-spacing:.08em}
+}
+/* Smallest phones (iPhone SE 1st gen / 320px): shrink further so the wordmark fits.
+   Leave the 411px rule alone so 360–411px Android phones keep the earlier fix. */
+@media (max-width:330px){
+  .app-header{grid-template-columns:56px 1fr auto;gap:6px}
+  .header-logo{width:56px;height:56px}
+  .wordmark{font-size:18px;letter-spacing:.04em;padding-left:.04em}
+  .wordmark-eth{font-size:13px;letter-spacing:.04em;padding-left:.04em}
+  .glory{font-size:13px}
+  .header-bread{padding-left:7px}
+  .hb-latin{font-size:13.5px}
+  .hb-theme{font-size:13px;max-width:96px}
+  .header-bread .eth{font-size:13px}
 }
 .date{text-align:center;margin:12px 0 12px;font-size:18px}
 .date .eth-line{display:block;font-size:16.5px;color:var(--ink-soft);font-family:var(--eth)}

@@ -19,8 +19,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/css/manuscript.css?v=b22">
-<link rel="stylesheet" href="css/app.css?v=b22">
+<!-- Portrait splash screens for Home Screen launch (iOS does not use the web manifest). -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-640x1136.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1320x2868.png">
+<link rel="stylesheet" href="../assets/css/manuscript.css?v=b23">
+<link rel="stylesheet" href="css/app.css?v=b23">
 </head>
 <body>
 <div class="app manuscript-frame">
@@ -160,24 +173,24 @@
     <div id="install-ios">
       <ol class="steps">
         <li>
-          <span class="step-art"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5v-10M8.3 6.2 12 2.5l3.7 3.7"/><path d="M8.5 8.5H7.2A2.7 2.7 0 0 0 4.5 11.2v7.6a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-7.6a2.7 2.7 0 0 0-2.7-2.7h-1.3"/></g></svg></span>
-          <p>Tap the <strong>Share</strong> button <span id="share-where">in Safari's toolbar at the bottom of your screen</span>.</p>
+          <span class="step-art" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></g></svg></span>
+          <p>Tap the <strong>•••</strong> menu, or <strong>Share</strong> if you already see it on the toolbar.</p>
         </li>
         <li>
           <span class="step-art row-art"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></g></svg><span class="row-label">Add to Home Screen</span></span>
-          <p>Scroll down a little and tap <strong>Add to Home Screen</strong>.</p>
+          <p>Tap <strong>View More</strong>, then <strong>Add to Home Screen</strong>.</p>
         </li>
         <li>
           <span class="step-art done-art">Add</span>
-          <p>Tap <strong>Add</strong> in the top corner — HRITEY is now on your Home Screen, like an app.</p>
+          <p>Keep <strong>Open as Web App</strong> on, then tap <strong>Add</strong> — HRITEY is now on your Home Screen, like an app.</p>
         </li>
       </ol>
-      <p class="sheet-note">Newer iPhone? If you don't see Share, tap <strong>•••</strong> in Safari's bar first, then <strong>Share</strong>.</p>
+      <p class="sheet-note">Older iPhone? <strong>Share</strong> is already <span id="share-where">on Safari’s toolbar at the bottom</span>. Keep <strong>Open as Web App</strong> on, or notifications won’t work.</p>
     </div>
 
     <div id="install-nosafari" hidden>
       <p class="sheet-lead">You're in another app's browser, which can't install HRITEY.</p>
-      <p>Open this page in <strong>Safari</strong> instead, then tap Share → Add to Home Screen.</p>
+      <p>Open this page in <strong>Safari</strong> instead, then tap <strong>•••</strong> or <strong>Share</strong> → <strong>View More</strong> → <strong>Add to Home Screen</strong>. Keep <strong>Open as Web App</strong> on, then tap <strong>Add</strong>.</p>
       <button class="btn-start" type="button" id="copy-app-link">Copy app link</button>
       <p class="share-status" id="copy-status" role="status"></p>
       <p class="sheet-note">Paste the link into Safari to continue.</p>
@@ -211,8 +224,8 @@
   <p class="co-hint">Press and hold the picture to save or share</p>
   <button class="co-btn" id="co-share-file" type="button">Share file</button>
 </div>
-<script src="js/push.js?v=b22" defer></script>
-<script src="js/install.js?v=b22" defer></script>
-<script src="js/app.js?v=b22" defer></script>
+<script src="js/push.js?v=b23" defer></script>
+<script src="js/install.js?v=b23" defer></script>
+<script src="js/app.js?v=b23" defer></script>
 </body>
 </html>

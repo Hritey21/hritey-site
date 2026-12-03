@@ -26,6 +26,11 @@
     return /iphone|ipad|ipod/i.test(window.navigator.userAgent || '') ||
       (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
   }
+  function isInAppBrowser() {
+    return /instagram|fban|fbav|fbios|twitter|tiktok|line\/|micromessenger|snapchat/i.test(
+      window.navigator.userAgent || ''
+    );
+  }
 
   var api = {
     // VAPID public key (safe to publish). The matching private key is a
@@ -144,13 +149,19 @@
       });
     });
 
+    var iosInstallFirst = 'Add HRITEY to your Home Screen first (••• or Share → View More → Add to Home Screen, and keep Open as Web App on), then open it from the Home Screen and tap Allow here.';
+    var iosInAppFirst = 'Open this page in Safari first, add HRITEY to your Home Screen, then allow notifications.';
+
     if (api.isiOS && !api.standalone) {
       card.hidden = false;
       btn.textContent = 'Allow daily bread notifications';
-      say('On iPhone, notifications work once HRITEY is on your Home Screen: tap Share, then “Add to Home Screen”, open HRITEY from there, and allow notifications.');
-      btn.addEventListener('click', function () {
-        say('Add HRITEY to your Home Screen first (Share → “Add to Home Screen”), then open it from the Home Screen and tap Allow here.');
-      });
+      if (isInAppBrowser()) {
+        say(iosInAppFirst);
+        btn.addEventListener('click', function () { say(iosInAppFirst); });
+      } else {
+        say('On iPhone, notifications work once HRITEY is on your Home Screen: tap ••• or Share, then View More, then Add to Home Screen. Keep Open as Web App on, tap Add, open HRITEY from there, and allow notifications.');
+        btn.addEventListener('click', function () { say(iosInstallFirst); });
+      }
       return;
     }
 
@@ -183,7 +194,7 @@
           showOn('You’re all set.');
         } else if (result.reason === 'ios-install-first') {
           btn.disabled = false;
-          say('Add HRITEY to your Home Screen first (Share → “Add to Home Screen”), then open it from the Home Screen and tap Allow here.');
+          say(isInAppBrowser() ? iosInAppFirst : iosInstallFirst);
         } else if (result.reason === 'permission-denied' || result.reason === 'permission-default') {
           btn.disabled = false;
           say('No problem — you can allow notifications here any time.');

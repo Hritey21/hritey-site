@@ -40,8 +40,8 @@
     $('install-arrow').classList.toggle('ipad', ipad);
     if (isSafariIOS) {
       $('share-where').textContent = ipad
-        ? "at the top right of Safari's toolbar"
-        : "in Safari's toolbar at the bottom of your screen";
+        ? "at the top right of Safari’s toolbar"
+        : "on Safari’s toolbar at the bottom";
       $('install-arrow').textContent = ipad ? '↗' : '↓';
     }
     if (!isIOS && !deferredPrompt) {
