@@ -104,12 +104,14 @@
       svg.appendChild(outline);
       var current=count();
       var filled=Math.min(current,24),n=0;
+      var POM='M12 1.8l1.9 3.4L17.2 3l-.9 4.4c3 1.2 5 4 5 7.2 0 4.8-4.2 8.6-9.3 8.6S2.7 19.4 2.7 14.6c0-3.2 2-6 5-7.2L6.8 3l3.3 2.2z';
       for(var r=0;r<4;r++)for(var c=0;c<6;c++){
-        var seed=document.createElementNS(NS,'circle');
+        var seed=document.createElementNS(NS,'path');
         var x=32+c*11.5,y=48+r*14;
-        seed.setAttribute('cx',x);seed.setAttribute('cy',y);seed.setAttribute('r','4.6');
-        seed.setAttribute('fill',n<filled?'#881422':'#e8d5ae');
-        if(n<filled)seed.setAttribute('stroke','#5e0a16');
+        seed.setAttribute('d',POM);
+        seed.setAttribute('transform','translate('+(x-5.5)+' '+(y-5.5)+') scale(0.46)');
+        if(n<filled){seed.setAttribute('fill','#881422');seed.setAttribute('stroke','#5e0a16');seed.setAttribute('stroke-width','1');}
+        else{seed.setAttribute('fill','rgba(201,158,70,0.15)');seed.setAttribute('stroke','#c99e46');seed.setAttribute('stroke-width','2');}
         svg.appendChild(seed);n++;
       }
       $('streak-count').textContent=current;
