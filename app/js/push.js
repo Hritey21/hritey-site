@@ -152,7 +152,7 @@
       return registration.pushManager.getSubscription();
     }).then(function (sub) {
       if (sub && window.Notification.permission === 'granted') {
-        showOn('Today’s Bread will arrive each afternoon. Glory to God.');
+        showOn('Today’s Bread will arrive each morning. Glory to God.');
         // Silently re-register: devices that allowed notifications before
         // the sender existed (or before an earlier delivery attempt) get
         // their subscription posted again on open. No prompt, no fuss.
@@ -165,7 +165,7 @@
       say('Asking…');
       api.subscribe().then(function (result) {
         if (result.ok && result.delivered) {
-          showOn('Today’s Bread will arrive each afternoon. Glory to God.');
+          showOn('Today’s Bread will arrive each morning. Glory to God.');
         } else if (result.ok) {
           showOn('You’re all set.');
         } else if (result.reason === 'ios-install-first') {

@@ -1,6 +1,6 @@
 # HRITEY push sender (Cloudflare Worker)
 
-Sends one "Today's Bread" Web Push per day at **15:00 America/Los_Angeles (3 PM Pacific)**
+Sends one "Today's Bread" Web Push per day at **09:00 America/Los_Angeles (9 AM Pacific)**
 to everyone who tapped **Allow daily bread notifications** in the HRITEY app.
 GitHub Pages cannot send pushes, so this tiny Worker does it. Nothing here
 is deployed yet — follow the steps below when ready. **Do not put the VAPID
@@ -62,7 +62,7 @@ You need: a free Cloudflare account and Node.js on your computer.
    on the device but nothing is delivered.
 7. **Test**: install HRITEY on the iPhone (Add to Home Screen), open it
    from the Home Screen, tap **Allow daily bread notifications**, and
-   confirm. The first delivery arrives at the next 3 PM Pacific. (To see
+   confirm. The first delivery arrives at the next 9 AM Pacific. (To see
    a subscription land immediately, open Cloudflare → Workers & Pages →
    your KV namespace after tapping Allow.)
 
@@ -72,8 +72,8 @@ You need: a free Cloudflare account and Node.js on your computer.
   (iOS 16.4+). In a Safari tab the app shows a gentle "Add to Home Screen
   first" hint instead of asking. Android/Chrome and desktop browsers can
   subscribe right away.
-- **Timing**: the Cron triggers run at 22:00 and 23:00 UTC and the Worker
-  sends only when it is 15:00 in Los Angeles, so the send time survives
+- **Timing**: the Cron triggers run at 16:00 and 17:00 UTC and the Worker
+  sends only when it is 09:00 in Los Angeles, so the send time survives
   daylight-saving changes. A `sent:YYYY-MM-DD` KV marker prevents doubles.
 - **Content**: title is always "Today's Bread"; the body is the day's
   first verse as `Reference — text…`. If `days.json` has no entry for

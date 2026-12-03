@@ -4,8 +4,8 @@
  *   GET  /health     -> { ok: true }
  *   POST /subscribe  -> stores a PushSubscription (from app/js/push.js) in KV
  *   DELETE /subscribe-> removes one by endpoint
- * Cron (see wrangler.toml): runs at 22:00 and 23:00 UTC; only sends when it
- * is 15:00 in America/Los_Angeles, so 3 PM Pacific holds across DST.
+ * Cron (see wrangler.toml): runs at 16:00 and 17:00 UTC; only sends when it
+ * is 09:00 in America/Los_Angeles, so 9 AM Pacific holds across DST.
  *
  * Secrets (never in this repo): VAPID_PRIVATE_KEY via `wrangler secret put`.
  * The matching VAPID public key is a plain var in wrangler.toml and is also
@@ -158,7 +158,7 @@ async function buildDailyPayload(env, now) {
 }
 
 async function runDailySend(env, now) {
-  if (pacificHour(now) !== 15) return { skipped: 'not-15:00-pacific' };
+  if (pacificHour(now) !== 9) return { skipped: 'not-09:00-pacific' };
   if (!env.PUSH_SUBSCRIPTIONS) throw new Error('PUSH_SUBSCRIPTIONS KV binding is not configured');
   const built = await buildDailyPayload(env, now);
   if (!built) return { skipped: 'no-day-content' };
