@@ -63,12 +63,25 @@
       });
     },
 
+    // The device's IANA time zone (e.g. "Africa/Asmara"), so the daily push
+    // arrives at about 9 each morning wherever the person is. Sent with the
+    // subscription on allow and again every time the app opens, so a move to
+    // a new time zone updates itself.
+    _timeZone: function () {
+      try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
+    },
+    _withTimeZone: function (json) {
+      var tz = api._timeZone();
+      if (tz) json.tz = tz;
+      return json;
+    },
+
     _deliver: function (subscription) {
       if (!api.subscribeEndpoint) return Promise.resolve(false);
       return fetch(api.subscribeEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(subscription.toJSON())
+        body: JSON.stringify(api._withTimeZone(subscription.toJSON()))
       }).then(function (res) { return res.ok; }).catch(function () { return false; });
     },
 

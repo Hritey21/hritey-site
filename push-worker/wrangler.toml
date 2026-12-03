@@ -4,10 +4,11 @@ main = "src/index.js"
 compatibility_date = "2025-06-01"
 workers_dev = true
 
-# 16:00 UTC = 09:00 PDT, 17:00 UTC = 09:00 PST. The Worker checks the
-# America/Los_Angeles hour itself and only sends at 09:00 Pacific.
+# Every 15 minutes (a single trigger; some zones are on :30/:45 offsets).
+# The Worker sends to each subscription whose own local hour is 9 and that
+# has not been sent today; see src/index.js.
 [triggers]
-crons = ["0 16 * * *", "0 17 * * *"]
+crons = ["*/15 * * * *"]
 
 # 1) Run: npx wrangler kv namespace create PUSH_SUBSCRIPTIONS
 # 2) Paste the returned id below (replacing the placeholder).

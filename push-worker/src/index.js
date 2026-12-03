@@ -4,8 +4,14 @@
  *   GET  /health     -> { ok: true }
  *   POST /subscribe  -> stores a PushSubscription (from app/js/push.js) in KV
  *   DELETE /subscribe-> removes one by endpoint
- * Cron (see wrangler.toml): runs at 16:00 and 17:00 UTC; only sends when it
- * is 09:00 in America/Los_Angeles, so 9 AM Pacific holds across DST.
+ * Cron (see wrangler.toml): runs every 15 minutes. Each subscription stores
+ * its device time zone (IANA name, default America/Los_Angeles); a run sends to
+ * every subscription whose LOCAL hour is 9 and that has not been sent today
+ * (its local date), so everyone gets Today's Bread at about 9 AM their own
+ * time. Free-plan friendly: one KV list per run (tz + last-sent local date
+ * live in the key metadata), reads/sends only for due subscriptions, and at
+ * most MAX_SENDS_PER_RUN sends per run (leftovers go out on the next run,
+ * still inside the local 9 o'clock hour).
  *
  * Secrets (never in this repo): VAPID_PRIVATE_KEY via `wrangler secret put`.
  * The matching VAPID public key is a plain var in wrangler.toml and is also
@@ -114,29 +120,45 @@ async function sendPush(env, subscription, payloadObject) {
   });
 }
 
-// ---- Daily payload from the shared data file --------------------------------
-function pacificDateKey(now) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(now);
-  const get = (type) => parts.find((p) => p.type === type).value;
-  return `${get('year')}-${get('month')}-${get('day')}`;
-}
-function pacificHour(now) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false,
-  }).formatToParts(now);
-  return Number(parts.find((p) => p.type === 'hour').value);
-}
+// ---- Time zones ---------------------------------------------------------------
+const DEFAULT_TZ = 'America/Los_Angeles';
+const SEND_HOUR = 9;            // local hour at which Today's Bread is sent
+const MAX_SENDS_PER_RUN = 15;   // keeps one run inside free-plan subrequest/CPU limits
 
-async function buildDailyPayload(env, now) {
+function validTimeZone(tz) {
+  if (typeof tz !== 'string' || !tz || tz.length > 64) return null;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return tz; } catch { return null; }
+}
+const fmtCache = new Map();
+function localParts(now, tz) {
+  let f = fmtCache.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: 'numeric', hourCycle: 'h23',
+    });
+    fmtCache.set(tz, f);
+  }
+  const parts = f.formatToParts(now);
+  const get = (type) => parts.find((p) => p.type === type).value;
+  return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')) % 24 };
+}
+function pacificDateKey(now) { return localParts(now, DEFAULT_TZ).date; }
+function pacificHour(now) { return localParts(now, DEFAULT_TZ).hour; }
+
+// ---- Daily payload from the shared data file --------------------------------
+async function loadDays(env) {
   const res = await fetch(env.DATA_URL || 'https://hritey.com/data/days.json', {
     headers: { Accept: 'application/json' },
   });
   if (!res.ok) throw new Error(`days.json HTTP ${res.status}`);
   const data = await res.json();
-  const days = data.days || {};
-  const today = pacificDateKey(now);
+  return data.days || {};
+}
+
+// `today` is the subscriber's LOCAL date (YYYY-MM-DD); if days.json has no entry
+// for it yet, the most recent earlier day is used.
+function payloadForDate(env, days, today) {
   const available = Object.keys(days).filter((k) => k <= today).sort();
   const key = days[today] ? today : available[available.length - 1];
   if (!key || !days[key] || !days[key].verses || !days[key].verses.length) return null;
@@ -156,38 +178,61 @@ async function buildDailyPayload(env, now) {
     },
   };
 }
+async function buildDailyPayload(env, now) {
+  return payloadForDate(env, await loadDays(env), pacificDateKey(now));
+}
 
 async function runDailySend(env, now) {
-  if (pacificHour(now) !== 9) return { skipped: 'not-09:00-pacific' };
   if (!env.PUSH_SUBSCRIPTIONS) throw new Error('PUSH_SUBSCRIPTIONS KV binding is not configured');
-  const built = await buildDailyPayload(env, now);
-  if (!built) return { skipped: 'no-day-content' };
 
-  const sentKey = `sent:${built.date}`;
-  if (await env.PUSH_SUBSCRIPTIONS.get(sentKey)) return { skipped: 'already-sent', date: built.date };
-
-  let sent = 0, removed = 0, failed = 0, cursor;
+  // One list pass; tz + last-sent local date ride in each key's metadata, so
+  // no per-subscription read is needed to decide who is due.
+  const due = [];
+  let total = 0, cursor;
   do {
     const page = await env.PUSH_SUBSCRIPTIONS.list({ prefix: 'sub:', cursor });
     cursor = page.list_complete ? undefined : page.cursor;
     for (const entry of page.keys) {
-      const raw = await env.PUSH_SUBSCRIPTIONS.get(entry.name);
-      if (!raw) continue;
-      let subscription;
-      try { subscription = JSON.parse(raw); } catch { continue; }
-      try {
-        const res = await sendPush(env, subscription, built.payload);
-        if (res.status === 404 || res.status === 410) {
-          await env.PUSH_SUBSCRIPTIONS.delete(entry.name);
-          removed++;
-        } else if (res.ok) sent++;
-        else failed++;
-      } catch { failed++; }
+      total++;
+      const meta = entry.metadata || {};
+      const tz = validTimeZone(meta.tz) || DEFAULT_TZ;
+      const local = localParts(now, tz);
+      if (local.hour !== SEND_HOUR) continue;
+      if (meta.last === local.date) continue;
+      due.push({ name: entry.name, tz, localDate: local.date });
     }
   } while (cursor);
+  if (!due.length) return { subscriptions: total, due: 0 };
 
-  await env.PUSH_SUBSCRIPTIONS.put(sentKey, new Date().toISOString(), { expirationTtl: 172800 });
-  return { date: built.date, sent, removed, failed };
+  const days = await loadDays(env);
+  const batch = due.slice(0, MAX_SENDS_PER_RUN);
+  let sent = 0, removed = 0, failed = 0;
+  for (const item of batch) {
+    const raw = await env.PUSH_SUBSCRIPTIONS.get(item.name);
+    if (!raw) continue;
+    let subscription;
+    try { subscription = JSON.parse(raw); } catch { continue; }
+    const built = payloadForDate(env, days, item.localDate);
+    if (!built) continue;
+    try {
+      const res = await sendPush(env, subscription, built.payload);
+      if (res.status === 404 || res.status === 410) {
+        await env.PUSH_SUBSCRIPTIONS.delete(item.name);
+        removed++;
+        continue;
+      }
+      if (!res.ok) { failed++; continue; }
+      sent++;
+      // Remember the local date we sent for, so this subscription is not
+      // sent again today (checked from the list metadata above).
+      subscription.tz = item.tz;
+      subscription.lastSent = item.localDate;
+      await env.PUSH_SUBSCRIPTIONS.put(item.name, JSON.stringify(subscription),
+        { metadata: { tz: item.tz, last: item.localDate } });
+    } catch { failed++; }
+  }
+  return { subscriptions: total, due: due.length, attempted: batch.length, sent, removed, failed,
+    deferred: due.length - batch.length };
 }
 
 // ---- HTTP routes --------------------------------------------------------------
@@ -228,14 +273,35 @@ async function handleSubscribe(env, request, remove) {
   if (url.protocol !== 'https:' || !data.keys || !data.keys.p256dh || !data.keys.auth) {
     return json(env, request, 400, { ok: false, error: 'a full PushSubscription JSON is required' });
   }
+  const tz = validTimeZone(data.tz) || null;
+  // Existing record (if any): keep its time zone / last-sent date unless the
+  // device reports something new; skip the KV write when nothing changed.
+  let prev = null;
+  const prevRaw = await env.PUSH_SUBSCRIPTIONS.get(key);
+  if (prevRaw) { try { prev = JSON.parse(prevRaw); } catch { prev = null; } }
+  const finalTz = tz || (prev && validTimeZone(prev.tz)) || DEFAULT_TZ;
+  const keys = { p256dh: data.keys.p256dh, auth: data.keys.auth };
+  if (prev && prev.tz === finalTz && prev.keys && prev.keys.p256dh === keys.p256dh && prev.keys.auth === keys.auth) {
+    return json(env, request, 200, { ok: true, unchanged: true, tz: finalTz });
+  }
+  let lastSent = prev && prev.lastSent ? prev.lastSent : null;
+  if (!prev) {
+    // Brand-new subscriber: if their local 9 o'clock hour has already begun
+    // today, start tomorrow rather than sending a late first push.
+    const local = localParts(new Date(), finalTz);
+    if (local.hour >= SEND_HOUR) lastSent = local.date;
+  }
   const subscription = {
     endpoint,
     expirationTime: data.expirationTime || null,
-    keys: { p256dh: data.keys.p256dh, auth: data.keys.auth },
-    createdAt: new Date().toISOString(),
+    keys,
+    tz: finalTz,
+    lastSent,
+    createdAt: (prev && prev.createdAt) || new Date().toISOString(),
   };
-  await env.PUSH_SUBSCRIPTIONS.put(key, JSON.stringify(subscription));
-  return json(env, request, 201, { ok: true });
+  await env.PUSH_SUBSCRIPTIONS.put(key, JSON.stringify(subscription),
+    { metadata: { tz: finalTz, last: lastSent || '' } });
+  return json(env, request, prev ? 200 : 201, { ok: true, tz: finalTz });
 }
 
 export default {
@@ -260,4 +326,4 @@ export default {
 };
 
 // Exported for local verification only; not used by the Worker routes.
-export const __test = { encryptPayload, vapidAuthorization, buildDailyPayload, pacificHour, pacificDateKey };
+export const __test = { encryptPayload, vapidAuthorization, buildDailyPayload, pacificHour, pacificDateKey, localParts, validTimeZone, runDailySend, handleSubscribe };
