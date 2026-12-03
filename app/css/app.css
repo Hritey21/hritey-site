@@ -189,6 +189,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .push-sub{margin:0 0 14px;color:var(--ink-soft);font-size:16.5px}
 .push-btn{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;-webkit-text-fill-color:#fdf3e7;font:inherit;font-weight:700;font-size:18px;color:#fdf3e7;background:var(--btn);border:1.5px solid #B08A3E;border-radius:999px;padding:11px 24px;cursor:pointer;min-height:48px;box-shadow:inset 0 0 0 1.5px rgba(220,192,141,.55)}
 .push-btn[disabled]{opacity:.65;cursor:default}
+.push-off{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;-webkit-text-fill-color:#8E1B1B;font:inherit;font-weight:700;font-size:16px;color:#8E1B1B;background:#F3E0B8;border:1.5px solid #B08A3E;border-radius:999px;padding:9px 22px;cursor:pointer;min-height:44px}
+.push-off[disabled]{opacity:.65;cursor:default}
 .push-status{min-height:20px;margin:10px 0 0;color:var(--ink-soft);font-size:15.5px}
 .install-link{font:inherit;font-size:16px;font-weight:600;color:var(--pom);background:none;border:0;
   text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}

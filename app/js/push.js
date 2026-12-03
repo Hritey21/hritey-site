@@ -71,6 +71,32 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(subscription.toJSON())
       }).then(function (res) { return res.ok; }).catch(function () { return false; });
+    },
+
+    unsubscribe: function () {
+      if (!api.supported) return Promise.resolve({ ok: false, reason: 'unsupported' });
+      return navigator.serviceWorker.ready.then(function (registration) {
+        return registration.pushManager.getSubscription().then(function (sub) {
+          if (!sub) return { ok: true, wasSubscribed: false };
+          var endpoint = sub.endpoint;
+          return sub.unsubscribe().then(function (done) {
+            return api._deliverDelete(endpoint).then(function () {
+              return { ok: !!done, wasSubscribed: true };
+            });
+          });
+        });
+      }).catch(function (err) {
+        return { ok: false, reason: 'error', error: String(err && err.message || err) };
+      });
+    },
+
+    _deliverDelete: function (endpoint) {
+      if (!api.subscribeEndpoint || !endpoint) return Promise.resolve(false);
+      return fetch(api.subscribeEndpoint, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endpoint: endpoint })
+      }).then(function (res) { return res.ok; }).catch(function () { return false; });
     }
   };
   window.HRITEY_PUSH = api;
@@ -79,11 +105,32 @@
   function wire() {
     var card = document.getElementById('push-card');
     var btn = document.getElementById('push-btn');
+    var offBtn = document.getElementById('push-off');
     var status = document.getElementById('push-status');
     if (!card || !btn || !status) return;
     if (!api.supported) return; // stays hidden where push cannot work
 
     function say(t) { status.textContent = t; }
+    function showOn(msg) {
+      btn.hidden = true;
+      if (offBtn) { offBtn.hidden = false; offBtn.disabled = false; }
+      if (msg) say(msg);
+    }
+    function showOff(msg) {
+      if (offBtn) offBtn.hidden = true;
+      btn.hidden = false;
+      btn.disabled = false;
+      btn.textContent = 'Allow daily bread notifications';
+      if (msg) say(msg);
+    }
+    if (offBtn) offBtn.addEventListener('click', function () {
+      offBtn.disabled = true;
+      say('Turning off…');
+      api.unsubscribe().then(function (result) {
+        if (result.ok) showOff('Notifications are off.');
+        else { offBtn.disabled = false; say('Could not turn them off here. Please try again.'); }
+      });
+    });
 
     if (api.isiOS && !api.standalone) {
       card.hidden = false;
@@ -106,9 +153,7 @@
       return registration.pushManager.getSubscription();
     }).then(function (sub) {
       if (sub && window.Notification.permission === 'granted') {
-        btn.disabled = true;
-        btn.textContent = 'Daily notifications are on';
-        say('Today’s Bread will arrive each afternoon. Glory to God.');
+        showOn('Today’s Bread will arrive each afternoon. Glory to God.');
       }
     }).catch(function () {});
 
@@ -117,11 +162,9 @@
       say('Asking…');
       api.subscribe().then(function (result) {
         if (result.ok && result.delivered) {
-          btn.textContent = 'Daily notifications are on';
-          say('Today’s Bread will arrive each afternoon. Glory to God.');
+          showOn('Today’s Bread will arrive each afternoon. Glory to God.');
         } else if (result.ok) {
-          btn.textContent = 'Daily notifications are on';
-          say('You’re all set.');
+          showOn('You’re all set.');
         } else if (result.reason === 'ios-install-first') {
           btn.disabled = false;
           say('Add HRITEY to your Home Screen first (Share → “Add to Home Screen”), then open it from the Home Screen and tap Allow here.');
