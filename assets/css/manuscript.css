@@ -1,0 +1,62 @@
+/* HRITEY — Illuminated manuscript design system (shared by hritey.com and /app/).
+   Palette: ink rgb(56,30,20) · pomegranate rgb(136,20,34) · button red rgb(124,27,11)
+            cream/parchment rgb(245,228,196) · gold rgb(201,158,70) */
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-Regular.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-Italic.woff2") format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Noto Serif Ethiopic";src:url("../fonts/noto-serif-ethiopic-subset.woff2") format("woff2");font-weight:100 900;font-display:swap}
+
+:root{
+  --ink:rgb(56,30,20); --pom:rgb(136,20,34); --btn:rgb(124,27,11);
+  --cream:rgb(245,228,196); --gold:rgb(201,158,70);
+  --cream-2:#fbf0d8; --card:#fdf3e7; --ink-soft:#6e5138; --ink-faint:#96795a;
+  --gold-soft:#dcc08d; --border:#e0cda6; --accent:var(--pom);
+  --serif:"Cormorant Garamond","Crimson Text",Georgia,serif;
+  --eth:"Noto Serif Ethiopic",serif;
+}
+/* Daily style rotation: one subtle accent per church, in turn (set on <html data-church>). */
+html[data-church="eritrean"]{--accent:rgb(136,20,34)}
+html[data-church="ethiopian"]{--accent:#2e6b46}
+html[data-church="coptic"]{--accent:#274b73}
+html[data-church="syriac"]{--accent:#5b2a6e}
+html[data-church="armenian"]{--accent:#b45a1b}
+html[data-church="malankara"]{--accent:#8a6d1f}
+
+.eth{font-family:var(--eth);font-weight:500}
+
+/* Woven-braid corners: four mirrored corners, no dividers. */
+.braid{position:relative}
+.braid .corner{position:absolute;width:34px;height:34px;pointer-events:none;opacity:.9;
+  background:
+   repeating-linear-gradient(45deg,var(--gold) 0 2px,transparent 2px 7px),
+   repeating-linear-gradient(-45deg,var(--gold) 0 2px,transparent 2px 7px);
+  -webkit-mask:linear-gradient(135deg,#000 0 55%,transparent 72%);mask:linear-gradient(135deg,#000 0 55%,transparent 72%)}
+.braid .corner.tl{top:6px;left:6px}
+.braid .corner.tr{top:6px;right:6px;transform:scaleX(-1)}
+.braid .corner.bl{bottom:6px;left:6px;transform:scaleY(-1)}
+.braid .corner.br{bottom:6px;right:6px;transform:scale(-1)}
+
+/* Saint's saying scroll: only its four Syriac corner crosses. */
+.scroll{position:relative;background:var(--cream-2);border:1.5px solid var(--gold);border-radius:10px;
+  padding:22px 30px;text-align:center}
+.scroll .syriac{position:absolute;color:var(--gold);font-size:17px;line-height:1}
+.scroll .syriac.tl{top:7px;left:9px}.scroll .syriac.tr{top:7px;right:9px}
+.scroll .syriac.bl{bottom:7px;left:9px}.scroll .syriac.br{bottom:7px;right:9px}
+.scroll blockquote{margin:0;font-style:italic;font-size:18.5px;line-height:1.5}
+.scroll cite{display:block;margin-top:8px;font-style:normal;color:var(--ink-soft);font-size:15.5px}
+
+/* Illuminated page frame */
+.manuscript-frame{border:2px solid var(--gold);outline:1px solid #efe0bd;outline-offset:-7px;
+  box-shadow:inset 0 0 0 1px rgba(201,158,70,.35),inset 0 0 44px rgba(201,158,70,.14)}
+.flourish{height:14px;margin:0 auto;max-width:520px;opacity:.85;
+  background:radial-gradient(circle at 50% 50%,var(--accent) 0 3px,transparent 4px),
+  repeating-linear-gradient(90deg,transparent 0 10px,var(--gold) 10px 11px,transparent 11px 22px);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+
+.btn-watch{display:block;width:100%;text-align:center;background:var(--btn);color:#fdf3e7;text-decoration:none;
+  font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:.4px;border:0;border-radius:8px;
+  padding:13px 18px;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(220,192,141,.55)}
+.btn-watch:hover{background:var(--pom)}
+.social-row{display:flex;justify-content:center;align-items:center;gap:26px;list-style:none;margin:0;padding:0}
+.social-row a{color:var(--ink-soft);display:block;width:26px;height:26px}
+.social-row svg{width:100%;height:100%;display:block}
+.handle{text-align:center;color:var(--ink-soft);font-size:14.5px;margin:6px 0 0}

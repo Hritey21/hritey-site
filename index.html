@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HRITEY · Today's Bread</title>
 <meta name="description" content="Today's Bread: three verses a day, one Old Testament and two New Testament, with a short quiz. Read. Reflect. Return tomorrow.">
-<meta name="theme-color" content="#fef4e8">
+<meta name="theme-color" content="#f5e4c4">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://hritey.com/">
 <meta property="og:title" content="HRITEY · Today's Bread">
@@ -19,9 +19,10 @@
 <meta property="og:image:height" content="630">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/crimson-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/crimson-Italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=wide1">
+<link rel="preload" href="assets/fonts/cormorant-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/cormorant-Italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/manuscript.css">
+<link rel="stylesheet" href="assets/css/style.css?v=manuscript1">
 </head>
 <body>
 <!-- Icon glyphs: Simple Icons (CC0-1.0, simpleicons.org). Crosses drawn for HRITEY. -->
@@ -58,10 +59,17 @@
     <li><img src="assets/img/john.webp" width="132" height="132" alt="Saint John the Evangelist, Ethiopian icon"></li>
   </ul>
   <div class="brand">
+    <img class="header-logo" src="assets/img/logo-pomegranate.svg" width="76" height="76" alt="HRITEY pomegranate logo">
     <h1 class="wordmark"><span class="latin">HRITEY</span><span class="eth" lang="ti">ሕሪተይ</span></h1>
     <img class="theotokos" src="assets/img/theotokos.webp" width="112" height="179" alt="The Theotokos with the Christ Child, 15th-century Ethiopian icon">
+    <div class="header-bread">
+      <p class="eth" lang="ti">ዕለታዊ እንጀራ</p>
+      <p class="hb-latin">Today's Bread</p>
+      <p class="hb-theme" id="header-theme"></p>
+    </div>
   </div>
   <p class="glory"><svg aria-hidden="true"><use href="#i-latin-cross"/></svg>All glory goes to our Lord<br>and Saviour Jesus Christ</p>
+  <div class="flourish" aria-hidden="true"></div>
 </header>
 
 <main>
@@ -70,9 +78,14 @@
   <p class="side" id="side" hidden></p>
   <p class="notice" id="notice" role="status" hidden></p>
 
-  <section class="card bread" aria-labelledby="bread-title">
+  <p class="get-app"><a href="app/"><strong>Get the app</strong> · Add to Home Screen — open Today's Bread like an app, with your pomegranate streak, the quiz share card, and Hritey Family.</a></p>
+
+  <section class="card bread braid" aria-labelledby="bread-title">
+    <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
+    <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
     <h2 class="bread-head" id="bread-title"><span class="eth" lang="ti">ዕለታዊ እንጀራ</span><span class="latin">Today’s Bread</span></h2>
     <ol class="verses" id="verses" aria-live="off"><li class="loading">Loading today’s bread…</li></ol>
+    <a class="btn-watch" id="watch" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch</a>
     <button class="listen" type="button" id="listen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl">Listen</span></button>
     <noscript><p class="loading">Please turn on JavaScript to see today’s verses.</p></noscript>
     <!-- Optional commentary (Church Fathers before AD 451 only, verified public-domain source). Shown only when the day has one. -->

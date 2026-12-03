@@ -1,0 +1,51 @@
+/* HRITEY app service worker — offline shell only (scope: /app/).
+   Push: NOT enabled in this version. To add a daily push later, register a
+   PushSubscription on the client (see js/push.js) and handle 'push' events here:
+   self.addEventListener('push', function (event) { ... showNotification(...) });
+   That also needs a server to send the pushes, which GitHub Pages cannot do. */
+var CACHE = 'hritey-app-v2';
+var SHELL = [
+  './',
+  './index.html',
+  './css/app.css',
+  './js/app.js',
+  './js/push.js',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
+  '../assets/css/manuscript.css',
+  '../assets/img/logo-pomegranate.svg',
+  '../assets/img/logo-pomegranate-512.png',
+  '../assets/fonts/cormorant-Regular.woff2',
+  '../assets/fonts/cormorant-Italic.woff2',
+  '../assets/fonts/noto-serif-ethiopic-subset.woff2'
+];
+self.addEventListener('install', function (event) {
+  event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(SHELL); })
+    .then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('activate', function (event) {
+  event.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+      .map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('fetch', function (event) {
+  var url = new URL(event.request.url);
+  if (event.request.method !== 'GET') return;
+  // Daily content: network first, fall back to the last copy seen.
+  if (url.pathname.endsWith('/data/days.json')) {
+    event.respondWith(fetch(event.request).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
+      return res;
+    }).catch(function () { return caches.match(event.request); }));
+    return;
+  }
+  // Audio and video are never shell-cached.
+  if (url.pathname.indexOf('/audio/') >= 0 || url.hostname.indexOf('youtube') >= 0) return;
+  event.respondWith(caches.match(event.request, { ignoreSearch: true }).then(function (hit) {
+    return hit || fetch(event.request);
+  }));
+});

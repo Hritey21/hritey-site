@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-church="eritrean">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HRITEY · Today's Bread</title>
+<meta name="description" content="Today's Bread: the Daily Bread video, verse and saint's saying, quiz, and Hritey Family.">
+<meta name="theme-color" content="#f5e4c4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HRITEY">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/manuscript.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app manuscript-frame">
+
+  <header class="app-header">
+    <img class="header-logo" src="../assets/img/logo-pomegranate.svg" alt="HRITEY pomegranate logo" width="76" height="76">
+    <div class="brand">
+      <p class="wordmark">HRITEY</p>
+      <p class="eth wordmark-eth" lang="ti">ሕሪተይ</p>
+      <p class="glory">All glory goes to our Lord<br>and Saviour Jesus Christ</p>
+    </div>
+    <div class="header-bread">
+      <p class="eth" lang="ti">ዕለታዊ እንጀራ</p>
+      <p class="hb-latin">Today's Bread</p>
+      <p class="hb-theme" id="header-theme">This Week: …</p>
+    </div>
+  </header>
+  <div class="flourish" aria-hidden="true"></div>
+
+  <p class="notice" id="notice" role="status" hidden></p>
+  <div class="ios-hint" id="ios-hint" hidden>
+    <p>To add HRITEY to your Home Screen: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</p>
+    <button type="button" id="ios-hint-close" aria-label="Dismiss">×</button>
+  </div>
+
+  <main>
+    <!-- HOME -->
+    <section id="view-home" class="view" aria-label="Home">
+      <p class="date" id="date" aria-live="polite"></p>
+
+      <section class="card bread-card braid" aria-labelledby="today-title">
+        <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
+        <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+        <div class="video-wrap" id="video-wrap">
+          <img class="video-art" src="../assets/img/logo-pomegranate-512.png" alt="" width="512" height="512">
+          <button class="play" id="play-overlay" type="button" aria-label="Play today's Daily Bread video"><span aria-hidden="true">▶</span></button>
+        </div>
+        <h2 id="today-title" class="sr-only">Today's Bread</h2>
+        <div id="hero-verse" class="hero-verse" aria-live="polite"><p class="loading">Loading today's bread…</p></div>
+        <a class="btn-watch" id="watch" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch</a>
+        <button class="listen" type="button" id="listen" aria-pressed="false"><span aria-hidden="true">🔊</span> <span class="lbl">Listen</span></button>
+      </section>
+
+      <section class="scroll saint" id="saint" aria-label="Saint's saying" hidden>
+        <span class="syriac tl" aria-hidden="true">✙</span><span class="syriac tr" aria-hidden="true">✙</span>
+        <span class="syriac bl" aria-hidden="true">✙</span><span class="syriac br" aria-hidden="true">✙</span>
+        <blockquote id="saint-text"></blockquote>
+        <cite id="saint-cite"></cite>
+      </section>
+
+      <section class="card streak-card" aria-labelledby="streak-title">
+        <h2 id="streak-title">Your pomegranate</h2>
+        <div class="streak-body">
+          <svg id="streak-pom" viewBox="0 0 120 120" role="img" aria-label="Pomegranate streak"></svg>
+          <p><strong id="streak-count">0</strong> <span id="streak-label">days in a row</span><br>
+          <span class="streak-sub">One seed fills for each day you come for today's bread.</span></p>
+        </div>
+      </section>
+
+      <button class="btn-quiz" id="go-quiz" type="button">Take today's quiz</button>
+      <p class="accent-note" id="accent-note"></p>
+    </section>
+
+    <!-- DAILY BREAD -->
+    <section id="view-bread" class="view" aria-label="Daily Bread" hidden>
+      <h2 class="view-title"><span class="eth" lang="ti">ዕለታዊ እንጀራ</span> Daily Bread</h2>
+      <p class="theme-line" id="theme-line"></p>
+      <section aria-labelledby="week-title">
+        <h3 id="week-title">This week's readings</h3>
+        <ol class="week-list" id="week-list"></ol>
+      </section>
+      <section aria-labelledby="verses-title">
+        <h3 id="verses-title">Today's verses</h3>
+        <ol class="verses" id="verses"></ol>
+      </section>
+
+      <section class="card quiz" id="quiz" aria-labelledby="quiz-title">
+        <h3 id="quiz-title">Today's Quiz</h3>
+        <p class="sub">Hide His word in your heart, then begin.</p>
+        <button class="btn-start" type="button" id="quiz-start">Start</button>
+        <div id="quiz-body"></div>
+      </section>
+
+      <section class="card share-card" id="share-card" aria-labelledby="share-title" hidden>
+        <h3 id="share-title">Share your score</h3>
+        <canvas id="share-canvas" width="1080" height="1350" aria-label="Share card image"></canvas>
+        <p class="sub">Your score stays private unless you share it.</p>
+        <div class="share-actions">
+          <button class="btn-start" type="button" id="share-btn">Share card</button>
+          <button class="btn-ghost" type="button" id="copy-link">Copy link</button>
+        </div>
+        <p class="share-status" id="share-status" role="status"></p>
+      </section>
+    </section>
+
+    <!-- HRITEY FAMILY -->
+    <section id="view-family" class="view" aria-label="Hritey Family" hidden>
+      <h2 class="view-title">Hritey Family</h2>
+      <p class="family-intro" id="family-intro"></p>
+      <ul class="episodes" id="episodes"></ul>
+      <a class="btn-watch" id="family-channel" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Hritey Family on YouTube</a>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <ul class="social-row">
+      <li><a href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer" aria-label="HRITEY on YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.5 15.6V8.4L15.8 12z"/></svg></a></li>
+      <li><a href="https://www.tiktok.com/@hriteyofficial" target="_blank" rel="noopener noreferrer" aria-label="HRITEY on TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.5.02c1.3-.02 2.6-.01 3.9-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
+      <li><a href="https://x.com/hriteyofficial" target="_blank" rel="noopener noreferrer" aria-label="HRITEY on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.2 10.2 23 0h-2.1l-7.6 8.8L7.3 0H.3l9.1 13.3L.3 24h2.1l8-9.3 6.4 9.3H24zm-2.8 3.3-.9-1.3L3.1 1.6h3.2l6 8.5.9 1.3 7.7 11.1h-3.2z"/></svg></a></li>
+    </ul>
+    <p class="handle">@hriteyofficial</p>
+  </footer>
+
+  <nav class="tabbar" aria-label="Main">
+    <button type="button" class="tab active" data-view="view-home" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Home</span>
+    </button>
+    <button type="button" class="tab" data-view="view-bread">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="9" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10.5c1.5 1 3.5-1 6 0s4.5 0 6 .5M7 15c2 .8 3-1 5 0s3.5-.5 5 .5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Daily Bread</span>
+    </button>
+    <button type="button" class="tab" data-view="view-family">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="6" r="2.4"/><circle cx="16.5" cy="6" r="2.4"/><path d="M3.5 20v-3.5C3.5 14 5.5 12.5 8 12.5s4.5 1.5 4.5 4V20M12.5 15c.6-1.6 2-2.5 4-2.5 2.5 0 4 1.5 4 4V20"/></g></svg><span>Hritey Family</span>
+    </button>
+  </nav>
+</div>
+<script src="js/push.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

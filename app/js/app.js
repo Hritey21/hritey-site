@@ -1,0 +1,369 @@
+/* HRITEY app — vanilla JS. Data: ../data/days.json (shared with hritey.com). */
+(function () {
+  'use strict';
+  var SITE = 'https://hritey.com';
+  var ETH_MONTHS_ET = ['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን'];
+  var GREG_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var CHURCHES = [
+    { id:'eritrean',  label:'Eritrean' },
+    { id:'ethiopian', label:'Ethiopian' },
+    { id:'coptic',    label:'Coptic' },
+    { id:'syriac',    label:'Syriac' },
+    { id:'armenian',  label:'Armenian' },
+    { id:'malankara', label:'Indian (Malankara)' }
+  ];
+  function $(id){return document.getElementById(id);}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function pad(n){return (n<10?'0':'')+n;}
+  function isoDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function parseKey(k){var p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
+  function addDays(k,n){var d=parseKey(k);d.setDate(d.getDate()+n);return isoDate(d);}
+
+  // Ethiopian calendar — same gregToJdn/jdnToEthiopian logic as the website (assets/js/app.js).
+  function gregToJdn(y,m,d){var a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;
+    return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;}
+  function jdnToEthiopian(jdn){var EPOCH=1723856;var r=((jdn-EPOCH)%1461+1461)%1461;
+    var n=(r%365)+365*Math.floor(r/1460);
+    var year=4*Math.floor((jdn-EPOCH)/1461)+Math.floor(r/365)-Math.floor(r/1460);
+    return {year:year,month:Math.floor(n/30)+1,day:(n%30)+1};}
+  function ethiopianFor(d){return jdnToEthiopian(gregToJdn(d.getFullYear(),d.getMonth()+1,d.getDate()));}
+
+  function pickDay(days,key){if(days[key])return key;var keys=Object.keys(days).sort();
+    var past=keys.filter(function(k){return k<=key;});return past.length?past[past.length-1]:(keys[keys.length-1]||null);}
+  function weekHasDays(days,sunday){var end=addDays(sunday,6);
+    return Object.keys(days||{}).some(function(k){return k>=sunday&&k<=end;});}
+  function themeFor(weeks,dayKey,schedule,days){var map={};
+    Object.keys(weeks||{}).forEach(function(k){if(weeks[k]&&weeks[k].theme)map[k]=weeks[k].theme;});
+    if(schedule&&schedule.themes)schedule.themes.forEach(function(t){
+      if(!t||!t.sunday||!t.theme||map[t.sunday])return;
+      if(weekHasDays(days,t.sunday))map[t.sunday]=t.theme;});
+    var starts=Object.keys(map).sort().filter(function(k){return k<=dayKey;});
+    return starts.length?map[starts[starts.length-1]]:'';}
+  function sundayOf(key){var d=parseKey(key);d.setDate(d.getDate()-d.getDay());return isoDate(d);}
+
+  // ---- Tabs ---------------------------------------------------------------
+  function showView(id){
+    ['view-home','view-bread','view-family'].forEach(function(v){$(v).hidden=v!==id;});
+    document.querySelectorAll('.tab').forEach(function(t){
+      var on=t.getAttribute('data-view')===id;t.classList.toggle('active',on);
+      if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click',function(){showView(t.getAttribute('data-view'));});});
+  $('go-quiz').addEventListener('click',function(){showView('view-bread');
+    $('quiz').scrollIntoView({behavior:'smooth',block:'center'});});
+
+  // ---- Daily style rotation: one of the six churches per day, in turn -----
+  var today=new Date();
+  try{var q=new URLSearchParams(window.location.search).get('date');
+    if(q&&/^\d{4}-\d{2}-\d{2}$/.test(q)){var f=parseKey(q);if(!isNaN(f.getTime())&&isoDate(f)===q)today=f;}
+  }catch(e){}
+  var todayKey=isoDate(today);
+  var dayOrdinal=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
+  var church=CHURCHES[((dayOrdinal%6)+6)%6];
+  document.documentElement.setAttribute('data-church',church.id);
+  $('accent-note').textContent="Today's accent: "+church.label+' tradition';
+
+  // ---- Dates ---------------------------------------------------------------
+  (function renderDate(){
+    var e=ethiopianFor(today);
+    var box=$('date');box.textContent='';
+    box.appendChild(document.createTextNode(WEEKDAYS[today.getDay()]+', '+GREG_LONG[today.getMonth()]+' '+today.getDate()+', '+today.getFullYear()));
+    var et=el('span','eth-line',ETH_MONTHS_ET[e.month-1]+' '+e.day+' '+e.year+' ዓ.ም.');
+    et.setAttribute('lang','ti');box.appendChild(et);
+  })();
+
+  // ---- Streak: pomegranate seeds, one per consecutive day read (localStorage)
+  var streak=(function(){
+    var KEY='hritey.streak.v1',store={last:'',count:0,dates:[]};
+    try{var raw=localStorage.getItem(KEY);if(raw)store=JSON.parse(raw)||store;}catch(e){}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+    function markRead(key){
+      if(store.dates.indexOf(key)<0)store.dates.push(key);
+      if(store.last===key){/* same day */}
+      else if(store.last===addDays(key,-1)){store.count+=1;}
+      else{store.count=1;}
+      store.last=key;save();render();
+    }
+    function render(){
+      var svg=$('streak-pom');var NS='http://www.w3.org/2000/svg';svg.textContent='';
+      var outline=document.createElementNS(NS,'path');
+      outline.setAttribute('d','M60 14 C70 28 102 40 102 68 C102 94 84 108 60 110 C36 108 18 94 18 68 C18 40 50 28 60 14 Z');
+      outline.setAttribute('fill','#f3dfba');outline.setAttribute('stroke','#c99e46');outline.setAttribute('stroke-width','3');
+      svg.appendChild(outline);
+      var filled=Math.min(store.count,24),n=0;
+      for(var r=0;r<4;r++)for(var c=0;c<6;c++){
+        var seed=document.createElementNS(NS,'circle');
+        var x=32+c*11.5,y=48+r*14;
+        seed.setAttribute('cx',x);seed.setAttribute('cy',y);seed.setAttribute('r','4.6');
+        seed.setAttribute('fill',n<filled?'#881422':'#e8d5ae');
+        if(n<filled)seed.setAttribute('stroke','#5e0a16');
+        svg.appendChild(seed);n++;
+      }
+      $('streak-count').textContent=store.count;
+      $('streak-label').textContent=store.count===1?'day in a row':'days in a row';
+    }
+    render();
+    return {markRead:markRead,hasRead:function(k){return store.dates.indexOf(k)>=0;},render:render};
+  })();
+
+  // ---- Listen: audio URL from data if provided, else device voice ----------
+  var listen=(function(){
+    var btn=$('listen'),audio=null,playing=false,parts=[],src='';
+    function label(on){playing=on;btn.setAttribute('aria-pressed',on?'true':'false');
+      btn.querySelector('.lbl').textContent=on?'Stop':'Listen';btn.classList.toggle('on',on);}
+    function speak(){
+      var synth=window.speechSynthesis;
+      if(!synth||!window.SpeechSynthesisUtterance){label(false);return;}
+      synth.cancel();
+      var u=new SpeechSynthesisUtterance(parts.join('. ... '));
+      u.lang='en-US';u.rate=0.92;u.onend=u.onerror=function(){label(false);};synth.speak(u);
+    }
+    function stop(){if(audio){audio.pause();try{audio.currentTime=0;}catch(e){}}
+      if(window.speechSynthesis)window.speechSynthesis.cancel();label(false);}
+    btn.addEventListener('click',function(){
+      if(playing){stop();return;}
+      label(true);
+      if(src){
+        if(!audio){audio=new Audio();audio.addEventListener('ended',function(){label(false);});}
+        if(audio.getAttribute('data-src')!==src){audio.src=src;audio.setAttribute('data-src',src);}
+        var p=audio.play();if(p&&p.catch)p.catch(function(){speak();});
+      }else speak();
+    });
+    window.addEventListener('pagehide',stop);
+    return {set:function(day,key){
+      parts=day.verses.map(function(v){return v.ref+'. '+v.text;});
+      if(day.commentary&&day.commentary.text)parts.push(day.commentary.text+'. '+day.commentary.father+', '+day.commentary.work);
+      src=day.audio_url||'';
+      if(!src){ // fall back to the website's per-day recording if one exists
+        var guess='../audio/'+key+'.mp3';
+        fetch(guess,{method:'HEAD',cache:'no-cache'}).then(function(r){if(r.ok)src=guess;}).catch(function(){});
+      }
+    }};
+  })();
+
+  // ---- Quiz + share card ----------------------------------------------------
+  var quizState={day:null,theme:'',key:'',score:0,total:0};
+  function setupQuiz(day,theme,key){
+    quizState={day:day,theme:theme,key:key,score:0,total:(day.quiz||[]).length};
+    var body=$('quiz-body');body.textContent='';
+    $('quiz-start').onclick=function(){runQuiz(0,0);};
+    if(!quizState.total)$('quiz').hidden=true;
+  }
+  function runQuiz(i,score){
+    var day=quizState.day,qs=day.quiz||[],body=$('quiz-body');body.textContent='';
+    if(i>=qs.length){finishQuiz(score);return;}
+    var q=qs[i],v=day.verses[q.verse!=null?q.verse:i];
+    body.appendChild(el('p','q-count','Question '+(i+1)+' of '+qs.length));
+    body.appendChild(el('p','q-text',q.q));
+    var wrap=el('div','choices');
+    q.choices.forEach(function(txt,idx){
+      var b=el('button','choice',txt);b.type='button';
+      b.addEventListener('click',function(){
+        var right=idx===q.answer;if(right)score++;
+        wrap.querySelectorAll('button').forEach(function(x,k){x.disabled=true;
+          if(k===q.answer)x.classList.add('correct');else if(k===idx)x.classList.add('wrong');});
+        var r=el('div','reveal');
+        r.appendChild(el('p',null,(right?"That's right! ":'Not quite. ')+'The answer is: '+q.choices[q.answer]+'.'));
+        if(v){r.appendChild(el('p','ref',v.ref));r.appendChild(el('blockquote',null,v.text));}
+        body.appendChild(r);
+        var next=el('button','btn-start',i===qs.length-1?'See my score':'Next');next.type='button';
+        next.addEventListener('click',function(){runQuiz(i+1,score);});
+        body.appendChild(next);next.focus({preventScroll:true});
+      });
+      wrap.appendChild(b);
+    });
+    body.appendChild(wrap);
+  }
+  function finishQuiz(score){
+    quizState.score=score;
+    var body=$('quiz-body');body.textContent='';
+    body.appendChild(el('p','score','You got '+score+' of '+quizState.total+'.'));
+    body.appendChild(el('p','sub',score===quizState.total?'Well done! Glory to God.':'Read the verses again and return tomorrow.'));
+    drawShareCard();
+    $('share-card').hidden=false;
+    $('share-card').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function wrapText(ctx,text,maxW){
+    var words=text.split(' '),lines=[],line='';
+    words.forEach(function(w){var t=line?line+' '+w:w;
+      if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;});
+    if(line)lines.push(line);return lines;
+  }
+  function drawShareCard(){
+    var day=quizState.day,c=$('share-canvas'),x=c.getContext('2d'),W=1080,H=1350,P=92;
+    x.fillStyle='#f5e4c4';x.fillRect(0,0,W,H);
+    x.strokeStyle='#c99e46';x.lineWidth=5;x.strokeRect(34,34,W-68,H-68);
+    x.strokeStyle='#881422';x.lineWidth=2;x.strokeRect(52,52,W-104,H-104);
+    x.textAlign='center';x.fillStyle='#381e14';
+    var y=120;
+    x.font='600 58px "Cormorant Garamond", Georgia, serif';
+    x.fillText('HRITEY',W/2,y);y+=46;
+    x.font='600 40px "Cormorant Garamond", Georgia, serif';x.fillStyle='#881422';
+    x.fillText("Today's Bread",W/2,y);y+=38;
+    x.font='400 34px "Cormorant Garamond", Georgia, serif';x.fillStyle='#c99e46';
+    x.fillText('✙  ✙  ✙',W/2,y);y+=30;
+    x.font='italic 400 30px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
+    if(quizState.theme){x.fillText('This week: '+quizState.theme,W/2,y);y+=58;}
+    x.fillStyle='#881422';x.font='600 74px "Cormorant Garamond", Georgia, serif';
+    x.fillText(quizState.score+' of '+quizState.total,W/2,y);y+=52;
+    x.fillStyle='#381e14';x.font='italic 400 34px "Cormorant Garamond", Georgia, serif';
+    var verse=day.verses[0];
+    wrapText(x,'“'+verse.text+'”',W-2*P).forEach(function(ln){x.fillText(ln,W/2,y);y+=48;});
+    y+=8;x.font='400 30px "Cormorant Garamond", Georgia, serif';x.fillStyle='#881422';
+    x.fillText(verse.ref,W/2,y);y+=90;
+    if(day.commentary&&day.commentary.text){
+      x.font='italic 400 29px "Cormorant Garamond", Georgia, serif';x.fillStyle='#381e14';
+      wrapText(x,'“'+day.commentary.text+'”',W-2*P).slice(0,5).forEach(function(ln){x.fillText(ln,W/2,y);y+=42;});
+      x.font='400 26px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
+      x.fillText('— '+day.commentary.father+', '+day.commentary.work,W/2,y);
+    }
+    x.fillStyle='#c99e46';x.font='400 72px "Cormorant Garamond", Georgia, serif';
+    x.fillText('✙',W/2,H-190);
+    x.fillStyle='#381e14';x.font='600 40px "Cormorant Garamond", Georgia, serif';
+    x.fillText('hritey.com',W/2,H-96);
+    x.font='italic 400 26px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
+    x.fillText('Read. Reflect. Return tomorrow.',W/2,H-58);
+  }
+  $('share-btn').addEventListener('click',function(){
+    var status=$('share-status');
+    var text="Today's Bread"+(quizState.theme?'\nThis week: '+quizState.theme:'')+
+      '\nI got '+quizState.score+' of '+quizState.total+'.\n'+SITE+'/app/';
+    function download(){
+      var a=document.createElement('a');a.href=$('share-canvas').toDataURL('image/png');
+      a.download='hritey-share-card.png';document.body.appendChild(a);a.click();a.remove();
+      status.textContent='Share card saved. Your score stays private unless you share it.';
+    }
+    if(navigator.share||navigator.canShare){
+      $('share-canvas').toBlob(function(blob){
+        var file=null;
+        try{file=new File([blob],'hritey-share-card.png',{type:'image/png'});}catch(e){}
+        if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+          navigator.share({files:[file],title:"Today's Bread",text:text}).catch(function(){});
+        }else if(navigator.share){
+          navigator.share({title:"Today's Bread",text:text,url:SITE+'/app/'}).then(download).catch(function(){});
+        }else download();
+      },'image/png');
+    }else download();
+  });
+  $('copy-link').addEventListener('click',function(){
+    var status=$('share-status'),url=SITE+'/app/';
+    function done(){status.textContent='Link copied: '+url;}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(function(){status.textContent=url;});
+    else status.textContent=url;
+  });
+
+  // ---- Render a day ----------------------------------------------------------
+  function renderWeek(days,key,theme){
+    var list=$('week-list');list.textContent='';
+    var sunday=sundayOf(key);
+    for(var i=0;i<7;i++){
+      (function(k){
+        var d=parseKey(k),day=days[k];
+        var li=el('li');var a=el('a');a.href='?date='+k;
+        var state=k===todayKey?'Today':(streak.hasRead(k)?'Read':(k<todayKey?'Catch up':''));
+        a.appendChild(el('span','wl-day',WEEKDAYS[d.getDay()]+' '+GREG_LONG[d.getMonth()]+' '+d.getDate()));
+        a.appendChild(el('span','wl-side',day?day.side||'':'' ));
+        if(state)a.appendChild(el('span','wl-state',state));
+        li.appendChild(a);list.appendChild(li);
+      })(addDays(sunday,i));
+    }
+    $('theme-line').textContent=theme?('This week: '+theme):'';
+    $('header-theme').textContent=theme?('This Week: '+theme):"Today's Bread";
+  }
+  function renderDay(data,key){
+    var day=data.days[key],theme=themeFor(data.weeks,key,data.schedule,data.days);
+    renderWeek(data.days,key,theme);
+    $('notice').hidden=key>=todayKey;
+    if(key<todayKey)$('notice').textContent='Showing the bread for '+GREG_LONG[parseKey(key).getMonth()]+' '+parseKey(key).getDate()+'.';
+    // Hero verse: first verse on Home (full three under Daily Bread).
+    var hero=$('hero-verse');hero.textContent='';
+    var first=day.verses[0];
+    hero.appendChild(el('blockquote',null,'“'+first.text+'”'));
+    hero.appendChild(el('p','ref',first.ref));
+    // Video: embed the Short when a real YouTube id is in the data file; otherwise link out.
+    var watch=$('watch'),wrap=$('video-wrap');
+    var vid=day.video&&day.video.youtube_id?day.video.youtube_id:'';
+    if(vid){
+      watch.href='https://www.youtube.com/watch?v='+vid;
+      $('play-overlay').addEventListener('click',function(){
+        var f=document.createElement('iframe');
+        f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&rel=0';
+        f.title=(day.video&&day.video.title)||"Today's Daily Bread video";
+        f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
+        wrap.textContent='';wrap.appendChild(f);
+      });
+    }else{
+      watch.href='https://www.youtube.com/@hriteyofficial';
+      $('play-overlay').addEventListener('click',function(){window.open(watch.href,'_blank','noopener');});
+    }
+    // Verses (with old-word help from the shared glossary)
+    var list=$('verses');list.textContent='';
+    day.verses.forEach(function(v){
+      var li=el('li','verse');
+      li.appendChild(el('p','ref',v.ref));
+      li.appendChild(el('blockquote',null,v.text));
+      var words=[];
+      (v.text.match(/[A-Za-z]+/g)||[]).forEach(function(w){
+        var g=(data.glossary||{})[w.toLowerCase()];
+        if(g&&words.indexOf(w)<0)words.push(w.toLowerCase()+': '+(typeof g==='object'?g.means:g));
+      });
+      if(words.length)li.appendChild(el('p','words',words.join(' · ')));
+      list.appendChild(li);
+    });
+    // Saint's saying (the day's commentary, shown in the scroll)
+    var saint=$('saint');
+    if(day.commentary&&day.commentary.text){
+      $('saint-text').textContent='“'+day.commentary.text+'”';
+      $('saint-cite').textContent='— '+day.commentary.father+', '+day.commentary.work;
+      saint.hidden=false;
+    }else saint.hidden=true;
+    listen.set(day,key);
+    setupQuiz(day,theme,key);
+    if(key===todayKey)streak.markRead(todayKey);
+  }
+  function renderFamily(data){
+    var fam=(data.app&&data.app.family)||{};
+    $('family-intro').textContent=fam.intro||'';
+    if(fam.channel_url)$('family-channel').href=fam.channel_url;
+    if(fam.channel_label)$('family-channel').textContent=fam.channel_label;
+    var list=$('episodes');list.textContent='';
+    (fam.episodes||[]).forEach(function(ep){
+      var li=el('li');var a=el('a');a.href=ep.url||'#';a.target='_blank';a.rel='noopener noreferrer';
+      a.appendChild(el('span','ep-title',ep.title||''));
+      if(ep.note)a.appendChild(el('span','ep-note',ep.note));
+      li.appendChild(a);list.appendChild(li);
+    });
+  }
+
+  fetch('../data/days.json',{cache:'no-cache'})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(data){
+      var key=pickDay(data.days||{},todayKey);
+      if(!key)throw new Error('no days');
+      renderDay(data,key);
+      renderFamily(data);
+    })
+    .catch(function(){
+      $('hero-verse').innerHTML='';
+      $('hero-verse').appendChild(el('p','loading',"Today's bread could not be loaded. Please check your connection and refresh."));
+    });
+
+  // ---- PWA: service worker (offline shell) + iOS hint -----------------------
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+  (function iosHint(){
+    var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+    var dismissed=false;try{dismissed=localStorage.getItem('hritey.iosHint')==='1';}catch(e){}
+    if(isIOS&&!standalone&&!dismissed)$('ios-hint').hidden=false;
+    $('ios-hint-close').addEventListener('click',function(){
+      $('ios-hint').hidden=true;try{localStorage.setItem('hritey.iosHint','1');}catch(e){}
+    });
+  })();
+})();

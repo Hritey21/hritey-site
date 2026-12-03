@@ -37,13 +37,17 @@
   function ethiopianFor(d) {
     return jdnToEthiopian(gregToJdn(d.getFullYear(), d.getMonth() + 1, d.getDate()));
   }
+  var ETH_MONTHS_ET = ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜን'];
+  var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   function renderDate(today) {
     var e = ethiopianFor(today);
     var box = $('date');
     box.textContent = '';
-    box.appendChild(document.createTextNode(ETH_MONTHS[e.month - 1] + ' ' + e.day + ', ' + e.year + ' E.C.'));
+    box.appendChild(document.createTextNode(WEEKDAYS[today.getDay()] + ', ' + GREG_LONG[today.getMonth()] + ' ' + today.getDate() + ', ' + today.getFullYear()));
     box.appendChild(el('span', 'dot', '·')).setAttribute('aria-hidden', 'true');
-    box.appendChild(document.createTextNode(GREG_MONTHS[today.getMonth()] + ' ' + today.getDate()));
+    var et = el('span', 'eth', ETH_MONTHS_ET[e.month - 1] + ' ' + e.day + ' ' + e.year + ' ዓ.ም.');
+    et.setAttribute('lang', 'ti');
+    box.appendChild(et);
   }
 
   // ---- Data lookup -------------------------------------------------------
@@ -87,6 +91,8 @@
     var s = $('side');
     s.textContent = side || '';
     s.hidden = !side;
+    var ht = $('header-theme');
+    if (ht) ht.textContent = theme ? 'This Week: ' + theme : '';
   }
 
   function renderNotice(key, todayKey) {
@@ -114,7 +120,7 @@
     });
     return out;
   }
-  // KJV verses that end in ':' or ';' get a soft CSS end mark (text itself unchanged).
+  // Verses that end in ':' or ';' get a soft CSS end mark (text itself unchanged).
   function verseQuote(text) {
     var q = el('blockquote', null, text);
     if (/[:;]$/.test(text.trim())) q.classList.add('cont');
@@ -139,6 +145,12 @@
     var c = day.commentary, box = $('commentary');
     if (c && c.text && c.father && c.work) {
       box.textContent = '';
+      box.classList.add('scroll');
+      ['tl', 'tr', 'bl', 'br'].forEach(function (pos) {
+        var cross = el('span', 'syriac ' + pos, '✙');
+        cross.setAttribute('aria-hidden', 'true');
+        box.appendChild(cross);
+      });
       box.appendChild(el('p', null, '“' + c.text + '”'));
       box.appendChild(el('cite', null, '— ' + c.father + ', ' + c.work));
       box.hidden = false;
@@ -175,7 +187,7 @@
     var audio = null, src = '', parts = [], playing = false;
 
     function spokenRef(ref) { return ref.replace(/(\d+):(\d+)/, '$1, verse $2'); }
-    // Spoken text only (the displayed verse stays exact KJV).
+    // Spoken text only (the displayed verse text stays exact).
     var SAY = [[/\bLORD\b/g, 'Lord'], [/\bGOD\b/g, 'God'], [/\bJESUS\b/g, 'Jesus'],
       [/\bshew\b/g, 'show'], [/\bShew\b/g, 'Show'], [/\bshewed\b/g, 'showed'], [/\bsheweth\b/g, 'showeth']];
     function speakable(t) { SAY.forEach(function (r) { t = t.replace(r[0], r[1]); }); return t; }
@@ -267,7 +279,7 @@
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var x = c.getContext('2d');
-    var INK = '#261e18', SOFT = '#6e5c4a', GOLD = '#d6bc94', SERIF = '"Crimson Text", Georgia, serif';
+    var INK = '#381e14', SOFT = '#6e5138', GOLD = '#c99e46', SERIF = '"Cormorant Garamond", Georgia, serif';
     x.fillStyle = '#fef4e8'; x.fillRect(0, 0, W, H);
     x.strokeStyle = '#e2d7c6'; x.lineWidth = 3;
     x.strokeRect(36, 36, W - 72, H - 72);
@@ -325,7 +337,7 @@
     btn.hidden = false;
     btn.addEventListener('click', function () {
       var fontsReady = document.fonts && document.fonts.load ?
-        Promise.all([document.fonts.load('600 64px "Crimson Text"'), document.fonts.load('italic 400 40px "Crimson Text"')]) :
+        Promise.all([document.fonts.load('600 64px "Cormorant Garamond"'), document.fonts.load('italic 400 40px "Cormorant Garamond"')]) :
         Promise.resolve();
       fontsReady.then(function () {
         var c = drawCard(day, theme, side);
@@ -489,6 +501,12 @@
       var theme = themeFor(data.weeks, key, data.schedule, days);
       var next = days[addDays(key, 1)];
       renderTheme(theme, day.side);
+      var watch = $('watch');
+      if (watch) {
+        watch.href = (day.video && day.video.youtube_id)
+          ? 'https://www.youtube.com/watch?v=' + day.video.youtube_id
+          : 'https://www.youtube.com/@hriteyofficial';
+      }
       renderNotice(key, todayKey);
       renderVerses(day, data.glossary);
       listen.set(day, key, data.audio_version);
