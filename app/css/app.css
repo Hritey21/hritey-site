@@ -103,6 +103,15 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .week-list .wl-side{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:#54381E;font-weight:600}
 .folder-days{margin-top:10px}
 .folder-sub{margin:14px 2px 6px;color:var(--ink-soft);font-style:italic;font-size:15.5px}
+/* Phones: keep every week bar one line, same height ('This week · Peace'
+   must not wrap while Hope/Joy stay one line). */
+@media (max-width:480px){
+  .folder-tab{gap:7px;padding-left:12px;padding-right:12px}
+  .folder-tab .folder-theme{white-space:nowrap;font-size:16px}
+  .folder-tab .folder-range{font-size:13px}
+  .folder-tab .seeds{gap:3px;flex:0 1 auto;min-width:0}
+  .folder-tab .seed{width:12px;height:12px;flex:0 1 12px}
+}
 .verses.blurred,.scroll.blurred{filter:blur(6px);opacity:.85;-webkit-user-select:none;user-select:none;pointer-events:none}
 .verses,.scroll{transition:filter .5s ease,opacity .5s ease}
 .verses{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
@@ -208,7 +217,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 @media (prefers-reduced-motion:reduce){.sheet-arrow{animation:none}.install-sheet{transition:none}}
 
 .ep-card{padding:14px;text-align:center}
-.ep-media{width:66%;margin:0 auto;border:1.5px solid var(--gold);border-radius:12px;overflow:hidden}
+.ep-media{width:100%;margin:0 auto;border:1.5px solid var(--gold);border-radius:12px;overflow:hidden}
 .ep-body{display:block;padding-top:10px}
 .ep-watch{display:inline-block;margin:9px auto 2px;background:rgb(124,27,11);color:#fdf3e7;border-radius:999px;padding:7px 24px;font-weight:600;font-size:16.5px}
 @media(min-width:700px){

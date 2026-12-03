@@ -557,6 +557,9 @@
     var vid=youtubeId(ep.url);
     if(vid){
       card.addEventListener('click',function(ev){
+        // Phones: let the card's YouTube link open directly (YouTube app
+        // on iOS). Inline embed only on wider screens (iPad/desktop).
+        if(!window.matchMedia('(min-width:700px)').matches)return;
         ev.preventDefault();
         var f=document.createElement('iframe');
         f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&rel=0';
