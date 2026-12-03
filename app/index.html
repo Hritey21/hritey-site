@@ -19,8 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/css/manuscript.css?v=b6">
-<link rel="stylesheet" href="css/app.css?v=b6">
+<link rel="stylesheet" href="../assets/css/manuscript.css?v=b7">
+<link rel="stylesheet" href="css/app.css?v=b7">
 </head>
 <body>
 <div class="app manuscript-frame">
@@ -111,6 +111,7 @@
         <p class="sub">Your score stays private unless you share it.</p>
         <div class="share-actions">
           <button class="btn-start" type="button" id="share-btn">Share card</button>
+          <button class="btn-ghost" type="button" id="share-link">Share link</button>
           <button class="btn-ghost" type="button" id="copy-link">Copy link</button>
         </div>
         <p class="share-status" id="share-status" role="status"></p>
@@ -195,8 +196,14 @@
     </button>
   </nav>
 </div>
+<div class="card-overlay" id="card-overlay" hidden role="dialog" aria-modal="true" aria-label="Share card picture">
+  <button class="co-close" id="co-close" type="button" aria-label="Close">×</button>
+  <img id="co-img" alt="HRITEY share card">
+  <p class="co-hint">Press and hold the picture to save or share</p>
+  <button class="co-btn" id="co-share-file" type="button">Share file</button>
+</div>
 <script src="js/push.js?v=13" defer></script>
-<script src="js/install.js?v=b6" defer></script>
-<script src="js/app.js?v=b6" defer></script>
+<script src="js/install.js?v=b7" defer></script>
+<script src="js/app.js?v=b7" defer></script>
 </body>
 </html>

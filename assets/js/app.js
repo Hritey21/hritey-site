@@ -279,8 +279,7 @@
     $('share-x').href = 'https://x.com/intent/post?text=' + enc(xText) + '&url=' + enc(SITE);
     if ($('share-facebook')) $('share-facebook').href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(SITE);
     $('share-telegram').href = 'https://t.me/share/url?url=' + enc(SITE) + '&text=' + enc(full);
-    var copyBtn = $('copy-link');
-    if (copyBtn) copyBtn.addEventListener('click', function () {
+    function copySiteLink() {
       var url = SITE + '/';
       function done() { var s = $('share-status'); if (s) s.textContent = 'Link copied: ' + url; }
       function fallback() {
@@ -292,6 +291,20 @@
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(fallback);
       else fallback();
+    }
+    var copyBtn = $('copy-link');
+    if (copyBtn) copyBtn.addEventListener('click', copySiteLink);
+    // Share link: URL only, no files - iOS then heads the sheet with the
+    // site's apple-touch-icon (the pomegranate logo). Fallback copies.
+    var linkBtn = $('share-link');
+    if (linkBtn) linkBtn.addEventListener('click', function () {
+      if (!navigator.share) { copySiteLink(); return; }
+      try {
+        var p = navigator.share({ url: SITE + '/', title: 'HRITEY · Today’s Bread' });
+        if (p && p.catch) p.catch(function (err) {
+          if (err && err.name !== 'AbortError' && err.name !== 'InvalidStateError') copySiteLink();
+        });
+      } catch (e) { copySiteLink(); }
     });
     setupPicture(day, theme, full);
   }
@@ -471,12 +484,27 @@
     btn.hidden = false;
     prepare();
     if (!cardLogo.complete) cardLogo.addEventListener('load', function () { prepare(); });
-    btn.addEventListener('click', function () {
-      if (sharePrepared()) return;
-      if (preparedFile || preparedURL) { download(); return; }
-      prepare().then(function () { if (!sharePrepared()) download(); })
-        .catch(function () { download(); });
-    });
+    // The picture button opens the card full-screen as a real <img> (iOS
+    // press-and-hold then offers Save/Share with the card as the preview);
+    // the overlay's small Share file button keeps the file share.
+    var overlay = $('card-overlay'), oImg = $('co-img');
+    function openOverlay() {
+      function show() {
+        if (!preparedURL) { download(); return; }
+        oImg.src = preparedURL;
+        overlay.hidden = false;
+      }
+      if (preparedURL) show();
+      else prepare().then(show).catch(show);
+    }
+    btn.addEventListener('click', openOverlay);
+    if (overlay) {
+      $('co-close').addEventListener('click', function () { overlay.hidden = true; });
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.hidden = true; });
+      $('co-share-file').addEventListener('click', function () {
+        if (!sharePrepared()) download();
+      });
+    }
     window.HRITEY.refreshSharePicture = prepare;
     window.HRITEY.drawCard = function () { return drawCard(day, theme, side); };
     window.HRITEY.drawScoreCanvas = function (score, total) { return drawScoreCanvas(day, theme, score, total); };
