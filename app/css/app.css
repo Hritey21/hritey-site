@@ -107,7 +107,7 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
   padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;font:inherit;font-size:14.5px;
   color:var(--ink-soft);cursor:pointer;padding:6px 4px;border-radius:8px}
-.tab svg{width:27px;height:27px}
+.tab svg{width:31px;height:31px}
 .tab.active{color:var(--pom);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(min-width:900px){.app{max-width:560px}}
