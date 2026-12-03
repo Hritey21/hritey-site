@@ -232,6 +232,14 @@ body{background:#e9d9b8;font-family:var(--serif)}
 .get-app a strong{letter-spacing:.4px}
 .card{border:1.5px solid var(--gold)}
 .bread .btn-watch{margin-top:18px}
+.watch-listen{display:flex;gap:12px;align-items:stretch;margin-top:18px}
+.watch-listen .btn-watch{flex:1.15;margin-top:0;display:flex;align-items:center;justify-content:center}
+.watch-listen .listen{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;margin:0;
+  font-size:20px;font-weight:600;color:rgb(136,20,34);background:#fff8ea;
+  border:2px solid rgb(136,20,34);border-radius:8px;padding:10px 18px;min-height:52px}
+.watch-listen .listen svg{width:23px;height:23px}
+.watch-listen .listen.on{background:rgb(136,20,34);color:var(--cream);border-color:rgb(136,20,34)}
+.watch-listen .listen[hidden]{display:none}
 .verse .ref,.bread-head .latin{color:var(--ink)}
 .theme strong{color:rgb(136,20,34)}
 .btn{background:rgb(124,27,11)}

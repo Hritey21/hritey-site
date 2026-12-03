@@ -23,6 +23,46 @@ html[data-church="malankara"]{--accent:#8a6d1f}
 
 .eth{font-family:var(--eth);font-weight:500}
 
+/* Decorative side borders in the wide-screen margins (site + app).
+   Low contrast, one pattern per church in the daily rotation (data-church,
+   also used for --accent). Hidden below 900px, where there are no margins. */
+@media (min-width:900px){
+  body::before,body::after{content:"";position:fixed;top:0;bottom:0;z-index:0;pointer-events:none;
+    width:clamp(54px,6.5vw,104px);opacity:.34}
+  body::before{left:0;border-right:1px solid rgba(201,158,70,.6)}
+  body::after{right:0;border-left:1px solid rgba(201,158,70,.6);transform:scaleX(-1)}
+  body .page,body .app{position:relative;z-index:1}
+  /* Carve the margins out of the column itself, so the bands frame it even
+     when the column would otherwise fill the screen (e.g. iPad landscape). */
+  body .page{max-width:min(1024px,calc(100vw - clamp(120px,14vw,220px)))}
+  /* Eritrean: diamond lattice */
+  html[data-church="eritrean"] body::before,html[data-church="eritrean"] body::after{
+    background-image:repeating-linear-gradient(45deg,transparent 0 14px,rgba(201,158,70,.6) 14px 15.5px,transparent 15.5px 29px),
+                     repeating-linear-gradient(-45deg,transparent 0 14px,rgba(136,20,34,.45) 14px 15.5px,transparent 15.5px 29px)}
+  /* Ethiopian: banded stripes with a centre thread */
+  html[data-church="ethiopian"] body::before,html[data-church="ethiopian"] body::after{
+    background-image:linear-gradient(90deg,transparent 46%,var(--accent) 46%,var(--accent) 54%,transparent 54%),
+                     repeating-linear-gradient(0deg,transparent 0 20px,rgba(201,158,70,.6) 20px 22px,transparent 22px 30px,rgba(136,20,34,.4) 30px 31.5px,transparent 31.5px 44px)}
+  /* Coptic: ring-and-dot column */
+  html[data-church="coptic"] body::before,html[data-church="coptic"] body::after{
+    background-image:radial-gradient(circle at 50% 50%,transparent 5px,rgba(201,158,70,.75) 5.5px,rgba(201,158,70,.75) 7px,transparent 8px),
+                     linear-gradient(90deg,transparent 49%,rgba(39,75,115,.5) 49%,rgba(39,75,115,.5) 51%,transparent 51%);
+    background-size:44px 44px,100% 100%}
+  /* Syriac: stepped zigzag */
+  html[data-church="syriac"] body::before,html[data-church="syriac"] body::after{
+    background-image:repeating-linear-gradient(135deg,transparent 0 10px,rgba(201,158,70,.6) 10px 12px,transparent 12px 22px,rgba(91,42,110,.45) 22px 24px,transparent 24px 34px);
+    background-size:34px 34px}
+  /* Armenian: interlaced circles */
+  html[data-church="armenian"] body::before,html[data-church="armenian"] body::after{
+    background-image:radial-gradient(circle at 50% 14px,transparent 9px,rgba(180,90,27,.55) 10px,rgba(180,90,27,.55) 11.5px,transparent 12.5px),
+                     radial-gradient(circle at 50% 42px,transparent 9px,rgba(201,158,70,.7) 10px,rgba(201,158,70,.7) 11.5px,transparent 12.5px);
+    background-size:56px 56px}
+  /* Malankara: fine vertical weave */
+  html[data-church="malankara"] body::before,html[data-church="malankara"] body::after{
+    background-image:repeating-linear-gradient(90deg,transparent 0 9px,rgba(201,158,70,.6) 9px 10.5px,transparent 10.5px 19px,rgba(138,109,31,.5) 19px 20px,transparent 20px 29px),
+                     repeating-linear-gradient(0deg,transparent 0 26px,rgba(201,158,70,.45) 26px 27.5px,transparent 27.5px 54px)}
+}
+
 /* Woven-braid corners: four mirrored corners, no dividers. */
 .braid{position:relative}
 .braid .corner{position:absolute;width:34px;height:34px;pointer-events:none;opacity:.9;

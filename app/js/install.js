@@ -34,7 +34,16 @@
     $('install-ios').hidden = !isSafariIOS;
     $('install-nosafari').hidden = !isNonSafariIOS;
     $('install-android').hidden = isIOS;
-    $('install-arrow').style.display = isSafariIOS ? '' : 'none';
+    // iPad Safari puts Share at the top right, not the bottom: point there.
+    var ipad = isIOS && (window.innerWidth >= 700 || /ipad/i.test(ua));
+    sheet.classList.toggle('ipad', ipad);
+    $('install-arrow').classList.toggle('ipad', ipad);
+    if (isSafariIOS) {
+      $('share-where').textContent = ipad
+        ? "at the top right of Safari's toolbar"
+        : "in Safari's toolbar at the bottom of your screen";
+      $('install-arrow').textContent = ipad ? '↗' : '↓';
+    }
     if (!isIOS && !deferredPrompt) {
       $('install-status').textContent = 'If no install prompt appears, use your browser menu: Install app / Add to Home screen.';
     }
@@ -43,6 +52,7 @@
     if (standalone) return;
     variant();
     sheet.hidden = false; backdrop.hidden = false;
+    $('install-arrow').hidden = !isSafariIOS;
     requestAnimationFrame(function () { sheet.classList.add('open'); });
     if (auto) { try { localStorage.setItem(SEEN, '1'); } catch (e) {} }
     $('install-close').focus({ preventScroll: true });
@@ -50,6 +60,7 @@
   function close() {
     sheet.classList.remove('open');
     sheet.hidden = true; backdrop.hidden = true;
+    $('install-arrow').hidden = true;
     try { localStorage.setItem(SEEN, '1'); } catch (e) {}
   }
   $('install-close').addEventListener('click', close);

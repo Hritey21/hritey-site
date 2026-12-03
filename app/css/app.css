@@ -37,7 +37,9 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .video-poster .vp-text{font-style:italic;font-size:20px;color:var(--ink-soft);letter-spacing:.6px}
 .video-poster.has-img{background-size:cover;background-position:center}
 .video-poster.has-img .vp-cross,.video-poster.has-img .vp-text{display:none}
-.bread-card .btn-watch{width:78%;margin:16px auto 2px}
+.watch-listen{display:flex;gap:10px;align-items:stretch;margin-top:14px}
+.watch-listen .btn-watch{flex:1.15;width:auto;margin:0;display:flex;align-items:center;justify-content:center}
+.watch-listen .listen{flex:1;width:auto;margin:0}
 .social-row a{color:#8a6d2f}
 .tab + .tab{border-left:1px solid var(--gold-soft);border-radius:0}
 .video-wrap iframe{width:100%;height:100%;border:0;display:block}
@@ -47,9 +49,13 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .hero-verse blockquote{margin:0;font-style:italic;font-size:21px;line-height:1.45}
 .hero-verse .ref{margin:8px 0 0;color:var(--pom);font-size:16.5px}
 .loading{text-align:center;color:var(--ink-soft);font-style:italic}
-.listen{display:flex;align-items:center;gap:6px;margin:12px auto 0;font:inherit;font-size:16px;color:var(--ink);
-  background:transparent;border:1.5px solid var(--gold);border-radius:999px;padding:5px 16px;cursor:pointer;min-height:38px}
+.listen{display:flex;align-items:center;justify-content:center;gap:9px;width:min(82%,330px);margin:14px auto 4px;
+  font:inherit;font-size:19px;font-weight:600;color:var(--pom);background:#fff8ea;
+  border:2px solid var(--pom);border-radius:999px;padding:10px 20px;cursor:pointer;min-height:48px;
+  box-shadow:0 1px 0 rgba(201,158,70,.5)}
+.listen svg{width:23px;height:23px;flex:0 0 auto}
 .listen.on{background:var(--pom);color:var(--cream);border-color:var(--pom)}
+.listen-status{text-align:center;color:var(--pom);font-size:15.5px;min-height:20px;margin:4px 0 6px}
 .saint{margin:16px 0}
 .streak-card h2,.quiz h3,.share-card h3{margin:0 0 8px;font-size:22px;font-weight:600;text-align:center}
 .streak-body{display:flex;gap:16px;align-items:center}
@@ -58,8 +64,6 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .streak-sub{color:var(--ink-soft);font-size:15px}
 .btn-quiz{display:block;width:100%;font:inherit;font-weight:600;font-size:19px;background:transparent;color:var(--pom);
   border:1.5px solid var(--pom);border-radius:8px;padding:11px;cursor:pointer;margin:6px 0}
-.accent-note{text-align:center;color:var(--ink-soft);font-style:italic;font-size:15px}
-
 /* Views */
 .view-title{text-align:center;font-weight:600;font-size:27px;margin:14px 0 4px}
 .view-title .eth{display:block;font-size:18px;color:var(--pom)}
@@ -142,7 +146,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .sheet-lead{font-size:17.5px}
 .sheet-note{color:var(--ink-soft);font-size:15px;margin:13px 0 0}
 .sheet-later{margin-top:14px}
-.sheet-arrow{position:sticky;bottom:-6px;margin:8px auto -8px;width:40px;font-size:30px;line-height:1;color:var(--pom);
-  animation:sheet-bounce 1.4s ease-in-out infinite}
-@keyframes sheet-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+.sheet-arrow{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:32;
+  font-size:30px;line-height:1;color:var(--pom);animation:sheet-bounce 1.4s ease-in-out infinite}
+@keyframes sheet-bounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+/* iPad Safari: Share lives at the top right, so the arrow goes there instead. */
+.sheet-arrow.ipad{left:auto;right:16px;top:58px;bottom:auto;transform:none;font-size:34px;
+  animation-name:sheet-bounce-ne}
+@keyframes sheet-bounce-ne{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-4px)}}
 @media (prefers-reduced-motion:reduce){.sheet-arrow{animation:none}.install-sheet{transition:none}}

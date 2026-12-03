@@ -489,6 +489,11 @@
     }
   } catch (e) {}
   var todayKey = isoDate(today);
+  // Daily style rotation (visual only, same turn as the app): one of the six
+  // churches per day drives the accent and the wide-screen side borders.
+  var CHURCH_IDS = ['eritrean', 'ethiopian', 'coptic', 'syriac', 'armenian', 'malankara'];
+  var dayOrd = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+  document.documentElement.setAttribute('data-church', CHURCH_IDS[((dayOrd % 6) + 6) % 6]);
   renderDate(today);
 
   fetch('data/days.json', { cache: 'no-cache' })

@@ -51,8 +51,10 @@
         </div>
         <h2 id="today-title" class="sr-only">Today's Bread</h2>
         <div id="hero-verse" class="hero-verse" aria-live="polite"><p class="loading">Loading today's bread…</p></div>
-        <a class="btn-watch" id="watch" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch</a>
-        <button class="listen" type="button" id="listen" aria-pressed="false"><span aria-hidden="true">🔊</span> <span class="lbl">Listen</span></button>
+        <div class="watch-listen">
+          <a class="btn-watch" id="watch" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch</a>
+          <button class="listen" type="button" id="listen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span class="lbl">Listen</span></button>
+        </div>
       </section>
 
       <section class="scroll saint" id="saint" aria-label="Saint's saying" hidden>
@@ -72,7 +74,6 @@
       </section>
 
       <button class="btn-quiz" id="go-quiz" type="button">Take today's quiz</button>
-      <p class="accent-note" id="accent-note"></p>
     </section>
 
     <!-- DAILY BREAD -->
@@ -87,6 +88,8 @@
       </section>
       <section aria-labelledby="verses-title">
         <h3 id="verses-title">Today's verses</h3>
+        <button class="listen" type="button" id="listen-bread" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span class="lbl">Listen</span></button>
+        <p class="listen-status" id="listen-status" role="status"></p>
         <ol class="verses" id="verses"></ol>
       </section>
 
@@ -138,7 +141,7 @@
       <ol class="steps">
         <li>
           <span class="step-art"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5v-10M8.3 6.2 12 2.5l3.7 3.7"/><path d="M8.5 8.5H7.2A2.7 2.7 0 0 0 4.5 11.2v7.6a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-7.6a2.7 2.7 0 0 0-2.7-2.7h-1.3"/></g></svg></span>
-          <p>Tap the <strong>Share</strong> button in Safari's toolbar at the bottom of your screen.</p>
+          <p>Tap the <strong>Share</strong> button <span id="share-where">in Safari's toolbar at the bottom of your screen</span>.</p>
         </li>
         <li>
           <span class="step-art row-art"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></g></svg><span class="row-label">Add to Home Screen</span></span>
@@ -167,8 +170,8 @@
     </div>
 
     <button class="btn-ghost sheet-later" type="button" id="install-later">Maybe later</button>
-    <div class="sheet-arrow" id="install-arrow" aria-hidden="true">↓</div>
   </section>
+  <div class="sheet-arrow" id="install-arrow" aria-hidden="true" hidden>↓</div>
 
   <nav class="tabbar" aria-label="Main">
     <button type="button" class="tab active" data-view="view-home" aria-current="page">

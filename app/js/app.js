@@ -66,7 +66,6 @@
   var dayOrdinal=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
   var church=CHURCHES[((dayOrdinal%6)+6)%6];
   document.documentElement.setAttribute('data-church',church.id);
-  $('accent-note').textContent="Today's accent: "+church.label+' tradition';
 
   // ---- Dates ---------------------------------------------------------------
   (function renderDate(){
@@ -122,27 +121,35 @@
 
   // ---- Listen: audio URL from data if provided, else device voice ----------
   var listen=(function(){
-    var btn=$('listen'),audio=null,playing=false,parts=[],src='';
-    function label(on){playing=on;btn.setAttribute('aria-pressed',on?'true':'false');
-      btn.querySelector('.lbl').textContent=on?'Stop':'Listen';btn.classList.toggle('on',on);}
+    // Two prominent buttons, Home and Daily Bread, driving the same player.
+    var btns=[$('listen'),$('listen-bread')],audio=null,playing=false,parts=[],src='';
+    function label(on){playing=on;btns.forEach(function(btn){
+      btn.setAttribute('aria-pressed',on?'true':'false');
+      btn.querySelector('.lbl').textContent=on?'Stop':'Listen';btn.classList.toggle('on',on);});}
+    function note(msg){var s=$('listen-status');if(s)s.textContent=msg||'';}
     function speak(){
       var synth=window.speechSynthesis;
-      if(!synth||!window.SpeechSynthesisUtterance){label(false);return;}
+      if(!synth||!window.SpeechSynthesisUtterance){
+        label(false);
+        note('No voice is available on this device for reading aloud.');
+        setTimeout(function(){note('');},3500);
+        return;
+      }
       synth.cancel();
       var u=new SpeechSynthesisUtterance(parts.join('. ... '));
       u.lang='en-US';u.rate=0.92;u.onend=u.onerror=function(){label(false);};synth.speak(u);
     }
     function stop(){if(audio){audio.pause();try{audio.currentTime=0;}catch(e){}}
       if(window.speechSynthesis)window.speechSynthesis.cancel();label(false);}
-    btn.addEventListener('click',function(){
+    btns.forEach(function(btn){btn.addEventListener('click',function(){
       if(playing){stop();return;}
-      label(true);
+      label(true);note('');
       if(src){
         if(!audio){audio=new Audio();audio.addEventListener('ended',function(){label(false);});}
         if(audio.getAttribute('data-src')!==src){audio.src=src;audio.setAttribute('data-src',src);}
         var p=audio.play();if(p&&p.catch)p.catch(function(){speak();});
       }else speak();
-    });
+    });});
     window.addEventListener('pagehide',stop);
     return {set:function(day,key){
       parts=day.verses.map(function(v){return v.ref+'. '+v.text;});
