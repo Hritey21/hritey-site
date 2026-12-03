@@ -1,0 +1,24 @@
+# Auto-link each day's public YouTube Short into data/days.json.
+# The site is GitHub Pages, so a push to main is the deploy.
+# Runs through the noon-PT posting window in both PST (UTC-8) and PDT (UTC-7).
+name: Link daily Short
+
+on:
+  schedule:
+    - cron: "5,20,35,50 19-22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: link-daily-short
+  cancel-in-progress: false
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Link today's Short if it is public and unset
+        run: python3 tools/link-daily-short.py --push
