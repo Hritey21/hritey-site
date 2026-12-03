@@ -284,8 +284,12 @@
     hero.appendChild(el('blockquote',null,'“'+first.text+'”'));
     hero.appendChild(el('p','ref',first.ref));
     // Video: embed the Short when a real YouTube id is in the data file; otherwise link out.
-    var watch=$('watch'),wrap=$('video-wrap');
+    // Poster: the YouTube thumbnail when one is available (from the id, or an explicit
+    // thumbnail_url in the data file); otherwise a plain parchment poster — never the logo.
+    var watch=$('watch'),wrap=$('video-wrap'),poster=$('video-poster');
     var vid=day.video&&day.video.youtube_id?day.video.youtube_id:'';
+    var thumb=(day.video&&day.video.thumbnail_url)||(vid?'https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg':'');
+    if(thumb){poster.classList.add('has-img');poster.style.backgroundImage='url("'+thumb+'")';}
     if(vid){
       watch.href='https://www.youtube.com/watch?v='+vid;
       $('play-overlay').addEventListener('click',function(){
@@ -296,7 +300,7 @@
         wrap.textContent='';wrap.appendChild(f);
       });
     }else{
-      watch.href='https://www.youtube.com/@hriteyofficial';
+      watch.href=(day.video&&day.video.url)||'https://www.youtube.com/@hriteyofficial';
       $('play-overlay').addEventListener('click',function(){window.open(watch.href,'_blank','noopener');});
     }
     // Verses (with old-word help from the shared glossary)

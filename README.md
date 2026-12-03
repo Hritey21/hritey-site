@@ -88,7 +88,7 @@ The app lives under its own path, `/app/`, so the website's existing pages and U
 - **Streak:** one pomegranate seed fills per consecutive day read, kept only in the phone's `localStorage` (`hritey.streak.v1`).
 - **Listen:** if the day has `audio_url` in `data/days.json`, that recording plays; otherwise the website's `audio/<date>.mp3` is used if it exists, otherwise the device reads the verses and the saint's saying aloud.
 - **Daily accent:** each day takes a subtle accent from one of the six Oriental Orthodox churches in turn (Eritrean, Ethiopian, Coptic, Syriac, Armenian, Indian/Malankara).
-- **Video:** add `"video": { "youtube_id": "…", "title": "…" }` to a day to embed that YouTube Short in the app (the website's Watch button links to it). Until a day has one, Watch links to the HRITEY YouTube channel. A copyable example, clearly marked `PLACEHOLDER`, is in `data/days.json` under `app.example_day_DO_NOT_PUBLISH` — it is never shown.
+- **Video:** add `"video": { "youtube_id": "…", "title": "…", "thumbnail_url": "…" }` to a day to embed that YouTube Short in the app (the website's Watch button links to it). Until a day has one, Watch links to the HRITEY YouTube channel. A copyable example, clearly marked `PLACEHOLDER`, is in `data/days.json` under `app.example_day_DO_NOT_PUBLISH` — it is never shown.
 - **Hritey Family episodes:** edit `app.family.episodes` in `data/days.json` (`title`, `url`, `note`) and `app.family.channel_url`. The two seeded entries are clearly marked `PLACEHOLDER` — replace or delete them.
 - **Push notifications are not in this version.** `app/js/push.js` holds the subscribe stub and `app/sw.js` marks where the `push` handler goes; sending a daily push needs a small external sender, which GitHub Pages cannot run.
 

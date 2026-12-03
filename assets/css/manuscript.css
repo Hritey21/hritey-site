@@ -47,10 +47,12 @@ html[data-church="malankara"]{--accent:#8a6d1f}
 /* Illuminated page frame */
 .manuscript-frame{border:2px solid var(--gold);outline:1px solid #efe0bd;outline-offset:-7px;
   box-shadow:inset 0 0 0 1px rgba(201,158,70,.35),inset 0 0 44px rgba(201,158,70,.14)}
-.flourish{height:14px;margin:0 auto;max-width:520px;opacity:.85;
-  background:radial-gradient(circle at 50% 50%,var(--accent) 0 3px,transparent 4px),
-  repeating-linear-gradient(90deg,transparent 0 10px,var(--gold) 10px 11px,transparent 11px 22px);
-  -webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.flourish{height:12px;margin:0 auto;max-width:520px;opacity:.9;
+  background:radial-gradient(circle at 50% 50%,var(--accent) 0 3px,var(--gold) 3.5px 4.5px,transparent 5.5px),
+  linear-gradient(var(--gold),var(--gold)) center/100% 1px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) center/72% 1px no-repeat;
+  background-position:center,center,center 8px;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
 
 .btn-watch{display:block;width:100%;text-align:center;background:var(--btn);color:#fdf3e7;text-decoration:none;
   font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:.4px;border:0;border-radius:8px;

@@ -503,7 +503,8 @@
       renderTheme(theme, day.side);
       var watch = $('watch');
       if (watch) {
-        watch.href = (day.video && day.video.youtube_id)
+        watch.href = (day.video && day.video.url) ? day.video.url
+          : (day.video && day.video.youtube_id)
           ? 'https://www.youtube.com/watch?v=' + day.video.youtube_id
           : 'https://www.youtube.com/@hriteyofficial';
       }

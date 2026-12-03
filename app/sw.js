@@ -3,7 +3,7 @@
    PushSubscription on the client (see js/push.js) and handle 'push' events here:
    self.addEventListener('push', function (event) { ... showNotification(...) });
    That also needs a server to send the pushes, which GitHub Pages cannot do. */
-var CACHE = 'hritey-app-v2';
+var CACHE = 'hritey-app-v3';
 var SHELL = [
   './',
   './index.html',
@@ -15,8 +15,8 @@ var SHELL = [
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   '../assets/css/manuscript.css',
-  '../assets/img/logo-pomegranate.svg',
-  '../assets/img/logo-pomegranate-512.png',
+  '../assets/img/logo-pomegranate-512.jpg',
+  '../assets/img/manuscript-band.jpg',
   '../assets/fonts/cormorant-Regular.woff2',
   '../assets/fonts/cormorant-Italic.woff2',
   '../assets/fonts/noto-serif-ethiopic-subset.woff2'
