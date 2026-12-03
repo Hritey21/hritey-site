@@ -51,13 +51,14 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .hero-verse .ref{margin:8px 0 0;color:var(--pom);font-size:16.5px}
 .loading{text-align:center;color:var(--ink-soft);font-style:italic}
 .listen{display:flex;align-items:center;justify-content:center;gap:9px;width:min(82%,330px);margin:14px auto 4px;
-  font:inherit;font-size:19px;font-weight:600;color:var(--pom);background:#fff8ea;
-  border:2px solid var(--pom);border-radius:999px;padding:10px 20px;cursor:pointer;min-height:48px;
+  font:inherit;font-size:19px;font-weight:600;color:#fdf3e7;background:rgb(56,30,20);
+  border:2px solid rgb(56,30,20);border-radius:999px;padding:10px 20px;cursor:pointer;min-height:48px;
   box-shadow:0 1px 0 rgba(201,158,70,.5)}
 .listen svg{width:23px;height:23px;flex:0 0 auto}
-.listen.on{background:var(--pom);color:var(--cream);border-color:var(--pom)}
+.listen.on{background:var(--pom);color:#fdf3e7;border-color:var(--pom)}
+.watch-listen .listen{border-radius:8px}
 .listen-status{text-align:center;color:var(--pom);font-size:15.5px;min-height:20px;margin:4px 0 6px}
-.saint{margin:16px 0}
+.saint{margin:4px 0 14px}
 .streak-card h2,.quiz h3,.share-card h3{margin:0 0 8px;font-size:22px;font-weight:600;text-align:center}
 .streak-body{display:flex;gap:16px;align-items:center}
 .streak-body p{margin:0}
