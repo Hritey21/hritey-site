@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="HRITEY pomegranate and cross">
+  <rect width="512" height="512" rx="96" fill="#6d0d1d"/>
+  <rect x="18" y="18" width="476" height="476" rx="82" fill="none" stroke="#c99e46" stroke-width="14"/>
+  <path d="M256 468 C150 410 92 338 92 248 C92 168 152 108 232 100 L256 132 L280 100 C360 108 420 168 420 248 C420 338 362 410 256 468 Z" fill="#881422" stroke="#c99e46" stroke-width="10"/>
+  <path d="M212 104 C226 72 240 58 256 44 C272 58 286 72 300 104 C282 96 268 96 256 108 C244 96 230 96 212 104Z" fill="#c99e46"/>
+  <g fill="#e8b4b8" opacity=".92">
+    <circle cx="176" cy="190" r="17" fill="#b81f31"/><circle cx="222" cy="168" r="19" fill="#c92538"/><circle cx="276" cy="164" r="18" fill="#a81628"/><circle cx="330" cy="188" r="17" fill="#c92538"/>
+    <circle cx="156" cy="244" r="19" fill="#c92538"/><circle cx="208" cy="226" r="17" fill="#e04452"/><circle cx="312" cy="230" r="19" fill="#b81f31"/><circle cx="360" cy="248" r="18" fill="#e04452"/>
+    <circle cx="176" cy="306" r="18" fill="#a81628"/><circle cx="228" cy="292" r="19" fill="#c92538"/><circle cx="292" cy="294" r="17" fill="#e04452"/><circle cx="342" cy="312" r="19" fill="#b81f31"/>
+    <circle cx="214" cy="358" r="17" fill="#b81f31"/><circle cx="268" cy="350" r="18" fill="#c92538"/><circle cx="316" cy="368" r="16" fill="#a81628"/>
+  </g>
+  <g fill="#fff0f2" opacity=".55"><circle cx="169" cy="183" r="5"/><circle cx="215" cy="160" r="6"/><circle cx="323" cy="181" r="5"/><circle cx="201" cy="219" r="5"/><circle cx="335" cy="305" r="6"/></g>
+  <g fill="#20150f" stroke="#c99e46" stroke-width="7">
+    <path d="M244 154 h24 v34 h34 v24 h-34 v118 h-24 V212 h-34 v-24 h34z" fill="#c99e46" stroke="#7a5a1e" stroke-width="4"/>
+  </g>
+  <circle cx="256" cy="200" r="7" fill="#881422"/>
+</svg>

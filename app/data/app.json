@@ -1,0 +1,36 @@
+{
+  "_readme": "HRITEY app-only settings. The day's verses, saint saying (commentary) and quiz come from ../data/days.json — edit those there, as before. This file only adds what the app needs. daily: keyed by YYYY-MM-DD. videoUrl: a YouTube or YouTube Shorts link for that day (watch?v=..., youtu.be/... or shorts/...). Leave empty and Watch opens the channel, with a placeholder note on the page. audioUrl: optional spoken-reading file for that day; if empty the app uses ../audio/<date>.mp3 when it exists, otherwise the device's own voice. themeEth: optional Ge'ez/Tigrinya word shown beside the weekly theme in the header. family.episodes: replace the placeholder titles/links with the real Hritey Family episode titles and YouTube links, and remove \"placeholder\": true. See app/README.md.",
+  "daily": {
+    "2026-12-02": { "videoUrl": "", "audioUrl": "" },
+    "_sample": { "videoUrl": "https://www.youtube.com/shorts/REPLACE_WITH_VIDEO_ID", "audioUrl": "" }
+  },
+  "themeEth": {
+    "Hope": "ተስፋ",
+    "Peace": "ሰላም",
+    "Joy": "ሓጎስ"
+  },
+  "family": {
+    "channelUrl": "https://www.youtube.com/@hriteyofficial",
+    "intro": "Stories and songs for children, from the HRITEY family to yours.",
+    "episodes": [
+      {
+        "title": "Placeholder episode 1 — replace with the real episode title",
+        "url": "https://www.youtube.com/@hriteyofficial",
+        "note": "Placeholder link: this opens the HRITEY YouTube channel until the episode link is added here.",
+        "placeholder": true
+      },
+      {
+        "title": "Placeholder episode 2 — replace with the real episode title",
+        "url": "https://www.youtube.com/@hriteyofficial",
+        "note": "Placeholder link: this opens the HRITEY YouTube channel until the episode link is added here.",
+        "placeholder": true
+      },
+      {
+        "title": "Placeholder episode 3 — replace with the real episode title",
+        "url": "https://www.youtube.com/@hriteyofficial",
+        "note": "Placeholder link: this opens the HRITEY YouTube channel until the episode link is added here.",
+        "placeholder": true
+      }
+    ]
+  }
+}
