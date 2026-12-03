@@ -3,7 +3,7 @@
    PushSubscription on the client (see js/push.js) and handle 'push' events here:
    self.addEventListener('push', function (event) { ... showNotification(...) });
    That also needs a server to send the pushes, which GitHub Pages cannot do. */
-var CACHE = 'hritey-app-v7';
+var CACHE = 'hritey-app-v8';
 var SHELL = [
   './',
   './index.html',
@@ -47,6 +47,15 @@ self.addEventListener('fetch', function (event) {
   }
   // Audio and video are never shell-cached.
   if (url.pathname.indexOf('/audio/') >= 0 || url.hostname.indexOf('youtube') >= 0) return;
+  // Navigations (e.g. ?date=YYYY-MM-DD#bread for a tapped day) always go to the
+  // network first, so a day link can never be rewritten to a cached page; the
+  // cached shell is only an offline fallback.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request).catch(function () {
+      return caches.match('./index.html');
+    }));
+    return;
+  }
   event.respondWith(caches.match(event.request, { ignoreSearch: true }).then(function (hit) {
     return hit || fetch(event.request);
   }));

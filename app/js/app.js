@@ -57,8 +57,10 @@
 
   // ---- Daily style rotation: one of the six churches per day, in turn -----
   var today=new Date();
+  var realTodayKey=isoDate(today);
+  var requestedDate='';
   try{var q=new URLSearchParams(window.location.search).get('date');
-    if(q&&/^\d{4}-\d{2}-\d{2}$/.test(q)){var f=parseKey(q);if(!isNaN(f.getTime())&&isoDate(f)===q)today=f;}
+    if(q&&/^\d{4}-\d{2}-\d{2}$/.test(q)){var f=parseKey(q);if(!isNaN(f.getTime())&&isoDate(f)===q){today=f;requestedDate=q;}}
   }catch(e){}
   var todayKey=isoDate(today);
   var dayOrdinal=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
@@ -77,15 +79,23 @@
 
   // ---- Streak: pomegranate seeds, one per consecutive day read (localStorage)
   var streak=(function(){
-    var KEY='hritey.streak.v1',store={last:'',count:0,dates:[]};
+    // v2: a day only counts when its quiz is completed (reaching the share card).
+    // v1 recorded days merely for opening the app, so it is discarded on purpose:
+    // seeds earned just by opening do not carry over.
+    var KEY='hritey.streak.v2',store={dates:[]};
+    try{localStorage.removeItem('hritey.streak.v1');}catch(e){}
     try{var raw=localStorage.getItem(KEY);if(raw)store=JSON.parse(raw)||store;}catch(e){}
+    if(!store.dates)store.dates=[];
     function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
-    function markRead(key){
+    function count(){
+      if(!store.dates.length)return 0;
+      var sorted=store.dates.slice().sort(),anchor=sorted[sorted.length-1],n=0,k=anchor;
+      while(store.dates.indexOf(k)>=0){n++;k=addDays(k,-1);}
+      return n;
+    }
+    function recordQuiz(key){
       if(store.dates.indexOf(key)<0)store.dates.push(key);
-      if(store.last===key){/* same day */}
-      else if(store.last===addDays(key,-1)){store.count+=1;}
-      else{store.count=1;}
-      store.last=key;save();render();
+      save();render();
     }
     function render(){
       var svg=$('streak-pom');var NS='http://www.w3.org/2000/svg';svg.textContent='';
@@ -93,7 +103,8 @@
       outline.setAttribute('d','M60 14 C70 28 102 40 102 68 C102 94 84 108 60 110 C36 108 18 94 18 68 C18 40 50 28 60 14 Z');
       outline.setAttribute('fill','#f3dfba');outline.setAttribute('stroke','#c99e46');outline.setAttribute('stroke-width','3');
       svg.appendChild(outline);
-      var filled=Math.min(store.count,24),n=0;
+      var current=count();
+      var filled=Math.min(current,24),n=0;
       for(var r=0;r<4;r++)for(var c=0;c<6;c++){
         var seed=document.createElementNS(NS,'circle');
         var x=32+c*11.5,y=48+r*14;
@@ -102,11 +113,11 @@
         if(n<filled)seed.setAttribute('stroke','#5e0a16');
         svg.appendChild(seed);n++;
       }
-      $('streak-count').textContent=store.count;
-      $('streak-label').textContent=store.count===1?'day in a row':'days in a row';
+      $('streak-count').textContent=current;
+      $('streak-label').textContent=current===1?'day in a row':'days in a row';
     }
     render();
-    return {markRead:markRead,hasRead:function(k){return store.dates.indexOf(k)>=0;},render:render};
+    return {recordQuiz:recordQuiz,hasRead:function(k){return store.dates.indexOf(k)>=0;},render:render};
   })();
 
   // ---- Listen: audio URL from data if provided, else device voice ----------
@@ -179,6 +190,9 @@
   }
   function finishQuiz(score){
     quizState.score=score;
+    // The day's seed fills only now — when the quiz is completed and the
+    // share card is reached. Opening the app or reading alone never fills it.
+    streak.recordQuiz(quizState.key);
     var body=$('quiz-body');body.textContent='';
     body.appendChild(el('p','score','You got '+score+' of '+quizState.total+'.'));
     body.appendChild(el('p','sub',score===quizState.total?'Well done! Glory to God.':'Read the verses again and return tomorrow.'));
@@ -262,7 +276,7 @@
     for(var i=0;i<7;i++){
       (function(k){
         var d=parseKey(k),day=days[k];
-        var li=el('li');var a=el('a');a.href='?date='+k;
+        var li=el('li');var a=el('a');a.href='?date='+k+'#bread';
         var state=k===todayKey?'Today':(streak.hasRead(k)?'Read':(k<todayKey?'Catch up':''));
         a.appendChild(el('span','wl-day',WEEKDAYS[d.getDay()]+' '+GREG_LONG[d.getMonth()]+' '+d.getDate()));
         a.appendChild(el('span','wl-side',day?day.side||'':'' ));
@@ -326,7 +340,13 @@
     }else saint.hidden=true;
     listen.set(day,key);
     setupQuiz(day,theme,key);
-    if(key===todayKey)streak.markRead(todayKey);
+    // Viewing another day (e.g. a Catch up tap): say so, and offer a way back to today.
+    var viewing=$('viewing-date'),back=$('back-today');
+    if(key!==realTodayKey){
+      var vd=parseKey(key);
+      viewing.textContent='Viewing '+WEEKDAYS[vd.getDay()]+', '+GREG_LONG[vd.getMonth()]+' '+vd.getDate();
+      viewing.hidden=false;back.hidden=false;
+    }else{viewing.hidden=true;back.hidden=true;}
   }
   function renderFamily(data){
     var fam=(data.app&&data.app.family)||{};
@@ -349,6 +369,9 @@
       if(!key)throw new Error('no days');
       renderDay(data,key);
       renderFamily(data);
+      // A tapped day (Catch up / Read, or any explicit ?date= for another day)
+      // opens in the Daily Bread view and stays there — not back on Home.
+      if(window.location.hash==='#bread'||(requestedDate&&key!==realTodayKey))showView('view-bread');
     })
     .catch(function(){
       $('hero-verse').innerHTML='';
