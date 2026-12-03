@@ -13,7 +13,7 @@ crons = ["0 22 * * *", "0 23 * * *"]
 # 2) Paste the returned id below (replacing the placeholder).
 [[kv_namespaces]]
 binding = "PUSH_SUBSCRIPTIONS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "de3c37e9279840fba338633d835fd06f"
 
 [vars]
 SITE_URL = "https://hritey.com"

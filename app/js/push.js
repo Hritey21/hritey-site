@@ -31,10 +31,9 @@
     // VAPID public key (safe to publish). The matching private key is a
     // Cloudflare Worker secret only — never commit it anywhere.
     vapidPublicKey: 'BADQo6vQsX2ENVdyEK4wh-JM7kdiV22ctmNM2PjZZgpOD8qrk0BsWc0obq49e-psyV3CuV4VMYWZanLW2XRfruE',
-    // Set this to the deployed Worker's subscribe endpoint, e.g.
-    // 'https://hritey-push.<your-subdomain>.workers.dev/subscribe'
-    // Until then, subscriptions are created on-device but not delivered.
-    subscribeEndpoint: '',
+    // The deployed Worker's subscribe endpoint (push-worker/). If this is
+    // ever blank again, subscriptions are created on-device but not delivered.
+    subscribeEndpoint: 'https://hritey-push.hritey.workers.dev/subscribe',
     supported: ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window),
     standalone: isStandalone(),
     isiOS: isIOS(),
@@ -154,6 +153,10 @@
     }).then(function (sub) {
       if (sub && window.Notification.permission === 'granted') {
         showOn('Today’s Bread will arrive each afternoon. Glory to God.');
+        // Silently re-register: devices that allowed notifications before
+        // the sender existed (or before an earlier delivery attempt) get
+        // their subscription posted again on open. No prompt, no fuss.
+        api._deliver(sub);
       }
     }).catch(function () {});
 
