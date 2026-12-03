@@ -451,28 +451,45 @@
     $('notice').hidden=key>=todayKey;
     if(key<todayKey)$('notice').textContent='Showing the bread for '+GREG_LONG[parseKey(key).getMonth()]+' '+parseKey(key).getDate()+'.';
    safe('hero-video',function(){
-    // Video: embed the Short when a real YouTube id is in the data file; otherwise link out.
-    // Poster: the YouTube thumbnail when one is available (from the id, or an explicit
-    // thumbnail_url in the data file); otherwise a plain parchment poster — never the logo.
+    // Video: today's own video when the data file has one. When it does not
+    // (e.g. early morning, before the 6 PM post), show the most recent
+    // earlier day's video instead, with a small "arrives at 6 PM" line —
+    // never an empty placeholder when a recent video exists.
     var watch=$('watch'),wrap=$('video-wrap'),poster=$('video-poster');
-    var vid=day.video&&day.video.youtube_id?day.video.youtube_id:'';
-    var orient=(day.video&&day.video.orientation)||((day.video&&day.video.url&&day.video.url.indexOf('/shorts/')>=0)?'portrait':'landscape');
+    var own=day.video&&day.video.youtube_id?day.video:null;
+    var fallback=null;
+    if(!own){
+      var earlier=Object.keys(data.days).filter(function(k){return k<key&&data.days[k].video&&data.days[k].video.youtube_id;}).sort();
+      if(earlier.length)fallback=data.days[earlier[earlier.length-1]].video;
+    }
+    var vsrc=own||fallback;
+    var vid=vsrc&&vsrc.youtube_id?vsrc.youtube_id:'';
+    var orient=(vsrc&&vsrc.orientation)||((vsrc&&vsrc.url&&vsrc.url.indexOf('/shorts/')>=0)?'portrait':'landscape');
     wrap.classList.toggle('portrait',orient==='portrait');
-    var thumb=(day.video&&day.video.thumbnail_url)||(vid?'https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg':'');
+    var thumb=(vsrc&&vsrc.thumbnail_url)||(vid?'https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg':'');
     if(thumb){poster.classList.add('has-img');poster.style.backgroundImage='url("'+thumb+'")';}
-    // Watch and the thumbnail both play that day's own Daily Bread video
-    // INLINE (YouTube embed, playsinline) — never a cartoon, never the
-    // channel page when the day has a video.
-    watch.href=(day.video&&day.video.url)||(vid?'https://www.youtube.com/watch?v='+vid:'https://www.youtube.com/@hriteyofficial');
+    var titleEl=$('video-title'),noteEl=$('video-note');
+    if(fallback){
+      if(titleEl){titleEl.textContent=fallback.title||'';titleEl.hidden=!fallback.title;}
+      if(noteEl){noteEl.textContent='Today’s new video arrives at 6 PM';noteEl.hidden=false;}
+    }else{
+      if(titleEl)titleEl.hidden=true;
+      if(noteEl)noteEl.hidden=true;
+    }
+    watch.href=(vsrc&&vsrc.url)||(vid?'https://www.youtube.com/watch?v='+vid:'https://www.youtube.com/@hriteyofficial');
     function playInline(){
       var f=document.createElement('iframe');
       f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0';
-      f.title=(day.video&&day.video.title)||"Today's Daily Bread video";
+      f.title=(vsrc&&vsrc.title)||"Today's Daily Bread video";
       f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
         f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
       wrap.textContent='';wrap.appendChild(f);
     }
-    if(vid){
+    if(vid&&fallback&&!window.matchMedia('(min-width:700px)').matches){
+      // Fallback on phones: tap opens the video in YouTube (the app on
+      // iOS); on wider screens the fallback plays inline like today's own.
+      $('play-overlay').addEventListener('click',function(){window.open(watch.href,'_blank','noopener');});
+    }else if(vid){
       $('play-overlay').addEventListener('click',playInline);
       watch.addEventListener('click',function(ev){ev.preventDefault();playInline();});
     }else{

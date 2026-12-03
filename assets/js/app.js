@@ -772,29 +772,49 @@
       renderTheme(theme, day.side);
       var watch = $('watch');
       if (watch) {
-        watch.href = (day.video && day.video.url) ? day.video.url
-          : (day.video && day.video.youtube_id)
-          ? 'https://www.youtube.com/watch?v=' + day.video.youtube_id
+        // Today's own video when there is one; otherwise the most recent
+        // earlier day's video with a small "arrives at 6 PM" line — never
+        // an empty placeholder when a recent video exists.
+        var ownV = day.video && day.video.youtube_id ? day.video : null;
+        var fallbackV = null;
+        if (!ownV) {
+          var earlierV = Object.keys(days).filter(function (k) { return k < key && days[k].video && days[k].video.youtube_id; }).sort();
+          if (earlierV.length) fallbackV = days[earlierV[earlierV.length - 1]].video;
+        }
+        var vsrcV = ownV || fallbackV;
+        watch.href = (vsrcV && vsrcV.url) ? vsrcV.url
+          : (vsrcV && vsrcV.youtube_id)
+          ? 'https://www.youtube.com/watch?v=' + vsrcV.youtube_id
           : 'https://www.youtube.com/@hriteyofficial';
-        // Play that day's own Daily Bread video inline (one tap), never a
-        // cartoon and never just the channel page when the day has a video.
-        var vid = day.video && day.video.youtube_id;
+        var vid = vsrcV && vsrcV.youtube_id;
         var wrapV = $('video-wrap'), posterV = $('video-poster');
         if (wrapV && posterV) {
-          var thumbV = (day.video && day.video.thumbnail_url) || (vid ? 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg' : '');
+          var thumbV = (vsrcV && vsrcV.thumbnail_url) || (vid ? 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg' : '');
           if (thumbV) { posterV.classList.add('has-img'); posterV.style.backgroundImage = 'url("' + thumbV + '")'; }
-          var orientV = (day.video && day.video.orientation) || ((day.video && day.video.url && day.video.url.indexOf('/shorts/') >= 0) ? 'portrait' : 'landscape');
+          var orientV = (vsrcV && vsrcV.orientation) || ((vsrcV && vsrcV.url && vsrcV.url.indexOf('/shorts/') >= 0) ? 'portrait' : 'landscape');
           wrapV.classList.toggle('portrait', orientV === 'portrait');
+          var titleElV = $('video-title'), noteElV = $('video-note');
+          if (fallbackV) {
+            if (titleElV) { titleElV.textContent = fallbackV.title || ''; titleElV.hidden = !fallbackV.title; }
+            if (noteElV) { noteElV.textContent = 'Today’s new video arrives at 6 PM'; noteElV.hidden = false; }
+          } else {
+            if (titleElV) titleElV.hidden = true;
+            if (noteElV) noteElV.hidden = true;
+          }
           var playInlineV = function () {
             var f = document.createElement('iframe');
             f.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&playsinline=1&rel=0';
-            f.title = (day.video && day.video.title) || "Today's Daily Bread video";
+            f.title = (vsrcV && vsrcV.title) || "Today's Daily Bread video";
             f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
             f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture';
             f.allowFullscreen = true;
             wrapV.textContent = ''; wrapV.appendChild(f);
           };
-          if (vid) {
+          if (vid && fallbackV && !window.matchMedia('(min-width:700px)').matches) {
+            // Fallback on phones: tap opens the video in YouTube (the app
+            // on iOS); on wider screens it plays inline.
+            $('play-overlay').addEventListener('click', function () { window.open(watch.href, '_blank', 'noopener'); });
+          } else if (vid) {
             $('play-overlay').addEventListener('click', playInlineV);
             watch.addEventListener('click', function (ev) { ev.preventDefault(); playInlineV(); });
           } else {
