@@ -388,17 +388,21 @@
     var vid=day.video&&day.video.youtube_id?day.video.youtube_id:'';
     var thumb=(day.video&&day.video.thumbnail_url)||(vid?'https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg':'');
     if(thumb){poster.classList.add('has-img');poster.style.backgroundImage='url("'+thumb+'")';}
+    // Watch and the thumbnail both play that day's own Daily Bread video
+    // INLINE (YouTube embed, playsinline) — never a cartoon, never the
+    // channel page when the day has a video.
+    watch.href=(day.video&&day.video.url)||(vid?'https://www.youtube.com/watch?v='+vid:'https://www.youtube.com/@hriteyofficial');
+    function playInline(){
+      var f=document.createElement('iframe');
+      f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0';
+      f.title=(day.video&&day.video.title)||"Today's Daily Bread video";
+      f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
+      wrap.textContent='';wrap.appendChild(f);
+    }
     if(vid){
-      watch.href='https://www.youtube.com/watch?v='+vid;
-      $('play-overlay').addEventListener('click',function(){
-        var f=document.createElement('iframe');
-        f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&rel=0';
-        f.title=(day.video&&day.video.title)||"Today's Daily Bread video";
-        f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
-        wrap.textContent='';wrap.appendChild(f);
-      });
+      $('play-overlay').addEventListener('click',playInline);
+      watch.addEventListener('click',function(ev){ev.preventDefault();playInline();});
     }else{
-      watch.href=(day.video&&day.video.url)||'https://www.youtube.com/@hriteyofficial';
       $('play-overlay').addEventListener('click',function(){window.open(watch.href,'_blank','noopener');});
     }
    });
