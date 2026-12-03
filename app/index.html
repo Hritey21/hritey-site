@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HRITEY · Today's Bread</title>
+<meta name="description" content="HRITEY Today's Bread: the day's verses, a saint's saying, a short quiz and this week's readings.">
+<meta name="theme-color" content="#f5e4c4">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://hritey.com/app/">
+<meta property="og:title" content="HRITEY · Today's Bread">
+<meta property="og:description" content="Read. Reflect. Return tomorrow.">
+<meta property="og:url" content="https://hritey.com/app/">
+<meta property="og:image" content="https://hritey.com/app/icons/icon-512.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HRITEY">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Serif+Ethiopic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=1">
+</head>
+<body>
+<div class="ornament-top" aria-hidden="true"><span>✦</span><span class="pom"></span><span>✦</span><span class="pom"></span><span>✦</span><span class="pom"></span><span>✦</span></div>
+
+<header class="app-header">
+  <img class="mark" src="icons/icon-192.png" width="64" height="64" alt="HRITEY pomegranate and cross">
+  <div class="brand">
+    <p class="wordmark">HRITEY</p>
+    <p class="wordmark-eth eth" lang="ti">ሕሪተይ</p>
+    <p class="glory">All glory goes to our Lord<br>and Saviour Jesus Christ</p>
+  </div>
+  <div class="header-bread">
+    <p class="eth" lang="ti">ዕለታዊ እንጀራ</p>
+    <p class="header-bread-en">Today's Bread</p>
+    <p class="header-theme" id="header-theme">This Week: …</p>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HOME / TODAY -->
+  <section class="view" id="view-home" aria-labelledby="home-title">
+    <h1 class="sr-only" id="home-title">Today's Bread</h1>
+    <p class="date-greg" id="date-greg">Loading…</p>
+    <p class="date-eth eth" id="date-eth" lang="ti"></p>
+    <p class="accent-line" id="accent-line"></p>
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <article class="bread-card" aria-label="Today's bread">
+      <span class="braid tl" aria-hidden="true"></span><span class="braid tr" aria-hidden="true"></span>
+      <span class="braid bl" aria-hidden="true"></span><span class="braid br" aria-hidden="true"></span>
+
+      <div class="video" id="video-box">
+        <div class="video-art" aria-hidden="true">
+          <svg class="video-cross" viewBox="0 0 100 140"><path d="M44 8h12v26h26v12H56v86H44V46H18V34h26z"/></svg>
+          <span class="video-vine left"></span><span class="video-vine right"></span>
+        </div>
+        <button class="play" id="play-btn" type="button" aria-label="Play today's Daily Bread video"><span aria-hidden="true">▶</span></button>
+        <p class="video-note" id="video-note">Today's video</p>
+      </div>
+
+      <ol class="verses" id="verses"><li class="loading">Loading today's bread…</li></ol>
+
+      <button class="listen" id="listen-btn" type="button" aria-pressed="false">🔊 <span>Listen</span></button>
+      <a class="watch" id="watch-btn" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch</a>
+      <p class="video-placeholder" id="video-placeholder" hidden>Placeholder: today's video link has not been added yet — Watch opens the HRITEY YouTube channel.</p>
+    </article>
+
+    <article class="saint-scroll" id="saint-box" aria-label="A saying of the saints" hidden>
+      <span class="syriac tl" aria-hidden="true">✜</span><span class="syriac tr" aria-hidden="true">✜</span>
+      <span class="syriac bl" aria-hidden="true">✜</span><span class="syriac br" aria-hidden="true">✜</span>
+      <blockquote id="saint-text"></blockquote>
+      <p class="saint-cite" id="saint-cite"></p>
+    </article>
+    <p class="no-saint" id="no-saint" hidden>Placeholder: today's saint's saying has not been added yet.</p>
+
+    <section class="streak" aria-labelledby="streak-title">
+      <div class="pom-wrap" id="pom-wrap" aria-hidden="true"></div>
+      <div>
+        <h2 id="streak-title">Your pomegranate</h2>
+        <p id="streak-text">A seed fills for each day you read, day after day.</p>
+        <p class="private-note">Kept only on this device. Nothing is sent anywhere.</p>
+      </div>
+    </section>
+
+    <button class="btn-secondary" id="goto-bread" type="button">This week's readings &amp; today's quiz →</button>
+  </section>
+
+  <!-- DAILY BREAD: WEEK + QUIZ + SHARE -->
+  <section class="view" id="view-bread" aria-labelledby="bread-title" hidden>
+    <h1 class="view-title" id="bread-title"><span class="eth" lang="ti">ዕለታዊ እንጀራ</span> Daily Bread</h1>
+    <p class="week-theme" id="week-theme"></p>
+    <h2 class="section-title">This week's readings</h2>
+    <p class="section-sub">Missed a day? Tap it to read it, then come back to today.</p>
+    <ol class="week-list" id="week-list"></ol>
+    <button class="btn-secondary" id="back-today" type="button" hidden>← Back to today</button>
+
+    <section class="quiz-card" id="quiz" aria-labelledby="quiz-title" aria-live="polite">
+      <h2 id="quiz-title">Today's Quiz</h2>
+      <p class="section-sub">Hide His word in your heart, then begin.</p>
+      <button class="btn-primary" id="quiz-start" type="button">Start quiz</button>
+    </section>
+
+    <section class="share-card" id="share-card" hidden aria-labelledby="share-title">
+      <h2 id="share-title">Your share card</h2>
+      <p class="section-sub">Your score stays private unless you choose to share it.</p>
+      <img id="share-img" alt="Manuscript-style share card with your score and today's verse">
+      <div class="share-actions">
+        <button class="btn-primary" id="share-btn" type="button">Share</button>
+        <button class="btn-secondary" id="download-btn" type="button">Download image</button>
+        <button class="btn-secondary" id="copy-btn" type="button">Copy link</button>
+      </div>
+      <p class="share-status" id="share-status" role="status"></p>
+    </section>
+  </section>
+
+  <!-- HRITEY FAMILY -->
+  <section class="view" id="view-family" aria-labelledby="family-title" hidden>
+    <h1 class="view-title" id="family-title">Hritey Family</h1>
+    <p class="family-intro" id="family-intro">Stories and songs for children, from the HRITEY family to yours.</p>
+    <a class="watch" id="family-channel" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+    <ul class="episodes" id="episodes"></ul>
+  </section>
+</main>
+
+<div class="socials" aria-label="Follow HRITEY">
+  <a href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer" aria-label="HRITEY on YouTube">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 12s0-3.85-.5-5.7a2.9 2.9 0 0 0-2-2C18.7 4 12 4 12 4s-6.7 0-8.5.3a2.9 2.9 0 0 0-2 2C1 8.15 1 12 1 12s0 3.85.5 5.7a2.9 2.9 0 0 0 2 2c1.8.3 8.5.3 8.5.3s6.7 0 8.5-.3a2.9 2.9 0 0 0 2-2C23 15.85 23 12 23 12ZM9.8 15.5v-7l6 3.5Z"/></svg>
+  </a>
+  <a href="https://www.tiktok.com/@hriteyofficial" target="_blank" rel="noopener noreferrer" aria-label="HRITEY on TikTok">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.8v3c-1.6 0-3-.5-4.1-1.3v6.2c0 3.6-2.6 6.3-6.1 6.3A6.2 6.2 0 0 1 4.3 15c0-3.5 2.8-6.2 6.4-6.1v3.1c-1.7-.3-3.3 1-3.3 2.9 0 1.7 1.3 3 3 3 1.9 0 3.2-1.4 3.2-3.4V3h3Z"/></svg>
+  </a>
+  <a href="https://x.com/hriteyofficial" target="_blank" rel="noopener noreferrer" aria-label="HRITEY on X">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 3H21l-7.3 8.3L22.2 21h-6.7l-5.2-6.3L4.4 21H1l7.8-8.9L1.5 3h6.9l4.7 5.7Zm-1.2 16h1.9L7 4.7H5Z"/></svg>
+  </a>
+  <span class="handle">@hriteyofficial</span>
+</div>
+
+<div class="install-hint" id="install-hint" hidden>
+  <p><strong>Add HRITEY to your home screen:</strong> tap Share, then “Add to Home Screen”.</p>
+  <button type="button" id="install-dismiss" aria-label="Dismiss install hint">✕</button>
+</div>
+
+<nav class="tabbar" aria-label="HRITEY">
+  <button type="button" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Home</span></button>
+  <button type="button" data-view="bread"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c-1.2-1-2-2.4-2-4 0-2.8 2.7-5 6-5 1.2-1.2 2.6-2 4-2s2.8.8 4 2c3.3 0 6 2.2 6 5 0 1.6-.8 3-2 4H4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 10l-1.5 2M12.5 9 11 11M17 10l-1.5 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Daily Bread</span></button>
+  <button type="button" data-view="family"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="7" r="2.4"/><circle cx="16.5" cy="7.8" r="2"/><path d="M3.5 20c.6-3.4 2.2-5 4.5-5s3.9 1.6 4.5 5M13 15.6c1-.7 2.1-1 3.4-.8 1.9.3 3.2 1.9 3.7 4.2"/></g></svg><span>Hritey Family</span></button>
+</nav>
+
+<noscript><p class="noscript">Please turn on JavaScript to see today's bread.</p></noscript>
+<script src="assets/app.js?v=1" defer></script>
+</body>
+</html>
