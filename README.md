@@ -9,8 +9,10 @@ Plain HTML, CSS and a little vanilla JavaScript. No frameworks, no build step, n
 ```
 index.html              the page
 credits.html            icon, font and scripture credits
-data/days.json          the daily verses + quiz (edit this to add days)
-assets/css/style.css    styles
+app/                    the HRITEY app (installable PWA, see below)
+data/days.json          the daily verses + quiz (edit this to add days) — shared by the site AND the app
+assets/css/style.css    styles (site)
+assets/css/manuscript.css  illuminated-manuscript design system shared by the site and the app
 audio/                  one MP3 reading per day (made by tools/make_audio.py)
 tools/make_audio.py     generates the audio for new days
 assets/js/app.js        date line (Gregorian + Ethiopian), loads today's entry, quiz, share links
@@ -76,6 +78,20 @@ To add a week: add it to `"schedule"` (and optionally `"weeks"`), then add its 7
 
 **Which day is shown:** the visitor's local date. If there is no entry for today, the page shows the latest entry before today (so the site never goes blank) with a small "New verses coming soon" notice. Add days ahead of time.
 
+## The app (`/app/`)
+
+The app lives under its own path, `/app/`, so the website's existing pages and URLs stay exactly as they are, the app's service worker only controls `/app/`, and both read the **same** `data/days.json`. Open `https://hritey.com/app/` (or locally, below) and use **Add to Home Screen** — on iPhone the app itself shows the Share → Add to Home Screen hint.
+
+- **Today (Home):** today's Daily Bread video, first verse and the saint's saying (the day's `commentary`), the pomegranate-red **Watch** button, **Listen**, and your streak.
+- **Daily Bread tab:** this week's readings (Sunday–Saturday; catch up on missed days), all three verses, the quiz, and — after the quiz — a manuscript-style **share card** with your score and the verse (Web Share API where available, otherwise the card is saved as a picture / the link can be copied). Scores are never sent anywhere; they only leave the phone if the visitor shares the card.
+- **Hritey Family tab:** the kids' cartoon channel and its episodes, from `app.family` in `data/days.json`.
+- **Streak:** one pomegranate seed fills per consecutive day whose quiz is completed (reaching the share card) — opening the app or reading alone does not fill it. Kept only in the phone's `localStorage` (`hritey.streak.v2`; the v1 key, which counted app opens, is discarded on first run of the new code).
+- **Listen:** if the day has `audio_url` in `data/days.json`, that recording plays; otherwise the website's `audio/<date>.mp3` is used if it exists, otherwise the device reads the verses and the saint's saying aloud.
+- **Daily accent:** each day takes a subtle accent from one of the six Oriental Orthodox churches in turn (Eritrean, Ethiopian, Coptic, Syriac, Armenian, Indian/Malankara).
+- **Video:** add `"video": { "youtube_id": "…", "title": "…", "thumbnail_url": "…" }` to a day to embed that YouTube Short in the app (the website's Watch button links to it). Until a day has one, Watch links to the HRITEY YouTube channel. A copyable example, clearly marked `PLACEHOLDER`, is in `data/days.json` under `app.example_day_DO_NOT_PUBLISH` — it is never shown.
+- **Hritey Family episode:** the tab shows ONE card — the first entry of `app.family.episodes` in `data/days.json` (keep it newest-first; `title`, `url`, `youtube_id`, `thumbnail_url`, `note`). One tap plays it in place. To update it, copy the newest Hritey Family episode from the channel feed (`https://www.youtube.com/feeds/videos.xml?channel_id=UCaC4pFDrIPt20YENt1bmqfw`, filter for Hritey Family / Kids Bible Story). If `episodes` is empty, the tab shows only the channel button — never placeholder cards.
+- **Push notifications are not in this version.** `app/js/push.js` holds the subscribe stub and `app/sw.js` marks where the `push` handler goes; sending a daily push needs a small external sender, which GitHub Pages cannot run.
+
 ## Preview locally
 
 The page loads `data/days.json`, so open it through a small local server rather than double-clicking the file:
@@ -83,7 +99,8 @@ The page loads `data/days.json`, so open it through a small local server rather 
 ```
 cd site
 python3 -m http.server 8000
-# then open http://localhost:8000
+# then open http://localhost:8000          (website)
+#          and http://localhost:8000/app/   (app — add ?date=YYYY-MM-DD to preview another day)
 ```
 
 ## Still to do

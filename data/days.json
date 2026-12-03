@@ -1,5 +1,30 @@
 {
   "_readme": "weeks: one theme per week, keyed by the week's SUNDAY (YYYY-MM-DD); shown as 'This week: <theme>' and in the share text. schedule: the planned rotation (theme + Sunday date). The page uses a scheduled theme once that week has daily entries, so the theme changes by itself each Sunday. days: one entry per date (YYYY-MM-DD). side: the day's angle on the week's theme; shown small under 'This week: …' and as the 'Tomorrow:' teaser after the quiz. It must say only what the 3 verses say. verses: 1 OT then 2 NT, copied word for word from the public-domain text (never print a translation label on the page). quiz: one question per verse ('verse' is the verse index, 'answer' is the index of the right choice). commentary: null, or {text, father, work, source_url} from a 1st–3rd century Church Father, verified in a public-domain source; shown under the verses only when filled in. See README.md. glossary: shared list of truly archaic words and plain meanings (a value can be \"meaning\" or {\"word\": \"Shown form\", \"means\": \"meaning\"}); the page lists, under each verse, only the glossary words found in it.",
+  "app": {
+    "_readme": "APP-ONLY FIELDS (used by /app/, also read by the website where noted). Per day, inside days[YYYY-MM-DD], you may add: video: {youtube_id, title, url, thumbnail_url} for today's Daily Bread YouTube Short (the app poster uses thumbnail_url, or the YouTube thumbnail from youtube_id, and otherwise a plain parchment poster; leave youtube_id empty until the real Short exists — the app then links the Watch button to the HRITEY YouTube channel instead of embedding), audio_url: full or relative URL of a spoken reading (if empty, the app tries audio/<date>.mp3, then reads aloud with the device voice), saint: not needed — the app shows the day's existing commentary as the saint's saying. family: the Hritey Family kids' channel. episodes[0] is the latest episode and is the ONE card shown on the tab (keep newest first, with title/url/youtube_id/thumbnail_url/note from the real YouTube video). Never invent Scripture or saint quotes when filling these in.",
+    "family": {
+      "channel_label": "Hritey Family on YouTube",
+      "channel_url": "https://www.youtube.com/@hriteyofficial",
+      "intro": "Cartoons for children from the HRITEY family.",
+      "episodes": [
+        {
+          "title": "The Day an Angel Visited Mary | Kids Bible Story",
+          "url": "https://www.youtube.com/watch?v=GOTEGA6f9XU",
+          "youtube_id": "GOTEGA6f9XU",
+          "thumbnail_url": "https://i.ytimg.com/vi/GOTEGA6f9XU/hqdefault.jpg",
+          "note": "The Hritey Family — latest episode"
+        }
+      ]
+    },
+    "example_day_DO_NOT_PUBLISH": {
+      "_note": "PLACEHOLDER EXAMPLE ONLY — copy this shape into a real date inside days{} when you add a day with a video. This example is never shown: it is not inside days{}.",
+      "video": {
+        "youtube_id": "",
+        "title": "PLACEHOLDER — today's Daily Bread video"
+      },
+      "audio_url": ""
+    }
+  },
   "glossary": {
     "aforetime": "in times past",
     "alway": "always",
@@ -188,6 +213,7 @@
     },
     "2026-11-17": {
       "side": "Joy in trials",
+      "video": {"youtube_id": "VYwH0MVRSJE", "url": "https://www.youtube.com/shorts/VYwH0MVRSJE", "title": "There is no fear in love | 1 John 4:18 #Shorts", "thumbnail_url": "https://i.ytimg.com/vi/VYwH0MVRSJE/hqdefault.jpg", "orientation": "portrait"},
       "verses": [
         {
           "ref": "Psalm 30:5",
@@ -238,6 +264,7 @@
     },
     "2026-11-18": {
       "side": "Sorrow turned into joy",
+      "video": {"youtube_id": "fT716hKq0Ao", "title": "Faith: The Thread Through Every Promise | Daily Bread", "thumbnail_url": "https://i.ytimg.com/vi/fT716hKq0Ao/hqdefault.jpg", "orientation": "landscape"},
       "verses": [
         {
           "ref": "Psalm 126:5",
@@ -338,6 +365,7 @@
     },
     "2026-11-20": {
       "side": "The joy of the Lord",
+      "video": {"youtube_id": "F4dRLKveMPw", "title": "The Light Came Looking for Us | Daily Bread", "thumbnail_url": "https://i.ytimg.com/vi/F4dRLKveMPw/hqdefault.jpg", "orientation": "landscape"},
       "verses": [
         {
           "ref": "Nehemiah 8:10",
@@ -388,6 +416,7 @@
     },
     "2026-11-21": {
       "side": "Rejoice always",
+      "video": {"youtube_id": "Y_EpAbbMf8k", "title": "Who Is This Ancient Saint? | Death to Life", "thumbnail_url": "https://i.ytimg.com/vi/Y_EpAbbMf8k/hqdefault.jpg", "orientation": "landscape"},
       "verses": [
         {
           "ref": "Psalm 118:24",
@@ -438,6 +467,7 @@
     },
     "2026-11-22": {
       "side": "Our hope is in the Lord",
+      "video": {"youtube_id": "oqrEJQ0eGy4", "title": "Death Lost Its Sting | Daily Bread", "thumbnail_url": "https://i.ytimg.com/vi/oqrEJQ0eGy4/hqdefault.jpg", "orientation": "landscape"},
       "verses": [
         {
           "ref": "Psalm 39:7",
@@ -548,6 +578,7 @@
     },
     "2026-11-24": {
       "side": "We wait in hope",
+      "video": {"youtube_id": "7HyRlm3iT1o", "title": "If Your Chest Is Tight Right Now, Read This Slowly | Anxiety", "thumbnail_url": "https://i.ytimg.com/vi/7HyRlm3iT1o/hqdefault.jpg", "orientation": "landscape"},
       "verses": [
         {
           "ref": "Psalm 130:5",
@@ -658,6 +689,7 @@
     },
     "2026-11-26": {
       "side": "Hope in his mercy",
+      "video": {"youtube_id": "k8D6u-ekpF4", "title": "You Were Never Meant to Carry This Alone | Daily Bread", "thumbnail_url": "https://i.ytimg.com/vi/k8D6u-ekpF4/hqdefault.jpg", "orientation": "landscape"},
       "verses": [
         {
           "ref": "Psalm 147:11",
@@ -823,6 +855,7 @@
     },
     "2026-11-29": {
       "side": "The Lord gives his peace",
+      "video": {"youtube_id": "usE17StS7dM", "title": "Tempted Again? Daily Bread Devotional | Psalm 46:1", "thumbnail_url": "https://i.ytimg.com/vi/usE17StS7dM/hqdefault.jpg", "orientation": "landscape"},
       "verses": [
         {
           "ref": "Isaiah 26:3",
@@ -878,6 +911,7 @@
     },
     "2026-11-30": {
       "side": "Peace with God through Christ",
+      "video": {"youtube_id": "_hYiQWDKke0", "title": "A Very Present Help | Daily Bread Devotional | Psalm 46:1", "thumbnail_url": "https://i.ytimg.com/vi/_hYiQWDKke0/hqdefault.jpg", "orientation": "landscape"},
       "verses": [
         {
           "ref": "Isaiah 53:5",
@@ -988,6 +1022,7 @@
     },
     "2026-12-02": {
       "side": "Seek peace, and follow it",
+      "video": {"youtube_id": "6LewmwOa-nU", "url": "https://www.youtube.com/shorts/6LewmwOa-nU", "title": "Worn Out? Hear This | Matthew 11:28 #Shorts", "thumbnail_url": "https://i.ytimg.com/vi/6LewmwOa-nU/hqdefault.jpg", "orientation": "portrait"},
       "verses": [
         {
           "ref": "Psalm 34:14",

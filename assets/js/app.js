@@ -37,13 +37,17 @@
   function ethiopianFor(d) {
     return jdnToEthiopian(gregToJdn(d.getFullYear(), d.getMonth() + 1, d.getDate()));
   }
+  var ETH_MONTHS_ET = ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜን'];
+  var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   function renderDate(today) {
     var e = ethiopianFor(today);
     var box = $('date');
     box.textContent = '';
-    box.appendChild(document.createTextNode(ETH_MONTHS[e.month - 1] + ' ' + e.day + ', ' + e.year + ' E.C.'));
+    box.appendChild(document.createTextNode(WEEKDAYS[today.getDay()] + ', ' + GREG_LONG[today.getMonth()] + ' ' + today.getDate() + ', ' + today.getFullYear()));
     box.appendChild(el('span', 'dot', '·')).setAttribute('aria-hidden', 'true');
-    box.appendChild(document.createTextNode(GREG_MONTHS[today.getMonth()] + ' ' + today.getDate()));
+    var et = el('span', 'eth', ETH_MONTHS_ET[e.month - 1] + ' ' + e.day + ' ' + e.year + ' ዓ.ም.');
+    et.setAttribute('lang', 'ti');
+    box.appendChild(et);
   }
 
   // ---- Data lookup -------------------------------------------------------
@@ -87,6 +91,8 @@
     var s = $('side');
     s.textContent = side || '';
     s.hidden = !side;
+    var ht = $('header-theme');
+    if (ht) ht.textContent = theme ? 'This Week: ' + theme : '';
   }
 
   function renderNotice(key, todayKey) {
@@ -114,7 +120,7 @@
     });
     return out;
   }
-  // KJV verses that end in ':' or ';' get a soft CSS end mark (text itself unchanged).
+  // Verses that end in ':' or ';' get a soft CSS end mark (text itself unchanged).
   function verseQuote(text) {
     var q = el('blockquote', null, text);
     if (/[:;]$/.test(text.trim())) q.classList.add('cont');
@@ -139,6 +145,12 @@
     var c = day.commentary, box = $('commentary');
     if (c && c.text && c.father && c.work) {
       box.textContent = '';
+      box.classList.add('scroll');
+      ['tl', 'tr', 'bl', 'br'].forEach(function (pos) {
+        var cross = el('span', 'syriac ' + pos, '✙');
+        cross.setAttribute('aria-hidden', 'true');
+        box.appendChild(cross);
+      });
       box.appendChild(el('p', null, '“' + c.text + '”'));
       box.appendChild(el('cite', null, '— ' + c.father + ', ' + c.work));
       box.hidden = false;
@@ -151,6 +163,8 @@
   function setBlur(on) {
     var list = $('verses');
     list.classList.toggle('blurred', on);
+    var comm = $('commentary');
+    if (comm) comm.classList.toggle('blurred', on);
     list.querySelectorAll('blockquote, .words').forEach(function (b) {
       if (on) b.setAttribute('aria-hidden', 'true'); else b.removeAttribute('aria-hidden');
     });
@@ -175,7 +189,7 @@
     var audio = null, src = '', parts = [], playing = false;
 
     function spokenRef(ref) { return ref.replace(/(\d+):(\d+)/, '$1, verse $2'); }
-    // Spoken text only (the displayed verse stays exact KJV).
+    // Spoken text only (the displayed verse text stays exact).
     var SAY = [[/\bLORD\b/g, 'Lord'], [/\bGOD\b/g, 'God'], [/\bJESUS\b/g, 'Jesus'],
       [/\bshew\b/g, 'show'], [/\bShew\b/g, 'Show'], [/\bshewed\b/g, 'showed'], [/\bsheweth\b/g, 'showeth']];
     function speakable(t) { SAY.forEach(function (r) { t = t.replace(r[0], r[1]); }); return t; }
@@ -235,6 +249,22 @@
   })();
 
   // ---- Share -------------------------------------------------------------
+  // Pomegranate logo for the share canvases: a dedicated same-origin copy,
+  // preloaded so a card never depends on the header <img> being ready, and
+  // drawn round (clipped) like the header logo. Same-origin, so the canvas
+  // stays untainted and toBlob/toDataURL keep working.
+  var cardLogo = new Image();
+  var cardLogoReady = new Promise(function (res) {
+    cardLogo.onload = function () { res(true); };
+    cardLogo.onerror = function () { res(false); };
+  });
+  cardLogo.src = 'assets/img/logo-pomegranate-512.jpg';
+  function drawCardLogo(x, cx, y, size) {
+    var img = (cardLogo.complete && cardLogo.naturalWidth) ? cardLogo : document.querySelector('.header-logo');
+    if (!img || !img.complete || !img.naturalWidth) return false;
+    x.save(); x.beginPath(); x.arc(cx, y + size / 2, size / 2, 0, Math.PI * 2); x.clip();
+    x.drawImage(img, cx - size / 2, y, size, size); x.restore(); return true;
+  }
   function shareText(day, theme) {
     var head = 'Today’s Bread' + (theme ? '\nThis week: ' + theme : '');
     return head + '\n\n' + day.verses.map(function (v) { return v.ref + ' — ' + v.text; }).join('\n\n');
@@ -249,6 +279,20 @@
     $('share-x').href = 'https://x.com/intent/post?text=' + enc(xText) + '&url=' + enc(SITE);
     if ($('share-facebook')) $('share-facebook').href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(SITE);
     $('share-telegram').href = 'https://t.me/share/url?url=' + enc(SITE) + '&text=' + enc(full);
+    var copyBtn = $('copy-link');
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      var url = SITE + '/';
+      function done() { var s = $('share-status'); if (s) s.textContent = 'Link copied: ' + url; }
+      function fallback() {
+        var ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+        ta.select(); ta.setSelectionRange(0, ta.value.length);
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+        ta.remove(); var s = $('share-status'); if (s) s.textContent = ok ? ('Link copied: ' + url) : url;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(fallback);
+      else fallback();
+    });
     setupPicture(day, theme, full);
   }
 
@@ -267,14 +311,15 @@
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var x = c.getContext('2d');
-    var INK = '#261e18', SOFT = '#6e5c4a', GOLD = '#d6bc94', SERIF = '"Crimson Text", Georgia, serif';
-    x.fillStyle = '#fef4e8'; x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#e2d7c6'; x.lineWidth = 3;
-    x.strokeRect(36, 36, W - 72, H - 72);
+    var INK = '#381e14', SOFT = '#6e5138', GOLD = '#c99e46', SERIF = '"Cormorant Garamond", Georgia, serif';
+    x.fillStyle = '#f5e4c4'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#B08A3E'; x.lineWidth = 5;
+    x.strokeRect(34, 34, W - 68, H - 68);
+    x.strokeStyle = '#881422'; x.lineWidth = 2;
+    x.strokeRect(52, 52, W - 104, H - 104);
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    var theo = document.querySelector('.theotokos');
     var y = 110;
-    if (theo && theo.complete && theo.naturalWidth) { x.drawImage(theo, W / 2 - 42, y, 84, 134); y += 134 + 70; }
+    if (drawCardLogo(x, W / 2, y, 96)) { y += 96 + 62; } else { y += 40; }
     x.fillStyle = INK; x.font = '600 64px ' + SERIF;
     x.fillText('Today’s Bread', W / 2, y); y += 50;
     if (theme) {
@@ -313,40 +358,128 @@
     x.fillText(SITE.replace('https://', '') + ' · Read. Reflect. Return tomorrow.', W / 2, H - 76);
     return c;
   }
+
+  // Parchment score card, same design as the app's (logo, score, verse).
+  function drawScoreCanvas(day, theme, score, total) {
+    var W = 1080, H = 1040, P = 92;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var SERIF = '"Cormorant Garamond", Georgia, serif';
+    x.fillStyle = '#f5e4c4'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#B08A3E'; x.lineWidth = 5; x.strokeRect(34, 34, W - 68, H - 68);
+    x.strokeStyle = '#881422'; x.lineWidth = 2; x.strokeRect(52, 52, W - 104, H - 104);
+    x.textAlign = 'center'; x.fillStyle = '#381e14';
+    var y = 58;
+    if (drawCardLogo(x, W / 2, y, 110)) { y += 110 + 54; } else { y += 56; }
+    x.font = '600 58px ' + SERIF; x.fillText('HRITEY', W / 2, y); y += 46;
+    x.font = '600 40px ' + SERIF; x.fillStyle = '#881422'; x.fillText("Today's Bread", W / 2, y); y += 40;
+    if (theme) { x.font = 'italic 600 30px ' + SERIF; x.fillStyle = '#6e5138'; x.fillText('This week: ' + theme, W / 2, y); y += 108; }
+    x.fillStyle = '#881422'; x.font = '800 72px ' + SERIF;
+    x.fillText(score + ' of ' + total, W / 2, y); y += 54;
+    x.fillStyle = '#381e14'; x.font = 'italic 600 36px ' + SERIF;
+    var verse = day.verses[0];
+    wrap(x, '\u201c' + verse.text + '\u201d', W - 2 * P).forEach(function (ln) { x.fillText(ln, W / 2, y); y += 50; });
+    y += 6; x.font = '600 30px ' + SERIF; x.fillStyle = '#881422'; x.fillText(verse.ref, W / 2, y); y += 84;
+    if (day.commentary && day.commentary.text) {
+      x.font = 'italic 600 30px ' + SERIF; x.fillStyle = '#381e14';
+      wrap(x, '\u201c' + day.commentary.text + '\u201d', W - 2 * P).slice(0, 4).forEach(function (ln) { x.fillText(ln, W / 2, y); y += 44; });
+      x.font = '600 26px ' + SERIF; x.fillStyle = '#7A5A1E';
+      x.fillText('\u2014 ' + day.commentary.father + ', ' + day.commentary.work, W / 2, y);
+    }
+    x.fillStyle = '#381e14'; x.font = '600 40px ' + SERIF;
+    x.fillText('hritey.com', W / 2, H - 92);
+    x.font = 'italic 600 26px ' + SERIF; x.fillStyle = '#6e5138';
+    x.fillText('Read. Reflect. Return tomorrow.', W / 2, H - 64);
+    return c;
+  }
   function setupPicture(day, theme, text) {
     var btn = $('share-picture');
+    var status = $('share-status');
     var side = day.side || '';
-    var canShareFiles = false;
-    try {
-      canShareFiles = !!(navigator.canShare && window.File &&
-        navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 't.png', { type: 'image/png' })] }));
-    } catch (e) { canShareFiles = false; }
-    btn.textContent = canShareFiles ? 'Share as picture' : 'Save picture';
-    btn.hidden = false;
-    btn.addEventListener('click', function () {
-      var fontsReady = document.fonts && document.fonts.load ?
-        Promise.all([document.fonts.load('600 64px "Crimson Text"'), document.fonts.load('italic 400 40px "Crimson Text"')]) :
+    var NAME = 'hritey-todays-bread.png';
+    // The PNG File is generated up front (and regenerated when a quiz score
+    // lands), so the tap handler can call navigator.share synchronously,
+    // with ONLY the file: no title/text/url alongside. On iOS that keeps
+    // "Save Image" in the sheet and gives the image its best chance of a
+    // thumbnail; any other failure falls back to saving the picture.
+    var preparedFile = null, preparedURL = null;
+    function setStatus(t) { if (status) status.textContent = t; }
+    function canShareFile(f) {
+      try { return !!(f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); }
+      catch (e) { return false; }
+    }
+    function renderCanvas() {
+      // Before the quiz, the bread picture exists only off-screen (for
+      // sharing) - no verse preview card on the page. Once a quiz score
+      // exists, the parchment score card is shown on the page, like the
+      // app's, and that visible canvas is what gets shared.
+      var ls = window.HRITEY.lastScore;
+      var src = ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
+      var view = $('share-canvas');
+      if (!view || !ls) return src;
+      view.hidden = false;
+      if (view.width !== src.width) view.width = src.width;
+      if (view.height !== src.height) view.height = src.height;
+      view.getContext('2d').drawImage(src, 0, 0);
+      return view;
+    }
+    function prepare() {
+      // Never reject: in Safari, document.fonts.load() can reject or hang
+      // for a weight that is not on the page yet, and a rejected prepare
+      // used to leave the share button with no file and a dead tap.
+      var fontsReady = (document.fonts && document.fonts.load) ?
+        Promise.all([document.fonts.load('600 64px "Cormorant Garamond"'), document.fonts.load('italic 400 40px "Cormorant Garamond"')]).catch(function () {}) :
         Promise.resolve();
-      fontsReady.then(function () {
-        var c = drawCard(day, theme, side);
-        c.toBlob(function (blob) {
-          if (!blob) return;
-          var name = 'hritey-todays-bread.png';
-          if (canShareFiles) {
-            var file = new File([blob], name, { type: 'image/png' });
-            navigator.share({ files: [file], title: 'Today’s Bread', text: text + '\n\n' + SITE })
-              .catch(function () { /* user cancelled */ });
-          } else {
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = name;
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-          }
-        }, 'image/png');
+      var waited = Promise.race([
+        Promise.all([fontsReady, cardLogoReady]).catch(function () {}),
+        new Promise(function (res) { setTimeout(res, 2500); })
+      ]);
+      return waited.then(function () {
+        var c = renderCanvas();
+        return new Promise(function (res) {
+          if (!c.toBlob) { res(); return; }
+          c.toBlob(function (blob) {
+            if (blob) {
+              try { preparedFile = new File([blob], NAME, { type: 'image/png', lastModified: Date.now() }); }
+              catch (e) { preparedFile = null; }
+              if (preparedURL) URL.revokeObjectURL(preparedURL);
+              preparedURL = URL.createObjectURL(blob);
+            }
+            res();
+          }, 'image/png');
+        });
       });
+    }
+    function download() {
+      var a = document.createElement('a');
+      a.href = preparedURL || renderCanvas().toDataURL('image/png');
+      a.download = NAME;
+      document.body.appendChild(a); a.click(); a.remove();
+      setStatus('Picture saved. Your score stays private unless you share it.');
+    }
+    function sharePrepared() {
+      if (!canShareFile(preparedFile)) return false;
+      try {
+        var p = navigator.share({ files: [preparedFile] });
+        if (p && p.catch) p.catch(function (err) {
+          if (err && err.name !== 'AbortError' && err.name !== 'InvalidStateError') download();
+        });
+      } catch (e) { download(); }
+      return true;
+    }
+    btn.textContent = 'Share as picture';
+    btn.hidden = false;
+    prepare();
+    if (!cardLogo.complete) cardLogo.addEventListener('load', function () { prepare(); });
+    btn.addEventListener('click', function () {
+      if (sharePrepared()) return;
+      if (preparedFile || preparedURL) { download(); return; }
+      prepare().then(function () { if (!sharePrepared()) download(); })
+        .catch(function () { download(); });
     });
+    window.HRITEY.refreshSharePicture = prepare;
     window.HRITEY.drawCard = function () { return drawCard(day, theme, side); };
+    window.HRITEY.drawScoreCanvas = function (score, total) { return drawScoreCanvas(day, theme, score, total); };
   }
 
   // ---- Quiz --------------------------------------------------------------
@@ -381,8 +514,10 @@
       wrapEl.setAttribute('role', 'group');
       wrapEl.setAttribute('aria-label', 'Choices');
       var buttons = q.choices.map(function (txt, idx) {
-        var b = el('button', 'choice', txt);
+        var b = el('button', 'choice');
         b.type = 'button';
+        b.appendChild(el('span', 'q-letter', 'ABCDEFGHIJ'[idx] + '.'));
+        b.appendChild(document.createTextNode(txt));
         b.addEventListener('click', function () { answer(idx, buttons, q, v); });
         wrapEl.appendChild(b);
         return b;
@@ -419,6 +554,14 @@
       setBlur(false);
       quiz.textContent = '';
       heading();
+      window.HRITEY.lastScore = { score: score, total: qs.length };
+      var picBtn = $('share-picture');
+      if (picBtn) picBtn.textContent = 'Share my score card';
+      if (window.HRITEY.refreshSharePicture) window.HRITEY.refreshSharePicture();
+      setTimeout(function () {
+        var sc = $('share-canvas');
+        if (sc && !sc.hidden) sc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 800);
       quiz.appendChild(el('p', 'score', 'You got ' + score + ' of ' + qs.length + '.'));
       quiz.appendChild(el('p', 'sub', score === qs.length ? 'Well done! Glory to God.' : 'Read the verses again and return tomorrow.'));
       if (nextSide) {
@@ -477,7 +620,128 @@
     }
   } catch (e) {}
   var todayKey = isoDate(today);
+  // Daily style rotation (visual only, same turn as the app): one of the six
+  // churches per day drives the accent and the wide-screen side borders.
+  var CHURCH_IDS = ['eritrean', 'ethiopian', 'coptic', 'syriac', 'armenian', 'malankara'];
+  var dayOrd = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+  document.documentElement.setAttribute('data-church', CHURCH_IDS[((dayOrd % 6) + 6) % 6]);
   renderDate(today);
+
+
+  // ---- Weeks as folders (site, same layout as the app) -------------------
+  var GREG_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var WD_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function sundayOf(k) { var d = parseKey(k); d.setDate(d.getDate() - d.getDay()); return isoDate(d); }
+  function quizDone() {
+    try { var s = JSON.parse(localStorage.getItem('hritey.streak.v2') || '{}'); return s.dates || []; }
+    catch (e) { return []; }
+  }
+  function siteDayItem(days, k, done) {
+    var d = parseKey(k), day = days[k];
+    var li = el('li'); var a = el('a'); a.href = '?date=' + k;
+    var state = k === todayKey ? 'Today' : (done.indexOf(k) >= 0 ? 'Read' : (k < todayKey ? 'Catch up' : ''));
+    a.appendChild(el('span', 'wl-day', WD_SHORT[d.getDay()] + ', ' + GREG_SHORT[d.getMonth()] + ' ' + d.getDate()));
+    a.appendChild(el('span', 'wl-side', day ? day.side || '' : ''));
+    if (state) { var st2 = el('span', 'wl-state' + (k === todayKey ? ' today' : ''), state); a.appendChild(st2); }
+    if (k === todayKey) a.classList.add('today-row');
+    li.appendChild(a); return li;
+  }
+  function siteSeeds(days, sunday, done) {
+    var wrap = el('span', 'seeds'); wrap.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 7; i++) {
+      var k = addDays(sunday, i);
+      wrap.appendChild(el('span', 'seed' + ((days[k] && done.indexOf(k) >= 0) ? '' : ' off')));
+    }
+    return wrap;
+  }
+  function siteWeekRange(sunday) {
+    var a = parseKey(sunday), b = parseKey(addDays(sunday, 6));
+    return GREG_SHORT[a.getMonth()] + ' ' + a.getDate() + '–' + GREG_SHORT[b.getMonth()] + ' ' + b.getDate();
+  }
+  function siteFolder(data, sunday, label, done, startOpen) {
+    var days = data.days;
+    var folder = el('div', 'folder');
+    var theme = themeFor(data.weeks, sunday, data.schedule, days);
+    var tab = el('button', 'folder-tab'); tab.type = 'button'; tab.setAttribute('aria-expanded', 'false');
+    tab.appendChild(el('span', 'folder-theme', label ? (label + (theme ? ' · ' + theme : '')) : (theme || 'Daily Bread')));
+    tab.appendChild(el('span', 'folder-range', siteWeekRange(sunday)));
+    tab.appendChild(siteSeeds(days, sunday, done));
+    var body = el('ol', 'week-list folder-days'); body.hidden = !startOpen;
+    if (startOpen) tab.setAttribute('aria-expanded', 'true');
+    for (var i = 0; i < 7; i++) body.appendChild(siteDayItem(days, addDays(sunday, i), done));
+    tab.addEventListener('click', function () {
+      var willOpen = body.hidden;
+      document.querySelectorAll('.folder-days').forEach(function (d) { d.hidden = true; });
+      document.querySelectorAll('.folder-tab').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+      body.hidden = !willOpen; tab.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    folder.appendChild(tab); folder.appendChild(body);
+    return folder;
+  }
+  function setupSiteFolders(data, key) {
+    var box = $('week-folders'); if (!box) return;
+    box.textContent = '';
+    var days = data.days || {}, done = quizDone();
+    var current = sundayOf(key);
+    box.appendChild(siteFolder(data, current, 'This week', done));
+    var bySunday = {};
+    Object.keys(days).sort().forEach(function (k) { var s = sundayOf(k); (bySunday[s] = bySunday[s] || []).push(k); });
+    var sundays = Object.keys(bySunday).filter(function (s) { return s < current; }).sort().reverse();
+    sundays.slice(0, 4).forEach(function (s) { box.appendChild(siteFolder(data, s, '', done)); });
+    var older = sundays.slice(4);
+    if (older.length) {
+      var folder = el('div', 'folder');
+      var tab = el('button', 'folder-tab'); tab.type = 'button'; tab.setAttribute('aria-expanded', 'false');
+      tab.appendChild(el('span', 'folder-theme', 'Older weeks'));
+      tab.appendChild(el('span', 'folder-range', older.length + (older.length === 1 ? ' week' : ' weeks')));
+      var body = el('div', 'folder-days'); body.hidden = true;
+      older.forEach(function (s) {
+        var theme = themeFor(data.weeks, s, data.schedule, days);
+        body.appendChild(el('p', 'folder-sub', (theme ? theme + ' · ' : '') + siteWeekRange(s)));
+        var ol = el('ol', 'week-list');
+        for (var i = 0; i < 7; i++) ol.appendChild(siteDayItem(days, addDays(s, i), done));
+        body.appendChild(ol);
+      });
+      tab.addEventListener('click', function () {
+        var willOpen = body.hidden;
+        document.querySelectorAll('.folder-days').forEach(function (d) { d.hidden = true; });
+        document.querySelectorAll('.folder-tab').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+        body.hidden = !willOpen; tab.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      folder.appendChild(tab); folder.appendChild(body); box.appendChild(folder);
+    }
+  }
+  function setupSiteFamily(data) {
+    var box = $('family-card'); if (!box) return;
+    var fam = (data.app && data.app.family) || {};
+    var ep = (fam.episodes || [])[0];
+    if (!ep) { box.closest('.family-card').hidden = true; return; }
+    var card = el('a', 'ep-card'); card.href = ep.url || '#'; card.target = '_blank'; card.rel = 'noopener noreferrer';
+    var media = el('span', 'ep-media');
+    var vid = (ep.url || '').match(/[?&]v=([\w-]{6,})/);
+    var thumb = ep.thumbnail_url || (vid ? 'https://i.ytimg.com/vi/' + vid[1] + '/hqdefault.jpg' : '');
+    if (thumb) { var img = document.createElement('img'); img.src = thumb; img.alt = ''; img.loading = 'lazy'; media.appendChild(img); }
+    media.appendChild(el('span', 'ep-play', '▶'));
+    card.appendChild(media);
+    var bodyTxt = el('span', 'ep-body');
+    bodyTxt.appendChild(el('span', 'ep-latest', 'Latest episode'));
+    bodyTxt.appendChild(el('span', 'ep-title', ep.title || ''));
+    if (ep.note) bodyTxt.appendChild(el('span', 'ep-note', ep.note));
+    bodyTxt.appendChild(el('span', 'ep-watch', 'Watch'));
+    card.appendChild(bodyTxt);
+    if (vid) {
+      card.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + vid[1] + '?autoplay=1&playsinline=1&rel=0';
+        f.title = ep.title || 'Hritey Family episode';
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+        media.textContent = ''; media.appendChild(f);
+      });
+    }
+    box.appendChild(card);
+  }
 
   fetch('data/days.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -489,11 +753,45 @@
       var theme = themeFor(data.weeks, key, data.schedule, days);
       var next = days[addDays(key, 1)];
       renderTheme(theme, day.side);
+      var watch = $('watch');
+      if (watch) {
+        watch.href = (day.video && day.video.url) ? day.video.url
+          : (day.video && day.video.youtube_id)
+          ? 'https://www.youtube.com/watch?v=' + day.video.youtube_id
+          : 'https://www.youtube.com/@hriteyofficial';
+        // Play that day's own Daily Bread video inline (one tap), never a
+        // cartoon and never just the channel page when the day has a video.
+        var vid = day.video && day.video.youtube_id;
+        var wrapV = $('video-wrap'), posterV = $('video-poster');
+        if (wrapV && posterV) {
+          var thumbV = (day.video && day.video.thumbnail_url) || (vid ? 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg' : '');
+          if (thumbV) { posterV.classList.add('has-img'); posterV.style.backgroundImage = 'url("' + thumbV + '")'; }
+          var orientV = (day.video && day.video.orientation) || ((day.video && day.video.url && day.video.url.indexOf('/shorts/') >= 0) ? 'portrait' : 'landscape');
+          wrapV.classList.toggle('portrait', orientV === 'portrait');
+          var playInlineV = function () {
+            var f = document.createElement('iframe');
+            f.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&playsinline=1&rel=0';
+            f.title = (day.video && day.video.title) || "Today's Daily Bread video";
+            f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture';
+            f.allowFullscreen = true;
+            wrapV.textContent = ''; wrapV.appendChild(f);
+          };
+          if (vid) {
+            $('play-overlay').addEventListener('click', playInlineV);
+            watch.addEventListener('click', function (ev) { ev.preventDefault(); playInlineV(); });
+          } else {
+            $('play-overlay').addEventListener('click', function () { window.open(watch.href, '_blank', 'noopener'); });
+          }
+        }
+      }
       renderNotice(key, todayKey);
       renderVerses(day, data.glossary);
       listen.set(day, key, data.audio_version);
       setupShare(day, theme);
       setupQuiz(day, next && next.side);
+      try { setupSiteFolders(data, key); } catch (e) {}
+      try { setupSiteFamily(data); } catch (e) {}
     })
     .catch(showError);
 })();
