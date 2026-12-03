@@ -290,7 +290,8 @@
     var state=k===realTodayKey?'Today':(streak.hasRead(k)?'Read':(k<realTodayKey?'Catch up':''));
     a.appendChild(el('span','wl-day',WEEKDAYS_SHORT[d.getDay()]+', '+GREG_SHORT[d.getMonth()]+' '+d.getDate()));
     a.appendChild(el('span','wl-side',day?day.side||'':''));
-    if(state)a.appendChild(el('span','wl-state',state));
+    if(state){var st=el('span','wl-state'+(k===realTodayKey?' today':''),state);a.appendChild(st);}
+    if(k===realTodayKey)a.classList.add('today-row');
     li.appendChild(a);return li;
   }
   function renderWeek(days,key,theme,data){

@@ -513,7 +513,8 @@
     var state = k === todayKey ? 'Today' : (done.indexOf(k) >= 0 ? 'Read' : (k < todayKey ? 'Catch up' : ''));
     a.appendChild(el('span', 'wl-day', WD_SHORT[d.getDay()] + ', ' + GREG_SHORT[d.getMonth()] + ' ' + d.getDate()));
     a.appendChild(el('span', 'wl-side', day ? day.side || '' : ''));
-    if (state) a.appendChild(el('span', 'wl-state', state));
+    if (state) { var st2 = el('span', 'wl-state' + (k === todayKey ? ' today' : ''), state); a.appendChild(st2); }
+    if (k === todayKey) a.classList.add('today-row');
     li.appendChild(a); return li;
   }
   function siteSeeds(days, sunday, done) {

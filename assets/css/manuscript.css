@@ -8,7 +8,7 @@
 :root{
   --ink:#2B1A14; --pom:rgb(136,20,34); --btn:rgb(124,27,11);
   --cream:rgb(245,228,196); --gold:#B08A3E;
-  --cream-2:#fbf0d8; --card:#F6E4DF; --ink-soft:#6e5138; --ink-faint:#96795a;
+  --cream-2:#F1DCB2; --card:#F3E0B8; --ink-soft:#6e5138; --ink-faint:#96795a;
   --gold-soft:#d8bd8a; --border:#B08A3E; --accent:var(--pom);
   --serif:"Cormorant Garamond","Crimson Text",Georgia,serif;
   --eth:"Noto Serif Ethiopic",serif;
@@ -27,15 +27,14 @@ html[data-church="malankara"]{--accent:#8a6d1f}
    Low contrast, one pattern per church in the daily rotation (data-church,
    also used for --accent). Hidden below 900px, where there are no margins. */
 @media (min-width:900px){
+  :root{--vine-w:clamp(28px,3.2vw,52px)}
   body::before,body::after{content:"";position:fixed;top:0;bottom:0;z-index:0;pointer-events:none;
-    width:clamp(54px,6.5vw,104px);opacity:.38;
-    background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%20128%27%3E%3Cpath%20d%3D%27M32%200%20C20%2032%2044%2064%2032%2096%20C26%20112%2030%20122%2032%20128%27%20stroke%3D%27%2523B08A3E%27%20stroke-width%3D%272%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M31%2030%20q-15-3-19-17%20q15%201%2019%2017%27%20fill%3D%27%2523B08A3E%27%20opacity%3D%27.5%27%2F%3E%3Cpath%20d%3D%27M33%2062%20q15-3%2019-17%20q-15%201-19%2017%27%20fill%3D%27%2523B08A3E%27%20opacity%3D%27.5%27%2F%3E%3Cpath%20d%3D%27M31%2096%20q-15-3-19-17%20q15%201%2019%2017%27%20fill%3D%27%2523B08A3E%27%20opacity%3D%27.5%27%2F%3E%3Cg%20transform%3D%27translate%2821%2040%29%20scale%280.9%29%27%3E%3Cpath%20fill%3D%27%2523A41224%27%20opacity%3D%27.85%27%20d%3D%27M12%201.8l1.9%203.4L17.2%203l-.9%204.4c3%201.2%205%204%205%207.2%200%204.8-4.2%208.6-9.3%208.6S2.7%2019.4%202.7%2014.6c0-3.2%202-6%205-7.2L6.8%203l3.3%202.2z%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2823%20104%29%20scale%280.75%29%27%3E%3Cpath%20fill%3D%27%2523A41224%27%20opacity%3D%27.85%27%20d%3D%27M12%201.8l1.9%203.4L17.2%203l-.9%204.4c3%201.2%205%204%205%207.2%200%204.8-4.2%208.6-9.3%208.6S2.7%2019.4%202.7%2014.6c0-3.2%202-6%205-7.2L6.8%203l3.3%202.2z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:repeat-y;background-size:64px 128px;background-position:center top}
-  body::before{left:0;border-right:1px solid rgba(176,138,62,.55)}
-  body::after{right:0;border-left:1px solid rgba(176,138,62,.55)}
+    width:var(--vine-w);opacity:.55;
+    background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%20168%27%3E%3Cpath%20d%3D%27M24%200%20C16%2042%2032%2084%2024%20126%20C20%20144%2022%20158%2024%20168%27%20stroke%3D%27%2523B08A3E%27%20stroke-width%3D%271.6%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M23%2036%20q-13-10-14-24%20q13%205%2014%2024%27%20fill%3D%27%2523C9A24D%27%2F%3E%3Cpath%20d%3D%27M25%2082%20q13-10%2014-24%20q-13%205-14%2024%27%20fill%3D%27%2523C9A24D%27%2F%3E%3Cpath%20d%3D%27M23%20128%20q-13-10-14-24%20q13%205%2014%2024%27%20fill%3D%27%2523C9A24D%27%2F%3E%3Cg%20transform%3D%27translate%2813%2056%29%20scale%280.92%29%27%3E%3Cpath%20fill%3D%27%2523A41224%27%20d%3D%27M12%201.8l1.9%203.4L17.2%203l-.9%204.4c3%201.2%205%204%205%207.2%200%204.8-4.2%208.6-9.3%208.6S2.7%2019.4%202.7%2014.6c0-3.2%202-6%205-7.2L6.8%203l3.3%202.2z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:repeat-y;background-size:48px 168px;background-position:center top}
+  body::before{left:0}
+  body::after{right:0;transform:scaleX(-1)}
   body .page,body .app{position:relative;z-index:1}
-  /* Carve the margins out of the column itself, so the vine frames it even
-     when the column would otherwise fill the screen (e.g. iPad landscape). */
-  body .page{max-width:min(1024px,calc(100vw - clamp(120px,14vw,220px)))}
+  body .page{max-width:min(1100px,calc(100vw - 2*var(--vine-w)))}
 
 }
 
@@ -65,14 +64,17 @@ html[data-church="malankara"]{--accent:#8a6d1f}
 .manuscript-frame{border:2px solid var(--gold);outline:1px solid #efe0bd;outline-offset:-7px;
   box-shadow:inset 0 0 0 1px rgba(201,158,70,.35),inset 0 0 44px rgba(201,158,70,.14)}
 
-/* Gold double-rule flourish: bolder lines, gapped around a clear
-   pomegranate (crown, red fill, gold outline) at the exact centre. */
-.flourish{position:relative;height:16px;max-width:560px;margin:10px auto 0}
-.flourish::before{content:"";position:absolute;left:5%;right:5%;top:5px;height:4px;
-  border-top:2.5px solid var(--gold);border-bottom:2.5px solid var(--gold);opacity:.95}
+/* Flourish: double gold lines that STOP short of a small clean gold
+   pomegranate at the centre - empty parchment on each side of it. */
+.flourish{position:relative;height:16px;max-width:560px;margin:10px auto 0;
+  background:
+   linear-gradient(var(--gold),var(--gold)) 4% calc(50% - 3px)/40% 2.5px no-repeat,
+   linear-gradient(var(--gold),var(--gold)) 4% calc(50% + 3px)/40% 2.5px no-repeat,
+   linear-gradient(var(--gold),var(--gold)) 96% calc(50% - 3px)/40% 2.5px no-repeat,
+   linear-gradient(var(--gold),var(--gold)) 96% calc(50% + 3px)/40% 2.5px no-repeat}
 .flourish::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;
-  transform:translate(-50%,-50%);box-shadow:0 0 0 7px var(--cream);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23A41224' stroke='%23B08A3E' stroke-width='1.4' d='M12 1.8l1.9 3.4L17.2 3l-.9 4.4c3 1.2 5 4 5 7.2 0 4.8-4.2 8.6-9.3 8.6S2.7 19.4 2.7 14.6c0-3.2 2-6 5-7.2L6.8 3l3.3 2.2z'/%3E%3C/svg%3E") center/contain no-repeat}
+  transform:translate(-50%,-50%);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23B08A3E' stroke-width='1.5' d='M12 1.8l1.9 3.4L17.2 3l-.9 4.4c3 1.2 5 4 5 7.2 0 4.8-4.2 8.6-9.3 8.6S2.7 19.4 2.7 14.6c0-3.2 2-6 5-7.2L6.8 3l3.3 2.2z'/%3E%3C/svg%3E") center/contain no-repeat}
 
 .btn-watch{display:block;width:100%;text-align:center;background:var(--btn);color:#fdf3e7;text-decoration:none;
   font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:.4px;border:0;border-radius:8px;

@@ -50,7 +50,7 @@ main{padding:0 24px}
 .verse blockquote{margin:0;font-style:italic;font-size:17.5px;line-height:1.55;transition:filter .6s ease,opacity .6s ease}
 /* While the quiz runs, verse wording is blurred, unselectable and hidden from copy */
 .verse blockquote.cont::after{content:" …";color:var(--ink-faint);font-style:normal}
-.words{margin:5px 0 0;font-size:14.5px;line-height:1.4;color:var(--ink-faint);transition:filter .6s ease,opacity .6s ease}
+.words{margin:5px 0 0;font-size:14.5px;font-weight:600;line-height:1.4;color:#5D4126;transition:filter .6s ease,opacity .6s ease}
 .verses.blurred .words,.verses.blurred blockquote{filter:blur(7px);opacity:.75;-webkit-user-select:none;user-select:none;pointer-events:none}
 .quiz .link-btn,.share .link-btn{font:inherit;font-size:15px;background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:12px;display:block;margin-left:auto;margin-right:auto;padding:6px}
 .listen{display:flex;align-items:center;gap:6px;margin:18px auto 0;font:inherit;font-size:15px;color:var(--brown);background:transparent;
@@ -74,15 +74,17 @@ main{padding:0 24px}
 .q-count{color:var(--ink-soft);font-size:15px;margin:0 0 4px}
 .q-text{font-size:19px;margin:0 0 14px;line-height:1.35}
 .choices{display:flex;flex-direction:column;gap:9px;margin:0 0 14px}
-.choice{font:inherit;font-size:17px;text-align:left;background:var(--cream);color:var(--ink);border:1px solid var(--border);
-  border-radius:12px;padding:9px 14px;cursor:pointer;min-height:44px}
+.choice{font:inherit;font-size:17px;font-weight:700;text-align:left;background:rgb(245,228,196);color:#2B1A14;-webkit-text-fill-color:#2B1A14;-webkit-appearance:none;appearance:none;border:1.5px solid var(--gold);border-radius:12px;padding:9px 14px;cursor:pointer;min-height:44px}
+.choice:disabled{opacity:1;color:#2B1A14;-webkit-text-fill-color:#2B1A14}
 .choice:hover:not(:disabled){border-color:var(--gold)}
-.q-letter{font-weight:700;color:rgb(142,27,27);margin-right:.45em}
+.q-letter{font-weight:800;color:#8E1B1B;-webkit-text-fill-color:#8E1B1B;margin-right:.45em}
 .choice:disabled{cursor:default}
-.choice.correct{border-color:#7d8a52;background:#eef0dc}
-.choice.wrong{border-color:#b9876a;background:#f7e6da}
+.choice.correct{border:2.5px solid #B08A3E;background:rgb(245,228,196)}
+.choice.correct::after{content:"✓";float:right;color:#B08A3E;font-weight:800}
+.choice.wrong{border:1.5px solid #B85450;background:rgb(245,228,196)}
 .reveal{text-align:left;border-top:1.5px dashed var(--gold-soft);padding-top:12px;margin:0 0 14px}
-.reveal .verdict{font-weight:600;margin:0 0 4px}
+.reveal .verdict{font-weight:700;font-size:18px;margin:0 0 4px}
+.reveal .ref{color:#8E1B1B;font-weight:700}
 .reveal .ref{margin:8px 0 2px}
 .reveal blockquote{margin:0;font-style:italic;line-height:1.5}
 .tomorrow{margin:-4px 0 14px;font-size:16px;color:var(--ink-soft)}
@@ -235,6 +237,7 @@ body{background:#e9d9b8;font-family:var(--serif)}
 .bread .btn-watch{margin-top:18px}
 .video-wrap{position:relative;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden;background:#f3e3bd;aspect-ratio:16/9;margin-top:18px;width:100%}
 .video-wrap.portrait{aspect-ratio:9/16;width:min(100%,300px);margin-left:auto;margin-right:auto}
+@media(min-width:700px){.video-wrap.portrait{width:min(88%,400px)}}
 .video-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   background:radial-gradient(ellipse at 50% 42%,#fbf0d8 0%,#f3e3bd 62%,#ecd9ac 100%);color:var(--gold)}
 .video-poster .vp-cross{font-size:52px;line-height:1}
@@ -280,15 +283,15 @@ footer .follow{color:var(--ink);font-size:19px;font-weight:700}
 .bread .listen.on{background:rgb(142,27,27);border-color:rgb(142,27,27)}
 .bread .listen[hidden]{display:none}
 /* Weeks folders (site, same as the app) */
-.weeks-head{font-size:24px;font-weight:600;text-align:center;margin:26px 0 12px}
+.weeks-head{font-size:24px;font-weight:700;text-align:center;margin:26px 0 12px}
 .folders{display:flex;flex-direction:column;gap:12px;margin-bottom:6px}
 .folder-tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;cursor:pointer;
-  background:linear-gradient(180deg,#fdf6e3,#fbf0d8);color:var(--ink);
+  background:#F3E0B8;color:var(--ink);
   border:1.5px solid var(--gold);border-radius:6px 14px 6px 6px;padding:13px 16px;min-height:50px}
 .folder-tab .folder-theme{font-weight:600;font-size:18px}
-.folder-tab .folder-range{color:var(--ink-soft);font-size:15.5px;white-space:nowrap}
+.folder-tab .folder-range{color:#54381E;font-weight:600;font-size:15.5px;white-space:nowrap}
 .folder-tab .seeds{margin-left:auto;white-space:nowrap;display:flex;gap:4px;align-items:center}
-.seed{width:11px;height:11px;display:inline-block;flex:0 0 auto;
+.seed{width:15px;height:15px;display:inline-block;flex:0 0 auto;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23881422' stroke='%235e0a16' d='M12 1.8l1.9 3.4L17.2 3l-.9 4.4c3 1.2 5 4 5 7.2 0 4.8-4.2 8.6-9.3 8.6S2.7 19.4 2.7 14.6c0-3.2 2-6 5-7.2L6.8 3l3.3 2.2z'/%3E%3C/svg%3E") center/contain no-repeat}
 .seed.off{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23B08A3E' stroke-width='2' d='M12 1.8l1.9 3.4L17.2 3l-.9 4.4c3 1.2 5 4 5 7.2 0 4.8-4.2 8.6-9.3 8.6S2.7 19.4 2.7 14.6c0-3.2 2-6 5-7.2L6.8 3l3.3 2.2z'/%3E%3C/svg%3E")}
 .folder-days{margin-top:10px}
@@ -297,8 +300,10 @@ footer .follow{color:var(--ink);font-size:19px;font-weight:700}
 .week-list a{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);
   border-radius:10px;padding:10px 13px;text-decoration:none;color:inherit}
 .week-list .wl-day{font-weight:600;white-space:nowrap;flex:0 0 auto}
-.week-list .wl-side{color:var(--ink-soft);font-style:italic;font-size:15.5px;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.week-list .wl-state{font-size:13px;color:var(--pom);white-space:nowrap}
+.week-list .wl-side{color:#54381E;font-weight:600;font-style:italic;font-size:15.5px;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.week-list .wl-state{font-size:13.5px;font-weight:700;color:#54381E;white-space:nowrap}
+.week-list .wl-state.today{color:#8E1B1B}
+.week-list a.today-row{border:2.5px solid #B08A3E;background:#EFD9AC}
 /* Hritey Family card (site bottom) */
 .family-card{margin:26px 0 0;padding:18px;text-align:center}
 .family-card h2{margin:0 0 12px;font-size:24px;font-weight:600}
