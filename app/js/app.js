@@ -245,7 +245,7 @@
     if(line)lines.push(line);return lines;
   }
   function drawShareCard(){
-    var day=quizState.day,c=$('share-canvas'),x=c.getContext('2d'),W=1080,H=980,P=92;
+    var day=quizState.day,c=$('share-canvas'),x=c.getContext('2d'),W=1080,H=1040,P=92;
     c.width=W;c.height=H;
     x.fillStyle='#f5e4c4';x.fillRect(0,0,W,H);
     x.strokeStyle='#c99e46';x.lineWidth=5;x.strokeRect(34,34,W-68,H-68);
@@ -261,8 +261,8 @@
     x.font='400 34px "Cormorant Garamond", Georgia, serif';x.fillStyle='#c99e46';
     x.fillText('✙  ✙  ✙',W/2,y);y+=30;
     x.font='italic 400 30px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
-    if(quizState.theme){x.fillText('This week: '+quizState.theme,W/2,y);y+=58;}
-    x.fillStyle='#881422';x.font='800 86px "Cormorant Garamond", Georgia, serif';
+    if(quizState.theme){x.fillText('This week: '+quizState.theme,W/2,y);y+=100;}
+    x.fillStyle='#881422';x.font='800 72px "Cormorant Garamond", Georgia, serif';
     x.fillText(quizState.score+' of '+quizState.total,W/2,y);y+=52;
     x.fillStyle='#381e14';x.font='italic 600 36px "Cormorant Garamond", Georgia, serif';
     var verse=day.verses[0];

@@ -312,9 +312,11 @@
     c.width = W; c.height = H;
     var x = c.getContext('2d');
     var INK = '#381e14', SOFT = '#6e5138', GOLD = '#c99e46', SERIF = '"Cormorant Garamond", Georgia, serif';
-    x.fillStyle = '#fef4e8'; x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#e2d7c6'; x.lineWidth = 3;
-    x.strokeRect(36, 36, W - 72, H - 72);
+    x.fillStyle = '#f5e4c4'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#B08A3E'; x.lineWidth = 5;
+    x.strokeRect(34, 34, W - 68, H - 68);
+    x.strokeStyle = '#881422'; x.lineWidth = 2;
+    x.strokeRect(52, 52, W - 104, H - 104);
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     var y = 110;
     if (drawCardLogo(x, W / 2, y, 96)) { y += 96 + 62; } else { y += 40; }
@@ -359,7 +361,7 @@
 
   // Parchment score card, same design as the app's (logo, score, verse).
   function drawScoreCanvas(day, theme, score, total) {
-    var W = 1080, H = 980, P = 92;
+    var W = 1080, H = 1040, P = 92;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
     var SERIF = '"Cormorant Garamond", Georgia, serif';
@@ -371,8 +373,8 @@
     if (drawCardLogo(x, W / 2, y, 110)) { y += 110 + 54; } else { y += 56; }
     x.font = '600 58px ' + SERIF; x.fillText('HRITEY', W / 2, y); y += 46;
     x.font = '600 40px ' + SERIF; x.fillStyle = '#881422'; x.fillText("Today's Bread", W / 2, y); y += 40;
-    if (theme) { x.font = 'italic 600 30px ' + SERIF; x.fillStyle = '#6e5138'; x.fillText('This week: ' + theme, W / 2, y); y += 84; }
-    x.fillStyle = '#881422'; x.font = '800 86px ' + SERIF;
+    if (theme) { x.font = 'italic 600 30px ' + SERIF; x.fillStyle = '#6e5138'; x.fillText('This week: ' + theme, W / 2, y); y += 108; }
+    x.fillStyle = '#881422'; x.font = '800 72px ' + SERIF;
     x.fillText(score + ' of ' + total, W / 2, y); y += 54;
     x.fillStyle = '#381e14'; x.font = 'italic 600 36px ' + SERIF;
     var verse = day.verses[0];
@@ -387,7 +389,7 @@
     x.fillStyle = '#381e14'; x.font = '600 40px ' + SERIF;
     x.fillText('hritey.com', W / 2, H - 92);
     x.font = 'italic 600 26px ' + SERIF; x.fillStyle = '#6e5138';
-    x.fillText('Read. Reflect. Return tomorrow.', W / 2, H - 54);
+    x.fillText('Read. Reflect. Return tomorrow.', W / 2, H - 64);
     return c;
   }
   function setupPicture(day, theme, text) {
@@ -407,15 +409,29 @@
       catch (e) { return false; }
     }
     function renderCanvas() {
+      // Before the quiz, the bread picture exists only off-screen (for
+      // sharing) - no verse preview card on the page. Once a quiz score
+      // exists, the parchment score card is shown on the page, like the
+      // app's, and that visible canvas is what gets shared.
       var ls = window.HRITEY.lastScore;
-      return ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
+      var src = ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
+      var view = $('share-canvas');
+      if (!view || !ls) return src;
+      view.hidden = false;
+      if (view.width !== src.width) view.width = src.width;
+      if (view.height !== src.height) view.height = src.height;
+      view.getContext('2d').drawImage(src, 0, 0);
+      return view;
     }
     function prepare() {
+      // Never reject: in Safari, document.fonts.load() can reject or hang
+      // for a weight that is not on the page yet, and a rejected prepare
+      // used to leave the share button with no file and a dead tap.
       var fontsReady = (document.fonts && document.fonts.load) ?
-        Promise.all([document.fonts.load('600 64px "Cormorant Garamond"'), document.fonts.load('italic 400 40px "Cormorant Garamond"')]) :
+        Promise.all([document.fonts.load('600 64px "Cormorant Garamond"'), document.fonts.load('italic 400 40px "Cormorant Garamond"')]).catch(function () {}) :
         Promise.resolve();
       var waited = Promise.race([
-        Promise.all([fontsReady, cardLogoReady]),
+        Promise.all([fontsReady, cardLogoReady]).catch(function () {}),
         new Promise(function (res) { setTimeout(res, 2500); })
       ]);
       return waited.then(function () {
@@ -454,10 +470,12 @@
     btn.textContent = 'Share as picture';
     btn.hidden = false;
     prepare();
+    if (!cardLogo.complete) cardLogo.addEventListener('load', function () { prepare(); });
     btn.addEventListener('click', function () {
       if (sharePrepared()) return;
       if (preparedFile || preparedURL) { download(); return; }
-      prepare().then(function () { if (!sharePrepared()) download(); });
+      prepare().then(function () { if (!sharePrepared()) download(); })
+        .catch(function () { download(); });
     });
     window.HRITEY.refreshSharePicture = prepare;
     window.HRITEY.drawCard = function () { return drawCard(day, theme, side); };
@@ -540,6 +558,10 @@
       var picBtn = $('share-picture');
       if (picBtn) picBtn.textContent = 'Share my score card';
       if (window.HRITEY.refreshSharePicture) window.HRITEY.refreshSharePicture();
+      setTimeout(function () {
+        var sc = $('share-canvas');
+        if (sc && !sc.hidden) sc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 800);
       quiz.appendChild(el('p', 'score', 'You got ' + score + ' of ' + qs.length + '.'));
       quiz.appendChild(el('p', 'sub', score === qs.length ? 'Well done! Glory to God.' : 'Read the verses again and return tomorrow.'));
       if (nextSide) {
