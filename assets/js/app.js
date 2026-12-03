@@ -284,9 +284,9 @@
     x.strokeStyle = '#e2d7c6'; x.lineWidth = 3;
     x.strokeRect(36, 36, W - 72, H - 72);
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    var theo = document.querySelector('.theotokos');
+    var theo = document.querySelector('.header-logo');
     var y = 110;
-    if (theo && theo.complete && theo.naturalWidth) { x.drawImage(theo, W / 2 - 42, y, 84, 134); y += 134 + 70; }
+    if (theo && theo.complete && theo.naturalWidth) { x.drawImage(theo, W / 2 - 42, y, 84, 84); y += 84 + 70; }
     x.fillStyle = INK; x.font = '600 64px ' + SERIF;
     x.fillText('Today’s Bread', W / 2, y); y += 50;
     if (theme) {

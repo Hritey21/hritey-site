@@ -19,19 +19,13 @@ a{color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .page{max-width:460px;margin:0 auto;min-height:100vh;background:var(--cream)}
 
-/* Sticky header: saints strip, wordmark + Theotokos, doxology */
+/* Sticky header: pomegranate logo, wordmark, doxology (matches the app) */
 .site-header{position:sticky;top:0;z-index:5;background:var(--cream);padding:10px 14px 9px;text-align:center;
   box-shadow:0 1px 0 rgba(226,215,198,.7)}
-.saints{display:flex;justify-content:center;align-items:center;gap:clamp(3px,1.4vw,7px);margin:0 0 12px;padding:0;list-style:none}
-.saints li{flex:0 1 46px}
-.saints img{display:block;width:100%;height:auto;max-width:46px;aspect-ratio:1}
-.saints .cross{flex:0 1 38px}
-.saints .cross svg{display:block;width:100%;height:auto;max-width:38px}
 .brand{display:flex;justify-content:center;align-items:center;gap:16px}
 .wordmark{margin:0;line-height:1;font-weight:600}
 .wordmark .latin{display:block;font-size:30px;letter-spacing:1.4px}
 .wordmark .eth{display:block;font-size:17px;margin-top:6px;letter-spacing:.5px}
-.theotokos{width:37px;height:auto;display:block}
 .glory{margin:10px auto 0;font-weight:700;font-size:13.5px;letter-spacing:.6px;line-height:1.3;text-transform:uppercase;max-width:none}
 .glory svg{width:10px;height:13px;vertical-align:-1px;margin-right:5px;fill:var(--ink)}
 
@@ -134,15 +128,9 @@ footer .tiny + .tiny{margin-top:6px}
 @media (min-width:768px){
   .page{max-width:740px}
   .site-header{padding:16px 28px 14px}
-  .saints{gap:10px;margin-bottom:14px}
-  .saints li{flex-basis:58px}
-  .saints img{max-width:58px}
-  .saints .cross{flex-basis:48px}
-  .saints .cross svg{max-width:48px}
   .brand{gap:18px}
   .wordmark .latin{font-size:34px}
   .wordmark .eth{font-size:19px}
-  .theotokos{width:44px}
   .glory{font-size:14.5px;margin-top:12px}
   main{padding:0 32px}
   .date{font-size:20px;margin:22px 0 18px}
@@ -185,15 +173,9 @@ footer .tiny + .tiny{margin-top:6px}
 @media (min-width:1024px){
   .page{max-width:1080px;box-shadow:0 0 0 1px var(--border),0 16px 56px rgba(78,54,30,.1)}
   .site-header{padding:20px 40px 16px}
-  .saints{gap:12px}
-  .saints li{flex-basis:70px}
-  .saints img{max-width:70px}
-  .saints .cross{flex-basis:56px}
-  .saints .cross svg{max-width:56px}
   .brand{gap:20px}
   .wordmark .latin{font-size:40px;letter-spacing:1.6px}
   .wordmark .eth{font-size:21px}
-  .theotokos{width:54px}
   .glory{font-size:15px}
   main{padding:0 40px}
   .date{font-size:21px;margin:24px 0 20px}
@@ -256,6 +238,9 @@ body{background:#e9d9b8;font-family:var(--serif)}
 .share.flash{box-shadow:0 0 0 12px #f7ead8}
 footer .follow{color:var(--ink)}
 @media (max-width:560px){
-  .header-bread{display:none}
   .header-logo{width:52px;height:52px}
+  .header-bread{padding-left:8px}
+  .header-bread .hb-latin{font-size:14.5px}
+  .header-bread .hb-theme{font-size:12px}
+  .wordmark .latin{font-size:25px}
 }
