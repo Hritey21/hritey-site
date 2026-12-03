@@ -73,7 +73,7 @@
     var e=ethiopianFor(today);
     var box=$('date');box.textContent='';
     box.appendChild(document.createTextNode(WEEKDAYS[today.getDay()]+', '+GREG_LONG[today.getMonth()]+' '+today.getDate()+', '+today.getFullYear()));
-    var et=el('span','eth-line',ETH_MONTHS_ET[e.month-1]+' '+e.day+' '+e.year+' ዓ.ም.');
+    var et=el('span','eth eth-line',ETH_MONTHS_ET[e.month-1]+' '+e.day+' '+e.year+' ዓ.ም.');
     et.setAttribute('lang','ti');box.appendChild(et);
   })();
 
@@ -160,7 +160,13 @@
       src=day.audio_url||'';
       if(!src){ // fall back to the website's per-day recording if one exists
         var guess='../audio/'+key+'.mp3';
-        fetch(guess,{method:'HEAD',cache:'no-cache'}).then(function(r){if(r.ok)src=guess;}).catch(function(){});
+        function probe(){
+          return fetch(guess,{method:'HEAD',cache:'no-cache'}).then(function(r){if(r.ok)src=guess;});
+        }
+        var ready=('serviceWorker' in navigator)?navigator.serviceWorker.ready:Promise.resolve();
+        ready.then(probe,probe).catch(function(){
+          return new Promise(function(res){setTimeout(res,800);}).then(probe);
+        });
       }
     }};
   })();
