@@ -24,9 +24,6 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .date{text-align:center;margin:12px 0 12px;font-size:18px}
 .date .eth-line{display:block;font-size:16.5px;color:var(--ink-soft)}
 .notice{text-align:center;font-size:15px;background:#f7ead8;border:1px solid var(--border);border-radius:10px;padding:6px 12px}
-.ios-hint{display:flex;gap:8px;align-items:flex-start;background:var(--cream-2);border:1.5px solid var(--gold);border-radius:10px;padding:10px 12px;margin:10px 0}
-.ios-hint p{margin:0;font-size:15.5px}
-.ios-hint button{margin-left:auto;background:none;border:0;font-size:22px;cursor:pointer;color:var(--ink-soft)}
 [hidden]{display:none!important}
 
 /* Bread card */
@@ -120,3 +117,32 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .tab.active{color:var(--pom);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(min-width:900px){.app{max-width:560px}}
+
+/* Install bottom sheet (manuscript style) */
+.install-link{font:inherit;font-size:16px;font-weight:600;color:var(--pom);background:none;border:0;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(56,30,20,.45);z-index:30}
+.install-sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:520px;z-index:31;
+  background:var(--cream);border:2px solid var(--gold);border-bottom:0;border-radius:20px 20px 0 0;
+  padding:22px 22px calc(26px + env(safe-area-inset-bottom));text-align:center;
+  box-shadow:0 -12px 44px rgba(56,30,20,.35);transition:transform .35s ease;max-height:88vh;overflow:auto}
+.install-sheet.open{transform:translate(-50%,0)}
+.sheet-close{position:absolute;top:8px;right:12px;background:none;border:0;font-size:28px;line-height:1;color:var(--ink-soft);cursor:pointer;padding:6px}
+.sheet-logo{width:52px;height:52px;border-radius:12px}
+.install-sheet h2{margin:8px 0 14px;font-size:24px;font-weight:600;line-height:1.15}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:13px;text-align:left}
+.steps li{display:flex;gap:13px;align-items:center;background:var(--cream-2);border:1px solid var(--border);border-radius:12px;padding:10px 13px}
+.steps p{margin:0;font-size:16.5px;line-height:1.35}
+.step-art{flex:0 0 46px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;color:#0f6cbd}
+.step-art svg{width:34px;height:34px}
+.step-art.row-art{flex-basis:auto;width:auto;gap:8px;color:var(--ink);background:#fffdf6;border:1px solid var(--border);border-radius:10px;padding:7px 10px}
+.step-art.row-art svg{width:24px;height:24px;color:var(--ink)}
+.row-label{font-size:15.5px;font-weight:600;white-space:nowrap}
+.step-art.done-art{font-weight:700;color:#0f6cbd;font-size:19px}
+.sheet-lead{font-size:17.5px}
+.sheet-note{color:var(--ink-soft);font-size:15px;margin:13px 0 0}
+.sheet-later{margin-top:14px}
+.sheet-arrow{position:sticky;bottom:-6px;margin:8px auto -8px;width:40px;font-size:30px;line-height:1;color:var(--pom);
+  animation:sheet-bounce 1.4s ease-in-out infinite}
+@keyframes sheet-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.sheet-arrow{animation:none}.install-sheet{transition:none}}

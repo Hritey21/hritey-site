@@ -384,13 +384,4 @@
       navigator.serviceWorker.register('sw.js').catch(function(){});
     });
   }
-  (function iosHint(){
-    var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-    var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
-    var dismissed=false;try{dismissed=localStorage.getItem('hritey.iosHint')==='1';}catch(e){}
-    if(isIOS&&!standalone&&!dismissed)$('ios-hint').hidden=false;
-    $('ios-hint-close').addEventListener('click',function(){
-      $('ios-hint').hidden=true;try{localStorage.setItem('hritey.iosHint','1');}catch(e){}
-    });
-  })();
 })();

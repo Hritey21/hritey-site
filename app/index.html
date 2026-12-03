@@ -36,10 +36,6 @@
   <div class="flourish" aria-hidden="true"></div>
 
   <p class="notice" id="notice" role="status" hidden></p>
-  <div class="ios-hint" id="ios-hint" hidden>
-    <p>To add HRITEY to your Home Screen: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</p>
-    <button type="button" id="ios-hint-close" aria-label="Dismiss">×</button>
-  </div>
 
   <main>
     <!-- HOME -->
@@ -129,7 +125,50 @@
       <li><a href="https://x.com/hriteyofficial" target="_blank" rel="noopener noreferrer" aria-label="HRITEY on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.2 10.2 23 0h-2.1l-7.6 8.8L7.3 0H.3l9.1 13.3L.3 24h2.1l8-9.3 6.4 9.3H24zm-2.8 3.3-.9-1.3L3.1 1.6h3.2l6 8.5.9 1.3 7.7 11.1h-3.2z"/></svg></a></li>
     </ul>
     <p class="handle">@hriteyofficial</p>
+    <p><button class="install-link" type="button" id="install-open">Install app</button></p>
   </footer>
+
+  <div class="sheet-backdrop" id="install-backdrop" hidden></div>
+  <section class="install-sheet" id="install-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <button class="sheet-close" type="button" id="install-close" aria-label="Close">×</button>
+    <img class="sheet-logo" src="../assets/img/logo-pomegranate-512.jpg" alt="" width="52" height="52">
+    <h2 id="install-title">Add HRITEY to your Home Screen</h2>
+
+    <div id="install-ios">
+      <ol class="steps">
+        <li>
+          <span class="step-art"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5v-10M8.3 6.2 12 2.5l3.7 3.7"/><path d="M8.5 8.5H7.2A2.7 2.7 0 0 0 4.5 11.2v7.6a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-7.6a2.7 2.7 0 0 0-2.7-2.7h-1.3"/></g></svg></span>
+          <p>Tap the <strong>Share</strong> button in Safari's toolbar at the bottom of your screen.</p>
+        </li>
+        <li>
+          <span class="step-art row-art"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></g></svg><span class="row-label">Add to Home Screen</span></span>
+          <p>Scroll down a little and tap <strong>Add to Home Screen</strong>.</p>
+        </li>
+        <li>
+          <span class="step-art done-art">Add</span>
+          <p>Tap <strong>Add</strong> in the top corner — HRITEY is now on your Home Screen, like an app.</p>
+        </li>
+      </ol>
+      <p class="sheet-note">Newer iPhone? If you don't see Share, tap <strong>•••</strong> in Safari's bar first, then <strong>Share</strong>.</p>
+    </div>
+
+    <div id="install-nosafari" hidden>
+      <p class="sheet-lead">You're in another app's browser, which can't install HRITEY.</p>
+      <p>Open this page in <strong>Safari</strong> instead, then tap Share → Add to Home Screen.</p>
+      <button class="btn-start" type="button" id="copy-app-link">Copy app link</button>
+      <p class="share-status" id="copy-status" role="status"></p>
+      <p class="sheet-note">Paste the link into Safari to continue.</p>
+    </div>
+
+    <div id="install-android" hidden>
+      <p class="sheet-lead">Install HRITEY like an app — it opens full-screen, with no browser bar.</p>
+      <button class="btn-start" type="button" id="install-btn">Install HRITEY</button>
+      <p class="share-status" id="install-status" role="status"></p>
+    </div>
+
+    <button class="btn-ghost sheet-later" type="button" id="install-later">Maybe later</button>
+    <div class="sheet-arrow" id="install-arrow" aria-hidden="true">↓</div>
+  </section>
 
   <nav class="tabbar" aria-label="Main">
     <button type="button" class="tab active" data-view="view-home" aria-current="page">
@@ -144,6 +183,7 @@
   </nav>
 </div>
 <script src="js/push.js" defer></script>
+<script src="js/install.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>
