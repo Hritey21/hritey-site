@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HRITEY · Today's Bread</title>
+<title>HRITEY · Daily Bread</title>
 <meta name="description" content="Today's Bread: three verses a day, one Old Testament and two New Testament, with a short quiz. Read. Reflect. Return tomorrow.">
 <meta name="theme-color" content="#f5e4c4">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://hritey.com/">
 <meta property="og:title" content="HRITEY · Today's Bread">
 <meta property="og:description" content="Three verses a day. Read. Reflect. Return tomorrow.">
 <meta property="og:url" content="https://hritey.com/">
-<meta property="og:image" content="https://hritey.com/assets/img/og-v2.jpg">
+<meta property="og:image" content="https://hritey.com/assets/img/logo-pomegranate-512.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hritey.com/assets/img/og-v2.jpg">
+<meta name="twitter:image" content="https://hritey.com/assets/img/logo-pomegranate-512.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="icon" href="favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cormorant-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/cormorant-Italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/manuscript.css">
@@ -58,24 +58,22 @@
   <p class="side" id="side" hidden></p>
   <p class="notice" id="notice" role="status" hidden></p>
 
-  <p class="get-app"><a href="app/"><strong>Get the app</strong> · Add to Home Screen — open Today's Bread like an app, with your pomegranate streak, the quiz share card, and Hritey Family.</a></p>
+  <p class="get-app"><a href="app/" id="get-app"><strong>Get the app</strong> · Add to Home Screen — open Today's Bread like an app, with your pomegranate streak, the quiz share card, and Hritey Family.</a></p>
 
   <section class="card bread braid" aria-labelledby="bread-title">
     <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
     <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
     <h2 class="bread-head" id="bread-title"><span class="eth" lang="ti">ዕለታዊ እንጀራ</span><span class="latin">Today’s Bread</span></h2>
-    <ol class="verses" id="verses" aria-live="off"><li class="loading">Loading today’s bread…</li></ol>
     <div class="video-wrap" id="video-wrap">
       <div class="video-poster" id="video-poster" aria-hidden="true"><span class="vp-cross">✙</span><span class="vp-text">Today's video posts at 6 PM PT</span></div>
       <button class="play" id="play-overlay" type="button" aria-label="Play today's Daily Bread video"><span aria-hidden="true">▶</span></button>
     </div>
-    <div class="watch-listen">
     <a class="btn-watch" id="watch" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch</a>
-    <button class="listen" type="button" id="listen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl">Listen</span></button>
-    </div>
+    <ol class="verses" id="verses" aria-live="off"><li class="loading">Loading today’s bread…</li></ol>
     <noscript><p class="loading">Please turn on JavaScript to see today’s verses.</p></noscript>
     <!-- Optional commentary (Church Fathers before AD 451 only, verified public-domain source). Shown only when the day has one. -->
     <div class="commentary" id="commentary" hidden></div>
+    <button class="listen" type="button" id="listen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="lbl">Listen</span></button>
   </section>
 
   <section class="card quiz" id="quiz" aria-labelledby="quiz-title" aria-live="polite">
@@ -95,6 +93,17 @@
   </section>
 
   <p class="tagline">Read. Reflect. Return tomorrow.</p>
+
+  <section aria-labelledby="weeks-title">
+    <h2 class="weeks-head" id="weeks-title">Weeks</h2>
+    <div class="folders" id="week-folders"></div>
+  </section>
+
+  <section class="card family-card" aria-labelledby="family-title">
+    <h2 id="family-title">Hritey Family</h2>
+    <div id="family-card"></div>
+    <p class="channel-line"><a class="channel-link" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">More episodes on YouTube</a></p>
+  </section>
 </main>
 
 <footer>
@@ -108,9 +117,52 @@
     <li><a class="icon-btn" href="#" data-soon aria-disabled="true" title="Coming soon" aria-label="HRITEY on Facebook (coming soon)"><svg><use href="#i-facebook"/></svg></a><span class="soon" aria-hidden="true">Soon</span></li>
   </ul>
   <p class="tiny">We don’t collect or sell anything. No cookies, no tracking.</p>
-  <p class="tiny"><a href="credits.html">Icons: public domain</a></p>
+  <p class="tiny">© 2026 HRITEY</p>
 </footer>
 </div>
+  <div class="sheet-backdrop" id="install-backdrop" hidden></div>
+  <section class="install-sheet" id="install-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <button class="sheet-close" type="button" id="install-close" aria-label="Close">×</button>
+    <img class="sheet-logo" src="../assets/img/logo-pomegranate-512.jpg" alt="" width="52" height="52">
+    <h2 id="install-title">Add HRITEY to your Home Screen</h2>
+    <p class="sheet-lead">First, <a href="app/"><strong>open the HRITEY app page</strong></a>, then:</p>
+
+    <div id="install-ios">
+      <ol class="steps">
+        <li>
+          <span class="step-art"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5v-10M8.3 6.2 12 2.5l3.7 3.7"/><path d="M8.5 8.5H7.2A2.7 2.7 0 0 0 4.5 11.2v7.6a2.7 2.7 0 0 0 2.7 2.7h9.6a2.7 2.7 0 0 0 2.7-2.7v-7.6a2.7 2.7 0 0 0-2.7-2.7h-1.3"/></g></svg></span>
+          <p>Tap the <strong>Share</strong> button <span id="share-where">in Safari's toolbar at the bottom of your screen</span>.</p>
+        </li>
+        <li>
+          <span class="step-art row-art"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></g></svg><span class="row-label">Add to Home Screen</span></span>
+          <p>Scroll down a little and tap <strong>Add to Home Screen</strong>.</p>
+        </li>
+        <li>
+          <span class="step-art done-art">Add</span>
+          <p>Tap <strong>Add</strong> in the top corner — HRITEY is now on your Home Screen, like an app.</p>
+        </li>
+      </ol>
+      <p class="sheet-note">Newer iPhone? If you don't see Share, tap <strong>•••</strong> in Safari's bar first, then <strong>Share</strong>.</p>
+    </div>
+
+    <div id="install-nosafari" hidden>
+      <p class="sheet-lead">You're in another app's browser, which can't install HRITEY.</p>
+      <p>Open this page in <strong>Safari</strong> instead, then tap Share → Add to Home Screen.</p>
+      <button class="btn-start" type="button" id="copy-app-link">Copy app link</button>
+      <p class="share-status" id="copy-status" role="status"></p>
+      <p class="sheet-note">Paste the link into Safari to continue.</p>
+    </div>
+
+    <div id="install-android" hidden>
+      <p class="sheet-lead">Install HRITEY like an app — it opens full-screen, with no browser bar.</p>
+      <button class="btn-start" type="button" id="install-btn">Install HRITEY</button>
+      <p class="share-status" id="install-status" role="status"></p>
+    </div>
+
+    <button class="btn-ghost sheet-later" type="button" id="install-later">Maybe later</button>
+  </section>
+  <div class="sheet-arrow" id="install-arrow" aria-hidden="true" hidden>↓</div>
+<script src="assets/js/install.js" defer></script>
 <script src="assets/js/app.js?v=share1" defer></script>
 </body>
 </html>

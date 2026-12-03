@@ -54,6 +54,7 @@
     t.addEventListener('click',function(){showView(t.getAttribute('data-view'));});});
   $('go-quiz').addEventListener('click',function(){showView('view-bread');
     $('quiz').scrollIntoView({behavior:'smooth',block:'center'});});
+  var gb=$('go-bread'); if(gb)gb.addEventListener('click',function(){showView('view-bread');});
 
   // ---- Daily style rotation: one of the six churches per day, in turn -----
   var today=new Date();
@@ -378,11 +379,6 @@
     $('notice').hidden=key>=todayKey;
     if(key<todayKey)$('notice').textContent='Showing the bread for '+GREG_LONG[parseKey(key).getMonth()]+' '+parseKey(key).getDate()+'.';
    safe('hero-video',function(){
-    // Hero verse: first verse on Home (full three under Daily Bread).
-    var hero=$('hero-verse');hero.textContent='';
-    var first=day.verses[0];
-    hero.appendChild(el('blockquote',null,'“'+first.text+'”'));
-    hero.appendChild(el('p','ref',first.ref));
     // Video: embed the Short when a real YouTube id is in the data file; otherwise link out.
     // Poster: the YouTube thumbnail when one is available (from the id, or an explicit
     // thumbnail_url in the data file); otherwise a plain parchment poster — never the logo.
@@ -400,7 +396,8 @@
       var f=document.createElement('iframe');
       f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0';
       f.title=(day.video&&day.video.title)||"Today's Daily Bread video";
-      f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
+      f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+        f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
       wrap.textContent='';wrap.appendChild(f);
     }
     if(vid){
@@ -411,20 +408,24 @@
     }
    });
    safe('verses-saint',function(){
-    // Verses (with old-word help from the shared glossary)
-    var list=$('verses');list.textContent='';
-    day.verses.forEach(function(v){
-      var li=el('li','verse');
-      li.appendChild(el('p','ref',v.ref));
-      li.appendChild(el('blockquote',null,v.text));
-      var words=[];
-      (v.text.match(/[A-Za-z]+/g)||[]).forEach(function(w){
-        var g=(data.glossary||{})[w.toLowerCase()];
-        if(g&&words.indexOf(w)<0)words.push(w.toLowerCase()+': '+(typeof g==='object'?g.means:g));
+    // Verses (with old-word help from the shared glossary), on Home and Daily Bread.
+    function fillVerses(list){
+      if(!list)return;
+      list.textContent='';
+      day.verses.forEach(function(v){
+        var li=el('li','verse');
+        li.appendChild(el('p','ref',v.ref));
+        li.appendChild(el('blockquote',null,v.text));
+        var words=[];
+        (v.text.match(/[A-Za-z]+/g)||[]).forEach(function(w){
+          var g=(data.glossary||{})[w.toLowerCase()];
+          if(g&&words.indexOf(w)<0)words.push(w.toLowerCase()+': '+(typeof g==='object'?g.means:g));
+        });
+        if(words.length)li.appendChild(el('p','words',words.join(' · ')));
+        list.appendChild(li);
       });
-      if(words.length)li.appendChild(el('p','words',words.join(' · ')));
-      list.appendChild(li);
-    });
+    }
+    fillVerses($('verses'));fillVerses($('home-verses'));
     // Saint's saying (the day's commentary, shown in the scroll)
     var saint=$('saint');
     if(day.commentary&&day.commentary.text){
@@ -484,6 +485,7 @@
         var f=document.createElement('iframe');
         f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&rel=0';
         f.title=ep.title||'Hritey Family episode';
+        f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
         f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
         media.textContent='';media.appendChild(f);media.classList.add('playing');
       });
@@ -504,8 +506,7 @@
     })
     .catch(function(){
       // Never leave the lists blank: say what happened, in place, with a retry.
-      $('hero-verse').innerHTML='';
-      $('hero-verse').appendChild(el('p','loading',"Today's bread could not be loaded. Please check your connection and refresh."));
+      var hv=$('home-verses');if(hv){hv.innerHTML='';hv.appendChild(el('li','loading',"Today's bread could not be loaded. Please check your connection and refresh."));}
       $('header-theme').textContent="Today's Bread";
       var retry=el('p','loading','Could not load. ');
       var link=el('a',null,'Tap to retry');link.href='./';retry.appendChild(link);

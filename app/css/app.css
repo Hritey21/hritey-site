@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.45}
+body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-size:19px;font-weight:500;line-height:1.45}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Bottom padding = tab bar height + safe-area inset + a comfortable ~32px margin,
    so the saint scroll and social row are never hidden behind the fixed tab bar. */
@@ -14,12 +14,12 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .brand{text-align:center;min-width:0}
 .wordmark{margin:0;font-size:32px;font-weight:600;line-height:.95;letter-spacing:.2em;padding-left:.2em}
 .wordmark-eth{margin:4px 0 0;font-size:15px;line-height:1.15;letter-spacing:.14em;padding-left:.14em;color:var(--ink)}
-.glory{margin:5px 0 0;font-size:12.5px;font-style:italic;color:var(--ink-soft);line-height:1.25;text-align:center}
+.glory{margin:5px 0 0;font-size:14.5px;font-weight:600;font-style:italic;color:var(--ink-soft);line-height:1.25;text-align:center}
 .header-bread{text-align:right;border-left:1.5px solid var(--gold-soft);padding-left:11px}
 .header-bread p{margin:0}
 .header-bread .eth{font-size:15px;color:var(--pom)}
 .hb-latin{font-weight:600;font-size:16.5px}
-.hb-theme{font-size:13.5px;color:var(--ink-soft);font-style:italic;max-width:118px}
+.hb-theme{font-size:15px;color:var(--pom);font-weight:700;font-style:normal;max-width:130px}
 .app .flourish{margin-top:12px}
 .date{text-align:center;margin:12px 0 12px;font-size:18px}
 .date .eth-line{display:block;font-size:16.5px;color:var(--ink-soft)}
@@ -49,9 +49,9 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
   background:rgba(245,228,196,.88);color:var(--pom);font-size:26px;cursor:pointer}
 .hero-verse{text-align:center;padding:16px 8px 4px}
 .hero-verse blockquote{margin:0;font-style:italic;font-size:21px;line-height:1.45}
-.hero-verse .ref{margin:8px 0 0;color:var(--pom);font-size:16.5px}
+.hero-verse .ref,.verses .ref{color:#8E1B1B;font-weight:700}
 .loading{text-align:center;color:var(--ink-soft);font-style:italic}
-.listen{display:flex;align-items:center;justify-content:center;gap:9px;width:min(82%,330px);margin:14px auto 4px;
+.listen{display:flex;align-items:center;justify-content:center;gap:9px;width:min(64%,300px);margin:14px auto 4px;
   font:inherit;font-size:19px;font-weight:600;color:#fdf3e7;background:rgb(56,30,20);
   border:2px solid rgb(56,30,20);border-radius:999px;padding:10px 20px;cursor:pointer;min-height:48px;
   box-shadow:0 1px 0 rgba(201,158,70,.5)}
@@ -65,12 +65,13 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .streak-body p{margin:0}
 #streak-pom{width:92px;height:92px;flex:0 0 auto}
 .streak-sub{color:var(--ink-soft);font-size:15px}
+.btn-daily{display:block;width:100%;font:inherit;font-weight:700;font-size:19px;background:var(--pom);color:#fdf3e7;border:0;border-radius:8px;padding:12px;cursor:pointer;margin:10px 0 4px}
 .btn-quiz{display:block;width:100%;font:inherit;font-weight:600;font-size:19px;background:transparent;color:var(--pom);
   border:1.5px solid var(--pom);border-radius:8px;padding:11px;cursor:pointer;margin:6px 0}
 /* Views */
 .view-title{text-align:center;font-weight:600;font-size:27px;margin:14px 0 4px}
 .view-title .eth{display:block;font-size:18px;color:var(--pom)}
-.theme-line{text-align:center;color:var(--ink-soft);font-style:italic;margin:0 0 8px}
+.theme-line{text-align:center;color:var(--pom);font-weight:700;font-size:19px;margin:0 0 8px}
 .viewing-date{text-align:center;font-weight:600;color:var(--pom);margin:2px 0 6px}
 .back-today{display:block;width:fit-content;margin:0 auto 10px;font-weight:600;font-size:16.5px;color:var(--pom);
   text-decoration:none;border:1.5px solid var(--pom);border-radius:999px;padding:5px 18px;background:var(--cream-2)}
@@ -104,14 +105,14 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .verses blockquote{margin:0;font-style:italic;line-height:1.5}
 .verses .words{margin:5px 0 0;font-size:14.5px;color:var(--ink-faint)}
 .quiz{text-align:center}
-.quiz .sub,.share-card .sub{color:var(--ink-soft);margin:4px 0 12px}
+.quiz .sub,.share-card .sub{color:var(--ink);margin:4px 0 12px;font-size:19px;font-weight:600}
 .btn-start{font:inherit;font-weight:600;font-size:17px;border:0;border-radius:999px;background:var(--btn);color:#fdf3e7;padding:8px 26px;cursor:pointer;min-height:40px}
 .btn-ghost{font:inherit;font-size:16px;background:none;border:1.5px solid var(--gold);border-radius:999px;padding:7px 20px;cursor:pointer;color:var(--ink)}
 .q-count{color:var(--ink-soft);font-size:15px;margin:10px 0 2px}
 .q-text{font-size:20px;margin:0 0 12px}
 .choices{display:flex;flex-direction:column;gap:8px;text-align:left}
 .choice{font:inherit;font-size:17px;text-align:left;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px 13px;cursor:pointer;min-height:44px}
-.q-letter{font-weight:700;color:rgb(136,20,34);margin-right:.45em}
+.q-letter{font-weight:700;color:rgb(142,27,27);margin-right:.45em}
 .choice.correct{border-color:#7d8a52;background:#eef0dc}
 .choice.wrong{border-color:#b9876a;background:#f7e6da}
 .reveal{text-align:left;margin-top:12px}

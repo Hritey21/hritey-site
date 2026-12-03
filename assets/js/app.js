@@ -498,6 +498,117 @@
   document.documentElement.setAttribute('data-church', CHURCH_IDS[((dayOrd % 6) + 6) % 6]);
   renderDate(today);
 
+
+  // ---- Weeks as folders (site, same layout as the app) -------------------
+  var GREG_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var WD_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function sundayOf(k) { var d = parseKey(k); d.setDate(d.getDate() - d.getDay()); return isoDate(d); }
+  function quizDone() {
+    try { var s = JSON.parse(localStorage.getItem('hritey.streak.v2') || '{}'); return s.dates || []; }
+    catch (e) { return []; }
+  }
+  function siteDayItem(days, k, done) {
+    var d = parseKey(k), day = days[k];
+    var li = el('li'); var a = el('a'); a.href = '?date=' + k;
+    var state = k === todayKey ? 'Today' : (done.indexOf(k) >= 0 ? 'Read' : (k < todayKey ? 'Catch up' : ''));
+    a.appendChild(el('span', 'wl-day', WD_SHORT[d.getDay()] + ', ' + GREG_SHORT[d.getMonth()] + ' ' + d.getDate()));
+    a.appendChild(el('span', 'wl-side', day ? day.side || '' : ''));
+    if (state) a.appendChild(el('span', 'wl-state', state));
+    li.appendChild(a); return li;
+  }
+  function siteSeeds(days, sunday, done) {
+    var wrap = el('span', 'seeds'); wrap.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 7; i++) {
+      var k = addDays(sunday, i);
+      wrap.appendChild(el('span', 'seed' + ((days[k] && done.indexOf(k) >= 0) ? '' : ' off')));
+    }
+    return wrap;
+  }
+  function siteWeekRange(sunday) {
+    var a = parseKey(sunday), b = parseKey(addDays(sunday, 6));
+    return GREG_SHORT[a.getMonth()] + ' ' + a.getDate() + '–' + GREG_SHORT[b.getMonth()] + ' ' + b.getDate();
+  }
+  function siteFolder(data, sunday, label, done) {
+    var days = data.days;
+    var folder = el('div', 'folder');
+    var theme = themeFor(data.weeks, sunday, data.schedule, days);
+    var tab = el('button', 'folder-tab'); tab.type = 'button'; tab.setAttribute('aria-expanded', 'false');
+    tab.appendChild(el('span', 'folder-theme', label ? (label + (theme ? ' · ' + theme : '')) : (theme || 'Daily Bread')));
+    tab.appendChild(el('span', 'folder-range', siteWeekRange(sunday)));
+    tab.appendChild(siteSeeds(days, sunday, done));
+    var body = el('ol', 'week-list folder-days'); body.hidden = true;
+    for (var i = 0; i < 7; i++) body.appendChild(siteDayItem(days, addDays(sunday, i), done));
+    tab.addEventListener('click', function () {
+      var willOpen = body.hidden;
+      document.querySelectorAll('.folder-days').forEach(function (d) { d.hidden = true; });
+      document.querySelectorAll('.folder-tab').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+      body.hidden = !willOpen; tab.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    folder.appendChild(tab); folder.appendChild(body);
+    return folder;
+  }
+  function setupSiteFolders(data, key) {
+    var box = $('week-folders'); if (!box) return;
+    box.textContent = '';
+    var days = data.days || {}, done = quizDone();
+    var current = sundayOf(key);
+    box.appendChild(siteFolder(data, current, 'This week', done));
+    var bySunday = {};
+    Object.keys(days).sort().forEach(function (k) { var s = sundayOf(k); (bySunday[s] = bySunday[s] || []).push(k); });
+    var sundays = Object.keys(bySunday).filter(function (s) { return s < current; }).sort().reverse();
+    sundays.slice(0, 4).forEach(function (s) { box.appendChild(siteFolder(data, s, '', done)); });
+    var older = sundays.slice(4);
+    if (older.length) {
+      var folder = el('div', 'folder');
+      var tab = el('button', 'folder-tab'); tab.type = 'button'; tab.setAttribute('aria-expanded', 'false');
+      tab.appendChild(el('span', 'folder-theme', 'Older weeks'));
+      tab.appendChild(el('span', 'folder-range', older.length + (older.length === 1 ? ' week' : ' weeks')));
+      var body = el('div', 'folder-days'); body.hidden = true;
+      older.forEach(function (s) {
+        var theme = themeFor(data.weeks, s, data.schedule, days);
+        body.appendChild(el('p', 'folder-sub', (theme ? theme + ' · ' : '') + siteWeekRange(s)));
+        var ol = el('ol', 'week-list');
+        for (var i = 0; i < 7; i++) ol.appendChild(siteDayItem(days, addDays(s, i), done));
+        body.appendChild(ol);
+      });
+      tab.addEventListener('click', function () {
+        var willOpen = body.hidden;
+        document.querySelectorAll('.folder-days').forEach(function (d) { d.hidden = true; });
+        document.querySelectorAll('.folder-tab').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+        body.hidden = !willOpen; tab.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      folder.appendChild(tab); folder.appendChild(body); box.appendChild(folder);
+    }
+  }
+  function setupSiteFamily(data) {
+    var box = $('family-card'); if (!box) return;
+    var fam = (data.app && data.app.family) || {};
+    var ep = (fam.episodes || [])[0];
+    if (!ep) { box.closest('.family-card').hidden = true; return; }
+    var card = el('a', 'ep-card'); card.href = ep.url || '#'; card.target = '_blank'; card.rel = 'noopener noreferrer';
+    var media = el('span', 'ep-media');
+    var vid = (ep.url || '').match(/[?&]v=([\w-]{6,})/);
+    var thumb = ep.thumbnail_url || (vid ? 'https://i.ytimg.com/vi/' + vid[1] + '/hqdefault.jpg' : '');
+    if (thumb) { var img = document.createElement('img'); img.src = thumb; img.alt = ''; img.loading = 'lazy'; media.appendChild(img); }
+    media.appendChild(el('span', 'ep-play', '▶'));
+    card.appendChild(media);
+    card.appendChild(el('span', 'ep-latest', 'Latest episode'));
+    card.appendChild(el('span', 'ep-title', ep.title || ''));
+    if (ep.note) card.appendChild(el('span', 'ep-note', ep.note));
+    if (vid) {
+      card.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + vid[1] + '?autoplay=1&playsinline=1&rel=0';
+        f.title = ep.title || 'Hritey Family episode';
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+        media.textContent = ''; media.appendChild(f);
+      });
+    }
+    box.appendChild(card);
+  }
+
   fetch('data/days.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (data) {
@@ -527,6 +638,7 @@
             var f = document.createElement('iframe');
             f.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&playsinline=1&rel=0';
             f.title = (day.video && day.video.title) || "Today's Daily Bread video";
+            f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
             f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture';
             f.allowFullscreen = true;
             wrapV.textContent = ''; wrapV.appendChild(f);
@@ -544,6 +656,8 @@
       listen.set(day, key, data.audio_version);
       setupShare(day, theme);
       setupQuiz(day, next && next.side);
+      try { setupSiteFolders(data, key); } catch (e) {}
+      try { setupSiteFamily(data); } catch (e) {}
     })
     .catch(showError);
 })();

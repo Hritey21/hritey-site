@@ -3,16 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HRITEY · Today's Bread</title>
+<title>HRITEY · Daily Bread</title>
 <meta name="description" content="Today's Bread: the Daily Bread video, verse and saint's saying, quiz, and Hritey Family.">
 <meta name="theme-color" content="#f5e4c4">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="HRITEY · Daily Bread">
+<meta property="og:description" content="Today's Bread: the Daily Bread video, verse and saint's saying, quiz, and Hritey Family.">
+<meta property="og:image" content="https://hritey.com/assets/img/logo-pomegranate-512.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://hritey.com/assets/img/logo-pomegranate-512.jpg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="HRITEY">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/css/manuscript.css?v=app13">
 <link rel="stylesheet" href="css/app.css?v=13">
 </head>
@@ -50,11 +56,12 @@
           <button class="play" id="play-overlay" type="button" aria-label="Play today's Daily Bread video"><span aria-hidden="true">▶</span></button>
         </div>
         <h2 id="today-title" class="sr-only">Today's Bread</h2>
-        <div id="hero-verse" class="hero-verse" aria-live="polite"><p class="loading">Loading today's bread…</p></div>
-        <div class="watch-listen">
-          <a class="btn-watch" id="watch" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch</a>
-          <button class="listen" type="button" id="listen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span class="lbl">Listen</span></button>
-        </div>
+        <a class="btn-watch" id="watch" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch</a>
+      </section>
+
+      <section aria-labelledby="home-verses-title">
+        <h3 id="home-verses-title">Today's verses</h3>
+        <ol class="verses" id="home-verses" aria-live="polite"><li class="loading">Loading today's bread…</li></ol>
       </section>
 
       <section class="scroll saint" id="saint" aria-label="Saint's saying" hidden>
@@ -63,6 +70,7 @@
         <blockquote id="saint-text"></blockquote>
         <cite id="saint-cite"></cite>
       </section>
+      <button class="listen" type="button" id="listen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span class="lbl">Listen</span></button>
 
       <section class="card streak-card" aria-labelledby="streak-title">
         <h2 id="streak-title">Your pomegranate</h2>
@@ -74,6 +82,7 @@
       </section>
 
       <button class="btn-quiz" id="go-quiz" type="button">Take today's quiz</button>
+      <button class="btn-daily" id="go-bread" type="button">Daily Bread</button>
     </section>
 
     <!-- DAILY BREAD -->
