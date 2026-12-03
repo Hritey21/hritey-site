@@ -223,12 +223,16 @@
     if(line)lines.push(line);return lines;
   }
   function drawShareCard(){
-    var day=quizState.day,c=$('share-canvas'),x=c.getContext('2d'),W=1080,H=1350,P=92;
+    var day=quizState.day,c=$('share-canvas'),x=c.getContext('2d'),W=1080,H=980,P=92;
+    c.width=W;c.height=H;
     x.fillStyle='#f5e4c4';x.fillRect(0,0,W,H);
     x.strokeStyle='#c99e46';x.lineWidth=5;x.strokeRect(34,34,W-68,H-68);
     x.strokeStyle='#881422';x.lineWidth=2;x.strokeRect(52,52,W-104,H-104);
     x.textAlign='center';x.fillStyle='#381e14';
-    var y=120;
+    var y=58;
+    var logoImg=document.querySelector('.header-logo');
+    if(logoImg&&logoImg.complete&&logoImg.naturalWidth){x.drawImage(logoImg,W/2-48,y,96,96);y+=96+62;}
+    else{y+=56;}
     x.font='600 58px "Cormorant Garamond", Georgia, serif';
     x.fillText('HRITEY',W/2,y);y+=46;
     x.font='600 40px "Cormorant Garamond", Georgia, serif';x.fillStyle='#881422';
@@ -237,15 +241,15 @@
     x.fillText('✙  ✙  ✙',W/2,y);y+=30;
     x.font='italic 400 30px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
     if(quizState.theme){x.fillText('This week: '+quizState.theme,W/2,y);y+=58;}
-    x.fillStyle='#881422';x.font='600 74px "Cormorant Garamond", Georgia, serif';
+    x.fillStyle='#881422';x.font='800 86px "Cormorant Garamond", Georgia, serif';
     x.fillText(quizState.score+' of '+quizState.total,W/2,y);y+=52;
-    x.fillStyle='#381e14';x.font='italic 400 34px "Cormorant Garamond", Georgia, serif';
+    x.fillStyle='#381e14';x.font='italic 600 36px "Cormorant Garamond", Georgia, serif';
     var verse=day.verses[0];
     wrapText(x,'“'+verse.text+'”',W-2*P).forEach(function(ln){x.fillText(ln,W/2,y);y+=48;});
     y+=8;x.font='400 30px "Cormorant Garamond", Georgia, serif';x.fillStyle='#881422';
     x.fillText(verse.ref,W/2,y);y+=90;
     if(day.commentary&&day.commentary.text){
-      x.font='italic 400 29px "Cormorant Garamond", Georgia, serif';x.fillStyle='#381e14';
+      x.font='italic 600 30px "Cormorant Garamond", Georgia, serif';x.fillStyle='#381e14';
       wrapText(x,'“'+day.commentary.text+'”',W-2*P).slice(0,5).forEach(function(ln){x.fillText(ln,W/2,y);y+=42;});
       x.font='400 26px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
       x.fillText('— '+day.commentary.father+', '+day.commentary.work,W/2,y);

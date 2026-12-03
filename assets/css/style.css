@@ -47,7 +47,7 @@ main{padding:0 24px}
 .verse{padding:0}
 .verse + .verse{border-top:1.5px dashed var(--gold-soft);margin-top:12px;padding-top:14px}
 .verse .ref{font-size:19px;margin:0 0 4px}
-.verse blockquote{margin:0;font-style:italic;font-size:17.5px;line-height:1.55;transition:filter .6s ease,opacity .6s ease}
+.verse blockquote{font-weight:600;margin:0;font-style:italic;font-size:17.5px;line-height:1.55;transition:filter .6s ease,opacity .6s ease}
 /* While the quiz runs, verse wording is blurred, unselectable and hidden from copy */
 .verse blockquote.cont::after{content:" …";color:var(--ink-faint);font-style:normal}
 .words{margin:5px 0 0;font-size:14.5px;font-weight:600;line-height:1.4;color:#5D4126;transition:filter .6s ease,opacity .6s ease}
@@ -224,7 +224,7 @@ body{background:#e9d9b8;font-family:var(--serif)}
 .header-bread p{margin:0}
 .header-bread .eth{font-size:15px;color:rgb(142,27,27)}
 .header-bread .hb-latin{font-weight:600;font-size:16.5px}
-.header-bread .hb-theme{font-size:13.5px;color:var(--ink-soft);font-style:italic}
+.header-bread .hb-theme{font-size:14.5px;color:rgb(142,27,27);font-weight:800;font-style:normal}
 .brand{text-align:center}
 .wordmark{text-align:center}
 .wordmark .latin{letter-spacing:.2em;padding-left:.2em;line-height:.95}
@@ -290,7 +290,7 @@ footer .follow{color:var(--ink);font-size:19px;font-weight:700}
 .folder-tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;cursor:pointer;
   background:#F3E0B8;color:var(--ink);
   border:1.5px solid var(--gold);border-radius:6px 14px 6px 6px;padding:13px 16px;min-height:50px}
-.folder-tab .folder-theme{font-weight:600;font-size:18px}
+.folder-tab .folder-theme{font-weight:700;font-size:18px}
 .folder-tab .folder-range{color:#54381E;font-weight:600;font-size:15.5px;white-space:nowrap}
 .folder-tab .seeds{margin-left:auto;white-space:nowrap;display:flex;gap:4px;align-items:center}
 .seed{width:15px;height:15px;display:inline-block;flex:0 0 auto;

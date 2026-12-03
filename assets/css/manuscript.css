@@ -29,12 +29,12 @@ html[data-church="malankara"]{--accent:#8a6d1f}
 @media (min-width:900px){
   :root{--vine-w:clamp(28px,3.2vw,52px)}
   body::before,body::after{content:"";position:fixed;top:0;bottom:0;z-index:0;pointer-events:none;
-    width:var(--vine-w);opacity:.94;
-    background-color:rgb(245,228,196);background-image:url("../img/border-strip.jpg");background-repeat:repeat-y;background-size:100% auto;background-position:center top}
+    width:50vw;opacity:.96;
+    background-color:rgb(245,228,196);background-image:url("../img/border-strip.jpg");background-repeat:repeat;background-size:54px auto;background-position:left top}
   body::before{left:0}
   body::after{right:0;transform:scaleX(-1)}
   body .page,body .app{position:relative;z-index:1}
-  body .page{max-width:min(1100px,calc(100vw - 2*var(--vine-w)))}
+  body .page{max-width:min(1100px,100vw)}
 
 }
 

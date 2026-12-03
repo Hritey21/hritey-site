@@ -327,6 +327,41 @@
     x.fillText(SITE.replace('https://', '') + ' · Read. Reflect. Return tomorrow.', W / 2, H - 76);
     return c;
   }
+
+  // Parchment score card, same design as the app's (logo, score, verse).
+  function drawScoreCanvas(day, theme, score, total) {
+    var W = 1080, H = 980, P = 92;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var SERIF = '"Cormorant Garamond", Georgia, serif';
+    x.fillStyle = '#f5e4c4'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#B08A3E'; x.lineWidth = 5; x.strokeRect(34, 34, W - 68, H - 68);
+    x.strokeStyle = '#881422'; x.lineWidth = 2; x.strokeRect(52, 52, W - 104, H - 104);
+    x.textAlign = 'center'; x.fillStyle = '#381e14';
+    var y = 58;
+    var logo = document.querySelector('.header-logo');
+    if (logo && logo.complete && logo.naturalWidth) { x.drawImage(logo, W / 2 - 48, y, 96, 96); y += 96 + 62; } else { y += 56; }
+    x.font = '600 58px ' + SERIF; x.fillText('HRITEY', W / 2, y); y += 46;
+    x.font = '600 40px ' + SERIF; x.fillStyle = '#881422'; x.fillText("Today's Bread", W / 2, y); y += 40;
+    if (theme) { x.font = 'italic 600 30px ' + SERIF; x.fillStyle = '#6e5138'; x.fillText('This week: ' + theme, W / 2, y); y += 84; }
+    x.fillStyle = '#881422'; x.font = '800 86px ' + SERIF;
+    x.fillText(score + ' of ' + total, W / 2, y); y += 54;
+    x.fillStyle = '#381e14'; x.font = 'italic 600 36px ' + SERIF;
+    var verse = day.verses[0];
+    wrap(x, '\u201c' + verse.text + '\u201d', W - 2 * P).forEach(function (ln) { x.fillText(ln, W / 2, y); y += 50; });
+    y += 6; x.font = '600 30px ' + SERIF; x.fillStyle = '#881422'; x.fillText(verse.ref, W / 2, y); y += 84;
+    if (day.commentary && day.commentary.text) {
+      x.font = 'italic 600 30px ' + SERIF; x.fillStyle = '#381e14';
+      wrap(x, '\u201c' + day.commentary.text + '\u201d', W - 2 * P).slice(0, 4).forEach(function (ln) { x.fillText(ln, W / 2, y); y += 44; });
+      x.font = '600 26px ' + SERIF; x.fillStyle = '#7A5A1E';
+      x.fillText('\u2014 ' + day.commentary.father + ', ' + day.commentary.work, W / 2, y);
+    }
+    x.fillStyle = '#381e14'; x.font = '600 40px ' + SERIF;
+    x.fillText('hritey.com', W / 2, H - 92);
+    x.font = 'italic 600 26px ' + SERIF; x.fillStyle = '#6e5138';
+    x.fillText('Read. Reflect. Return tomorrow.', W / 2, H - 54);
+    return c;
+  }
   function setupPicture(day, theme, text) {
     var btn = $('share-picture');
     var side = day.side || '';
@@ -338,11 +373,16 @@
     btn.textContent = canShareFiles ? 'Share as picture' : 'Save picture';
     btn.hidden = false;
     btn.addEventListener('click', function () {
+      var logoEl = document.querySelector('.header-logo');
+      var imgReady = (logoEl && !logoEl.complete)
+        ? new Promise(function (res) { logoEl.onload = logoEl.onerror = res; })
+        : Promise.resolve();
       var fontsReady = document.fonts && document.fonts.load ?
         Promise.all([document.fonts.load('600 64px "Cormorant Garamond"'), document.fonts.load('italic 400 40px "Cormorant Garamond"')]) :
         Promise.resolve();
-      fontsReady.then(function () {
-        var c = drawCard(day, theme, side);
+      Promise.all([fontsReady, imgReady]).then(function () {
+        var ls = window.HRITEY.lastScore;
+        var c = ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
         c.toBlob(function (blob) {
           if (!blob) return;
           var name = 'hritey-todays-bread.png';
@@ -361,6 +401,7 @@
       });
     });
     window.HRITEY.drawCard = function () { return drawCard(day, theme, side); };
+    window.HRITEY.drawScoreCanvas = function (score, total) { return drawScoreCanvas(day, theme, score, total); };
   }
 
   // ---- Quiz --------------------------------------------------------------
@@ -435,6 +476,9 @@
       setBlur(false);
       quiz.textContent = '';
       heading();
+      window.HRITEY.lastScore = { score: score, total: qs.length };
+      var picBtn = $('share-picture');
+      if (picBtn) picBtn.textContent = 'Share my score card';
       quiz.appendChild(el('p', 'score', 'You got ' + score + ' of ' + qs.length + '.'));
       quiz.appendChild(el('p', 'sub', score === qs.length ? 'Well done! Glory to God.' : 'Read the verses again and return tomorrow.'));
       if (nextSide) {
@@ -556,7 +600,7 @@
     box.textContent = '';
     var days = data.days || {}, done = quizDone();
     var current = sundayOf(key);
-    box.appendChild(siteFolder(data, current, 'This week', done, true));
+    box.appendChild(siteFolder(data, current, 'This week', done));
     var bySunday = {};
     Object.keys(days).sort().forEach(function (k) { var s = sundayOf(k); (bySunday[s] = bySunday[s] || []).push(k); });
     var sundays = Object.keys(bySunday).filter(function (s) { return s < current; }).sort().reverse();
