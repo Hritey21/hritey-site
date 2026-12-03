@@ -278,22 +278,26 @@
 
   // ---- Render a day ----------------------------------------------------------
   var GREG_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var WEEKDAYS_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   function dayItem(days,k){
     var d=parseKey(k),day=days[k];
     var li=el('li');var a=el('a');a.href='?date='+k+'#bread';
     var state=k===realTodayKey?'Today':(streak.hasRead(k)?'Read':(k<realTodayKey?'Catch up':''));
-    a.appendChild(el('span','wl-day',WEEKDAYS[d.getDay()]+' '+GREG_LONG[d.getMonth()]+' '+d.getDate()));
+    a.appendChild(el('span','wl-day',WEEKDAYS_SHORT[d.getDay()]+', '+GREG_SHORT[d.getMonth()]+' '+d.getDate()));
     a.appendChild(el('span','wl-side',day?day.side||'':''));
     if(state)a.appendChild(el('span','wl-state',state));
     li.appendChild(a);return li;
   }
   function renderWeek(days,key,theme,data){
-    var list=$('week-list');list.textContent='';
+    // All weeks live in collapsed folders at the bottom of the Daily Bread
+    // page (below the verses, Listen and the quiz): This Week first.
+    var box=$('week-folders');box.textContent='';
     var sunday=sundayOf(key);
-    for(var i=0;i<7;i++)list.appendChild(dayItem(days,addDays(sunday,i)));
+    var keys=[];for(var i=0;i<7;i++)keys.push(addDays(sunday,i));
+    box.appendChild(makeFolder(data,sunday,keys,'This week'));
     $('theme-line').textContent=theme?('This week: '+theme):'';
     $('header-theme').textContent=theme?('This Week: '+theme):"Today's Bread";
-    safe('past-weeks',function(){renderPastWeeks(data,sunday);});
+    safe('past-weeks',function(){renderPastWeeks(data,sunday,box);});
   }
   // Past weeks as slim manuscript folders (accordion, one open at a time).
   // A seed is filled for each day whose quiz was completed.
@@ -301,7 +305,7 @@
     var wrap=el('span','seeds');wrap.setAttribute('aria-hidden','true');
     for(var i=0;i<7;i++){
       var k=addDays(sunday,i);
-      wrap.appendChild(el('span','seed'+((days[k]&&streak.hasRead(k))?'':' off'),'●'));
+      wrap.appendChild(el('span','seed'+((days[k]&&streak.hasRead(k))?'':' off')));
     }
     return wrap;
   }
@@ -309,12 +313,12 @@
     var a=parseKey(sunday),b=parseKey(addDays(sunday,6));
     return GREG_SHORT[a.getMonth()]+' '+a.getDate()+'–'+GREG_SHORT[b.getMonth()]+' '+b.getDate();
   }
-  function makeFolder(data,sunday,daysKeys){
+  function makeFolder(data,sunday,daysKeys,label){
     var days=data.days;
     var folder=el('div','folder');
     var theme=themeFor(data.weeks,sunday,data.schedule,days);
     var tab=el('button','folder-tab');tab.type='button';tab.setAttribute('aria-expanded','false');
-    tab.appendChild(el('span','folder-theme',theme||'Daily Bread'));
+    tab.appendChild(el('span','folder-theme',label?(label+(theme?' · '+theme:'')):(theme||'Daily Bread')));
     tab.appendChild(el('span','folder-range',weekRange(sunday)));
     tab.appendChild(seedsFor(days,sunday));
     var body=el('ol','week-list folder-days');body.hidden=true;
@@ -328,16 +332,17 @@
     folder.appendChild(tab);folder.appendChild(body);
     return folder;
   }
-  function renderPastWeeks(data,currentSunday){
-    var box=$('past-weeks');if(!box)return;
-    box.textContent='';
+  function renderPastWeeks(data,currentSunday,box){
+    if(!box)return;
     var days=data.days||{};
     var bySunday={};
     Object.keys(days).sort().forEach(function(k){
       var s=sundayOf(k);(bySunday[s]=bySunday[s]||[]).push(k);
     });
     var sundays=Object.keys(bySunday).filter(function(s){return s<currentSunday;}).sort().reverse();
-    sundays.slice(0,4).forEach(function(s){box.appendChild(makeFolder(data,s,bySunday[s]));});
+    // Every folder contains exactly its own seven days, Sunday to Saturday.
+    function sevenKeys(s){var a=[];for(var i=0;i<7;i++)a.push(addDays(s,i));return a;}
+    sundays.slice(0,4).forEach(function(s){box.appendChild(makeFolder(data,s,sevenKeys(s)));});
     var older=sundays.slice(4);
     if(older.length){
       var folder=el('div','folder');
@@ -346,9 +351,10 @@
       tab.appendChild(el('span','folder-range',older.length+(older.length===1?' week':' weeks')));
       var body=el('div','folder-days');body.hidden=true;
       older.forEach(function(s){
-        var sub=el('p','folder-sub',weekRange(s));
+        var theme=themeFor(data.weeks,s,data.schedule,days);
+        var sub=el('p','folder-sub',(theme?theme+' · ':'')+weekRange(s));
         body.appendChild(sub);
-        var ol=el('ol','week-list');bySunday[s].forEach(function(k){ol.appendChild(dayItem(days,k));});
+        var ol=el('ol','week-list');sevenKeys(s).forEach(function(k){ol.appendChild(dayItem(days,k));});
         body.appendChild(ol);
       });
       tab.addEventListener('click',function(){
@@ -359,7 +365,6 @@
       });
       folder.appendChild(tab);folder.appendChild(body);box.appendChild(folder);
     }
-    var head=$('past-title');if(head)head.hidden=!sundays.length;
   }
   // One failing section must never blank the others.
   function safe(label,fn){try{fn();}catch(e){if(window.console)console.warn('HRITEY section failed: '+label,e);}}
@@ -462,7 +467,7 @@
       $('header-theme').textContent="Today's Bread";
       var retry=el('p','loading','Could not load. ');
       var link=el('a',null,'Tap to retry');link.href='./';retry.appendChild(link);
-      var wl=$('week-list');wl.textContent='';var li=el('li');li.appendChild(retry);wl.appendChild(li);
+      var wl=$('week-folders');if(wl){wl.textContent='';wl.appendChild(retry);}
       var vs=$('verses');vs.textContent='';var li2=el('li','verse');li2.appendChild(el('p',null,'Verses could not be loaded.'));vs.appendChild(li2);
       var ep=$('episodes');ep.textContent='';var li3=el('li');li3.appendChild(el('p',null,'Episodes could not be loaded.'));ep.appendChild(li3);
     });

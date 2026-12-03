@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/css/manuscript.css?v=app12">
-<link rel="stylesheet" href="css/app.css?v=12">
+<link rel="stylesheet" href="../assets/css/manuscript.css?v=app13">
+<link rel="stylesheet" href="css/app.css?v=13">
 </head>
 <body>
 <div class="app manuscript-frame">
@@ -82,14 +82,6 @@
       <p class="theme-line" id="theme-line"></p>
       <p class="viewing-date" id="viewing-date" hidden></p>
       <a class="back-today" id="back-today" href="./" hidden>← Back to today</a>
-      <section aria-labelledby="week-title">
-        <h3 id="week-title">This week's readings</h3>
-        <ol class="week-list" id="week-list"></ol>
-      </section>
-      <section aria-labelledby="past-title">
-        <h3 id="past-title">Past weeks</h3>
-        <div class="folders" id="past-weeks"></div>
-      </section>
       <section aria-labelledby="verses-title">
         <h3 id="verses-title">Today's verses</h3>
         <button class="listen" type="button" id="listen-bread" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span class="lbl">Listen</span></button>
@@ -113,6 +105,11 @@
           <button class="btn-ghost" type="button" id="copy-link">Copy link</button>
         </div>
         <p class="share-status" id="share-status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="weeks-title">
+        <h3 id="weeks-title">Weeks</h3>
+        <div class="folders" id="week-folders"></div>
       </section>
     </section>
 
@@ -189,8 +186,8 @@
     </button>
   </nav>
 </div>
-<script src="js/push.js?v=12" defer></script>
-<script src="js/install.js?v=12" defer></script>
-<script src="js/app.js?v=12" defer></script>
+<script src="js/push.js?v=13" defer></script>
+<script src="js/install.js?v=13" defer></script>
+<script src="js/app.js?v=13" defer></script>
 </body>
 </html>
