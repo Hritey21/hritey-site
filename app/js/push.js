@@ -121,7 +121,7 @@
           say('Today’s Bread will arrive each afternoon. Glory to God.');
         } else if (result.ok) {
           btn.textContent = 'Daily notifications are on';
-          say('Allowed on this device. Deliveries begin once the notification sender is connected (see push-worker).');
+          say('You’re all set.');
         } else if (result.reason === 'ios-install-first') {
           btn.disabled = false;
           say('Add HRITEY to your Home Screen first (Share → “Add to Home Screen”), then open it from the Home Screen and tap Allow here.');
