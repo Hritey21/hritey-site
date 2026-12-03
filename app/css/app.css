@@ -31,7 +31,8 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 /* Top/bottom mat bands hold the woven corners (30px at 7px), clear of all content. */
 .bread-card{padding:42px 18px 46px}
 .top-band{display:block;width:calc(100% + 32px);margin:-14px -16px 12px;height:30px;object-fit:cover;object-position:center 20%}
-.video-wrap{position:relative;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden;background:#f3e3bd;aspect-ratio:16/10}
+.video-wrap{position:relative;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden;background:#f3e3bd;aspect-ratio:16/9;width:100%}
+.video-wrap.portrait{aspect-ratio:9/16;width:min(100%,300px);margin-left:auto;margin-right:auto}
 .video-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   background:radial-gradient(ellipse at 50% 42%,#fbf0d8 0%,#f3e3bd 62%,#ecd9ac 100%);color:var(--gold)}
 .video-poster .vp-cross{font-size:64px;line-height:1;text-shadow:0 1px 0 #fff8}
@@ -110,6 +111,7 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .q-text{font-size:20px;margin:0 0 12px}
 .choices{display:flex;flex-direction:column;gap:8px;text-align:left}
 .choice{font:inherit;font-size:17px;text-align:left;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px 13px;cursor:pointer;min-height:44px}
+.q-letter{font-weight:700;color:rgb(136,20,34);margin-right:.45em}
 .choice.correct{border-color:#7d8a52;background:#eef0dc}
 .choice.wrong{border-color:#b9876a;background:#f7e6da}
 .reveal{text-align:left;margin-top:12px}

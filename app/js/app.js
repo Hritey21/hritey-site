@@ -180,7 +180,9 @@
     body.appendChild(el('p','q-text',q.q));
     var wrap=el('div','choices');
     q.choices.forEach(function(txt,idx){
-      var b=el('button','choice',txt);b.type='button';
+      var b=el('button','choice');b.type='button';
+      b.appendChild(el('span','q-letter','ABCDEFGHIJ'[idx]+'.'));
+      b.appendChild(document.createTextNode(txt));
       b.addEventListener('click',function(){
         var right=idx===q.answer;if(right)score++;
         wrap.querySelectorAll('button').forEach(function(x,k){x.disabled=true;
@@ -386,6 +388,8 @@
     // thumbnail_url in the data file); otherwise a plain parchment poster — never the logo.
     var watch=$('watch'),wrap=$('video-wrap'),poster=$('video-poster');
     var vid=day.video&&day.video.youtube_id?day.video.youtube_id:'';
+    var orient=(day.video&&day.video.orientation)||((day.video&&day.video.url&&day.video.url.indexOf('/shorts/')>=0)?'portrait':'landscape');
+    wrap.classList.toggle('portrait',orient==='portrait');
     var thumb=(day.video&&day.video.thumbnail_url)||(vid?'https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg':'');
     if(thumb){poster.classList.add('has-img');poster.style.backgroundImage='url("'+thumb+'")';}
     // Watch and the thumbnail both play that day's own Daily Bread video

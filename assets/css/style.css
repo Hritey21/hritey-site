@@ -77,6 +77,7 @@ main{padding:0 24px}
 .choice{font:inherit;font-size:17px;text-align:left;background:var(--cream);color:var(--ink);border:1px solid var(--border);
   border-radius:12px;padding:9px 14px;cursor:pointer;min-height:44px}
 .choice:hover:not(:disabled){border-color:var(--gold)}
+.q-letter{font-weight:700;color:rgb(136,20,34);margin-right:.45em}
 .choice:disabled{cursor:default}
 .choice.correct{border-color:#7d8a52;background:#eef0dc}
 .choice.wrong{border-color:#b9876a;background:#f7e6da}
@@ -232,7 +233,8 @@ body{background:#e9d9b8;font-family:var(--serif)}
 .get-app a strong{letter-spacing:.4px}
 .card{border:1.5px solid var(--gold)}
 .bread .btn-watch{margin-top:18px}
-.video-wrap{position:relative;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden;background:#f3e3bd;aspect-ratio:16/9;margin-top:18px}
+.video-wrap{position:relative;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden;background:#f3e3bd;aspect-ratio:16/9;margin-top:18px;width:100%}
+.video-wrap.portrait{aspect-ratio:9/16;width:min(100%,300px);margin-left:auto;margin-right:auto}
 .video-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   background:radial-gradient(ellipse at 50% 42%,#fbf0d8 0%,#f3e3bd 62%,#ecd9ac 100%);color:var(--gold)}
 .video-poster .vp-cross{font-size:52px;line-height:1}

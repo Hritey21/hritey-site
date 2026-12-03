@@ -393,8 +393,10 @@
       wrapEl.setAttribute('role', 'group');
       wrapEl.setAttribute('aria-label', 'Choices');
       var buttons = q.choices.map(function (txt, idx) {
-        var b = el('button', 'choice', txt);
+        var b = el('button', 'choice');
         b.type = 'button';
+        b.appendChild(el('span', 'q-letter', 'ABCDEFGHIJ'[idx] + '.'));
+        b.appendChild(document.createTextNode(txt));
         b.addEventListener('click', function () { answer(idx, buttons, q, v); });
         wrapEl.appendChild(b);
         return b;
@@ -519,6 +521,8 @@
         if (wrapV && posterV) {
           var thumbV = (day.video && day.video.thumbnail_url) || (vid ? 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg' : '');
           if (thumbV) { posterV.classList.add('has-img'); posterV.style.backgroundImage = 'url("' + thumbV + '")'; }
+          var orientV = (day.video && day.video.orientation) || ((day.video && day.video.url && day.video.url.indexOf('/shorts/') >= 0) ? 'portrait' : 'landscape');
+          wrapV.classList.toggle('portrait', orientV === 'portrait');
           var playInlineV = function () {
             var f = document.createElement('iframe');
             f.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&playsinline=1&rel=0';
