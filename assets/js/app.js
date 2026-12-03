@@ -422,19 +422,12 @@
       catch (e) { return false; }
     }
     function renderCanvas() {
-      // Before the quiz, the bread picture exists only off-screen (for
-      // sharing) - no verse preview card on the page. Once a quiz score
-      // exists, the parchment score card is shown on the page, like the
-      // app's, and that visible canvas is what gets shared.
+      // The card is never shown on the page: before the quiz the bread
+      // picture is generated off-screen for sharing, and after the quiz
+      // only the score line + share options appear. The parchment card
+      // itself shows only in the full-screen overlay.
       var ls = window.HRITEY.lastScore;
-      var src = ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
-      var view = $('share-canvas');
-      if (!view || !ls) return src;
-      view.hidden = false;
-      if (view.width !== src.width) view.width = src.width;
-      if (view.height !== src.height) view.height = src.height;
-      view.getContext('2d').drawImage(src, 0, 0);
-      return view;
+      return ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
     }
     function prepare() {
       // Never reject: in Safari, document.fonts.load() can reject or hang
@@ -585,10 +578,6 @@
       var picBtn = $('share-picture');
       if (picBtn) picBtn.textContent = 'Share my score card';
       if (window.HRITEY.refreshSharePicture) window.HRITEY.refreshSharePicture();
-      setTimeout(function () {
-        var sc = $('share-canvas');
-        if (sc && !sc.hidden) sc.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 800);
       quiz.appendChild(el('p', 'score', 'You got ' + score + ' of ' + qs.length + '.'));
       quiz.appendChild(el('p', 'sub', score === qs.length ? 'Well done! Glory to God.' : 'Read the verses again and return tomorrow.'));
       if (nextSide) {
