@@ -519,11 +519,13 @@
 
     function heading() { quiz.appendChild(el('h2', null, 'Today’s Quiz')).id = 'quiz-title'; }
     function start() { i = 0; score = 0; running = true; setBlur(true); show(); }
-    function leaveButton() {
-      var b = el('button', 'link-btn', 'Leave quiz');
+    function exitButton() {
+      var row = el('div', 'quiz-top');
+      var b = el('button', 'exit-quiz', 'Exit quiz');
       b.type = 'button';
       b.addEventListener('click', reset);
-      return b;
+      row.appendChild(b);
+      return row;
     }
     function reset() {
       running = false;
@@ -536,6 +538,7 @@
       var v = day.verses[q.verse != null ? q.verse : i];
       quiz.textContent = '';
       heading();
+      quiz.appendChild(exitButton());
       quiz.appendChild(el('p', 'q-count', 'Question ' + (i + 1) + ' of ' + qs.length));
       quiz.appendChild(el('p', 'q-text', q.q));
       var wrapEl = el('div', 'choices');
@@ -551,7 +554,6 @@
         return b;
       });
       quiz.appendChild(wrapEl);
-      quiz.appendChild(leaveButton());
       buttons[0].focus({ preventScroll: true });
     }
     function answer(idx, buttons, q, v) {
@@ -562,8 +564,6 @@
         if (k === q.answer) b.classList.add('correct');
         else if (k === idx) b.classList.add('wrong');
       });
-      var old = quiz.querySelector('.link-btn');
-      if (old) old.remove();
       var r = el('div', 'reveal');
       r.appendChild(el('p', 'verdict', (right ? 'That’s right! ' : 'Not quite. ') + 'The answer is: ' + q.choices[q.answer] + '.'));
       r.appendChild(el('p', 'ref', v.ref));
@@ -574,7 +574,6 @@
       next.type = 'button';
       next.addEventListener('click', function () { if (last) done(); else { i++; show(); } });
       quiz.appendChild(next);
-      if (!last) quiz.appendChild(leaveButton());
       next.focus({ preventScroll: true });
     }
     function done() {

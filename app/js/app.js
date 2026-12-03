@@ -196,9 +196,18 @@
     $('quiz-start').onclick=function(){setBlur(true);runQuiz(0,0);};
     if(!quizState.total)$('quiz').hidden=true;
   }
+  function exitQuiz(){
+    // Cancel: back to the Start state, verses un-blurred, no score recorded.
+    setBlur(false);
+    $('quiz-body').textContent='';
+  }
   function runQuiz(i,score){
     var day=quizState.day,qs=day.quiz||[],body=$('quiz-body');body.textContent='';
     if(i>=qs.length){finishQuiz(score);return;}
+    var top=el('div','quiz-top');
+    var exitBtn=el('button','exit-quiz','Exit quiz');exitBtn.type='button';
+    exitBtn.addEventListener('click',exitQuiz);
+    top.appendChild(exitBtn);body.appendChild(top);
     var q=qs[i],v=day.verses[q.verse!=null?q.verse:i];
     body.appendChild(el('p','q-count','Question '+(i+1)+' of '+qs.length));
     body.appendChild(el('p','q-text',q.q));
