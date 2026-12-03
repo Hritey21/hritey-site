@@ -19,8 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/css/manuscript.css?v=b12">
-<link rel="stylesheet" href="css/app.css?v=b12">
+<link rel="stylesheet" href="../assets/css/manuscript.css?v=b13">
+<link rel="stylesheet" href="css/app.css?v=b13">
 </head>
 <body>
 <div class="app manuscript-frame">
@@ -81,6 +81,13 @@
         </div>
       </section>
 
+      <section class="card push-card" id="push-card" aria-labelledby="push-title" hidden>
+        <h2 id="push-title">Daily Bread in the morning</h2>
+        <p class="push-sub">One gentle notification with today’s verse, at about 7 each morning.</p>
+        <button class="push-btn" type="button" id="push-btn">Allow daily bread notifications</button>
+        <p class="push-status" id="push-status" role="status"></p>
+      </section>
+
       <button class="btn-quiz" id="go-quiz" type="button">Take today's quiz</button>
       <button class="btn-daily" id="go-bread" type="button">Daily Bread</button>
     </section>
@@ -112,7 +119,6 @@
         <div class="share-actions">
           <button class="btn-start" type="button" id="share-btn">Share card</button>
           <button class="btn-ghost" type="button" id="share-link">Share link</button>
-          <button class="btn-ghost" type="button" id="copy-link">Copy link</button>
         </div>
         <p class="share-status" id="share-status" role="status"></p>
       </section>
@@ -202,8 +208,8 @@
   <p class="co-hint">Press and hold the picture to save or share</p>
   <button class="co-btn" id="co-share-file" type="button">Share file</button>
 </div>
-<script src="js/push.js?v=13" defer></script>
-<script src="js/install.js?v=b12" defer></script>
-<script src="js/app.js?v=b12" defer></script>
+<script src="js/push.js?v=26" defer></script>
+<script src="js/install.js?v=b13" defer></script>
+<script src="js/app.js?v=b13" defer></script>
 </body>
 </html>

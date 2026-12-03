@@ -1,0 +1,26 @@
+# HRITEY daily push sender. Deploy steps: see README.md in this folder.
+name = "hritey-push"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+# 14:00 UTC = 07:00 PDT, 15:00 UTC = 07:00 PST. The Worker checks the
+# America/Los_Angeles hour itself and only sends at 07:00 Pacific.
+[triggers]
+crons = ["0 14 * * *", "0 15 * * *"]
+
+# 1) Run: npx wrangler kv namespace create PUSH_SUBSCRIPTIONS
+# 2) Paste the returned id below (replacing the placeholder).
+[[kv_namespaces]]
+binding = "PUSH_SUBSCRIPTIONS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+SITE_URL = "https://hritey.com"
+DATA_URL = "https://hritey.com/data/days.json"
+ALLOWED_ORIGINS = "https://hritey.com"
+VAPID_SUBJECT = "https://hritey.com/"
+# Public key only (safe here; it is also in app/js/push.js — keep in sync).
+# The PRIVATE key must never appear in this file or repo:
+#   npx wrangler secret put VAPID_PRIVATE_KEY
+VAPID_PUBLIC_KEY = "BADQo6vQsX2ENVdyEK4wh-JM7kdiV22ctmNM2PjZZgpOD8qrk0BsWc0obq49e-psyV3CuV4VMYWZanLW2XRfruE"

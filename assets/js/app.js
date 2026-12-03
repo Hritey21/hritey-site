@@ -292,8 +292,6 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(fallback);
       else fallback();
     }
-    var copyBtn = $('copy-link');
-    if (copyBtn) copyBtn.addEventListener('click', copySiteLink);
     // Share link: URL only, no files - iOS then heads the sheet with the
     // site's apple-touch-icon (the pomegranate logo). Fallback copies.
     var linkBtn = $('share-link');

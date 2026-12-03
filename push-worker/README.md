@@ -1,0 +1,86 @@
+# HRITEY push sender (Cloudflare Worker)
+
+Sends one "Today's Bread" Web Push per day at **07:00 America/Los_Angeles**
+to everyone who tapped **Allow daily bread notifications** in the HRITEY app.
+GitHub Pages cannot send pushes, so this tiny Worker does it. Nothing here
+is deployed yet — follow the steps below when ready. **Do not put the VAPID
+private key in this folder, in git, or in any chat/email you would not want
+leaked; it only ever goes into a Cloudflare secret (step 4).**
+
+How it fits together:
+
+- `app/js/push.js` (in the app) asks permission, creates the browser
+  subscription with the VAPID **public** key, and POSTs it to this Worker's
+  `/subscribe` endpoint.
+- This Worker stores subscriptions in Cloudflare KV, wakes up on a Cron
+  trigger, reads the day's first verse from `https://hritey.com/data/days.json`,
+  and sends an encrypted Web Push (VAPID-signed) to every subscription.
+  Expired subscriptions (HTTP 404/410 from the push service) are deleted.
+- `app/sw.js` shows the notification ("Today's Bread" + the verse reference,
+  pomegranate icon) and opens `/app/` when tapped.
+
+## Deploy (one time, ~10 minutes)
+
+You need: a free Cloudflare account and Node.js on your computer.
+
+1. **Install tools and log in**
+   ```bash
+   cd push-worker
+   npm install
+   npx wrangler login
+   ```
+2. **Create the KV store and paste its id into `wrangler.toml`**
+   ```bash
+   npx wrangler kv namespace create PUSH_SUBSCRIPTIONS
+   ```
+   Copy the printed `id` over `REPLACE_WITH_KV_NAMESPACE_ID` in
+   `wrangler.toml`.
+3. **(Optional) Change the contact in `wrangler.toml`** — `VAPID_SUBJECT`
+   is currently `https://hritey.com/`; a `mailto:you@example.com` address
+   you read also works. Push services use it to contact the sender if
+   something misbehaves.
+4. **Add the VAPID private key as a secret** (this is the only place it
+   ever goes; you received the generated private key separately from the
+   public key that is already in `app/js/push.js` and `wrangler.toml`):
+   ```bash
+   npx wrangler secret put VAPID_PRIVATE_KEY
+   ```
+   Paste the private key when prompted. Never commit it.
+5. **Deploy**
+   ```bash
+   npm run deploy
+   ```
+   Wrangler prints the Worker URL, e.g.
+   `https://hritey-push.<your-subdomain>.workers.dev`.
+   Check it: opening `<that URL>/health` should show `{"ok":true,...}`.
+6. **Connect the app to the Worker**: in `app/js/push.js`, set
+   ```js
+   subscribeEndpoint: 'https://hritey-push.<your-subdomain>.workers.dev/subscribe',
+   ```
+   then push that change through the normal PR/merge so GitHub Pages
+   serves it. Until this is done, the app button still records permission
+   on the device but nothing is delivered.
+7. **Test**: install HRITEY on the iPhone (Add to Home Screen), open it
+   from the Home Screen, tap **Allow daily bread notifications**, and
+   confirm. The first delivery arrives at the next 07:00 Pacific. (To see
+   a subscription land immediately, open Cloudflare → Workers & Pages →
+   your KV namespace after tapping Allow.)
+
+## Notes and limits
+
+- **iPhone/iPad**: Web Push works only in the *installed* Home Screen app
+  (iOS 16.4+). In a Safari tab the app shows a gentle "Add to Home Screen
+  first" hint instead of asking. Android/Chrome and desktop browsers can
+  subscribe right away.
+- **Timing**: the Cron triggers run at 14:00 and 15:00 UTC and the Worker
+  sends only when it is 07:00 in Los Angeles, so the send time survives
+  daylight-saving changes. A `sent:YYYY-MM-DD` KV marker prevents doubles.
+- **Content**: title is always "Today's Bread"; the body is the day's
+  first verse as `Reference — text…`. If `days.json` has no entry for
+  today yet, the most recent earlier day is used.
+- **Costs**: this fits comfortably in Cloudflare's free Workers/KV tiers
+  for a small audience.
+- **Rotating keys** (only if the private key ever leaks): generate a new
+  pair, update the public key in `app/js/push.js` + `wrangler.toml`, put
+  the new private key in the secret, redeploy both. Old subscriptions
+  stop working and people tap Allow once more.
