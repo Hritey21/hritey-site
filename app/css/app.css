@@ -28,7 +28,8 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 
 /* Bread card */
 .card{background:var(--card);border:1.5px solid var(--gold);border-radius:14px;padding:18px;margin:14px 0}
-.bread-card{padding:14px 16px 18px}
+/* Top/bottom mat bands hold the woven corners (30px at 7px), clear of all content. */
+.bread-card{padding:42px 18px 46px}
 .top-band{display:block;width:calc(100% + 32px);margin:-14px -16px 12px;height:30px;object-fit:cover;object-position:center 20%}
 .video-wrap{position:relative;border:1.5px solid var(--gold);border-radius:10px;overflow:hidden;background:#f3e3bd;aspect-ratio:16/10}
 .video-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;

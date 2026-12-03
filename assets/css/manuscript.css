@@ -65,7 +65,8 @@ html[data-church="malankara"]{--accent:#8a6d1f}
 
 /* Woven-braid corners: four mirrored corners, no dividers. */
 .braid{position:relative}
-.braid .corner{position:absolute;width:34px;height:34px;pointer-events:none;opacity:.9;
+.braid>*:not(.corner){position:relative;z-index:1}
+.braid .corner{position:absolute;z-index:0;width:30px;height:30px;pointer-events:none;opacity:.9;
   background:
    repeating-linear-gradient(45deg,var(--gold) 0 2px,transparent 2px 7px),
    repeating-linear-gradient(-45deg,var(--gold) 0 2px,transparent 2px 7px);

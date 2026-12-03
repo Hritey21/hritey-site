@@ -240,6 +240,7 @@ body{background:#e9d9b8;font-family:var(--serif)}
 .watch-listen .listen svg{width:23px;height:23px}
 .watch-listen .listen.on{background:rgb(136,20,34);color:var(--cream);border-color:rgb(136,20,34)}
 .watch-listen .listen[hidden]{display:none}
+.bread{padding-bottom:46px}
 .verse .ref,.bread-head .latin{color:var(--ink)}
 .theme strong{color:rgb(136,20,34)}
 .btn{background:rgb(124,27,11)}
