@@ -3,7 +3,7 @@
    PushSubscription on the client (see js/push.js) and handle 'push' events here:
    self.addEventListener('push', function (event) { ... showNotification(...) });
    That also needs a server to send the pushes, which GitHub Pages cannot do. */
-var CACHE = 'hritey-app-v11';
+var CACHE = 'hritey-app-v12';
 var SHELL = [
   './',
   './index.html',
@@ -54,6 +54,19 @@ self.addEventListener('fetch', function (event) {
   if (event.request.mode === 'navigate') {
     event.respondWith(fetch(event.request).catch(function () {
       return caches.match('./index.html');
+    }));
+    return;
+  }
+  // Shell code (HTML/CSS/JS): network first, so a stale cached script can
+  // never be mixed with a newer page (that mix blanked the lists on a
+  // tester's phone). The cache is only an offline fallback.
+  if (/\.(?:js|css|html)$/.test(url.pathname) || url.pathname.endsWith('/app/') || url.pathname.endsWith('/app')) {
+    event.respondWith(fetch(event.request).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
+      return res;
+    }).catch(function () {
+      return caches.match(event.request, { ignoreSearch: true });
     }));
     return;
   }

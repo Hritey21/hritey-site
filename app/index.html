@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/css/manuscript.css">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="../assets/css/manuscript.css?v=app12">
+<link rel="stylesheet" href="css/app.css?v=12">
 </head>
 <body>
 <div class="app manuscript-frame">
@@ -85,6 +85,10 @@
       <section aria-labelledby="week-title">
         <h3 id="week-title">This week's readings</h3>
         <ol class="week-list" id="week-list"></ol>
+      </section>
+      <section aria-labelledby="past-title">
+        <h3 id="past-title">Past weeks</h3>
+        <div class="folders" id="past-weeks"></div>
       </section>
       <section aria-labelledby="verses-title">
         <h3 id="verses-title">Today's verses</h3>
@@ -185,8 +189,8 @@
     </button>
   </nav>
 </div>
-<script src="js/push.js" defer></script>
-<script src="js/install.js" defer></script>
-<script src="js/app.js" defer></script>
+<script src="js/push.js?v=12" defer></script>
+<script src="js/install.js?v=12" defer></script>
+<script src="js/app.js?v=12" defer></script>
 </body>
 </html>

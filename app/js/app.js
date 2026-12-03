@@ -122,7 +122,7 @@
   // ---- Listen: audio URL from data if provided, else device voice ----------
   var listen=(function(){
     // Two prominent buttons, Home and Daily Bread, driving the same player.
-    var btns=[$('listen'),$('listen-bread')],audio=null,playing=false,parts=[],src='';
+    var btns=[$('listen'),$('listen-bread')].filter(Boolean),audio=null,playing=false,parts=[],src='';
     function label(on){playing=on;btns.forEach(function(btn){
       btn.setAttribute('aria-pressed',on?'true':'false');
       btn.querySelector('.lbl').textContent=on?'Stop':'Listen';btn.classList.toggle('on',on);});}
@@ -277,28 +277,98 @@
   });
 
   // ---- Render a day ----------------------------------------------------------
-  function renderWeek(days,key,theme){
+  var GREG_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function dayItem(days,k){
+    var d=parseKey(k),day=days[k];
+    var li=el('li');var a=el('a');a.href='?date='+k+'#bread';
+    var state=k===realTodayKey?'Today':(streak.hasRead(k)?'Read':(k<realTodayKey?'Catch up':''));
+    a.appendChild(el('span','wl-day',WEEKDAYS[d.getDay()]+' '+GREG_LONG[d.getMonth()]+' '+d.getDate()));
+    a.appendChild(el('span','wl-side',day?day.side||'':''));
+    if(state)a.appendChild(el('span','wl-state',state));
+    li.appendChild(a);return li;
+  }
+  function renderWeek(days,key,theme,data){
     var list=$('week-list');list.textContent='';
     var sunday=sundayOf(key);
-    for(var i=0;i<7;i++){
-      (function(k){
-        var d=parseKey(k),day=days[k];
-        var li=el('li');var a=el('a');a.href='?date='+k+'#bread';
-        var state=k===todayKey?'Today':(streak.hasRead(k)?'Read':(k<todayKey?'Catch up':''));
-        a.appendChild(el('span','wl-day',WEEKDAYS[d.getDay()]+' '+GREG_LONG[d.getMonth()]+' '+d.getDate()));
-        a.appendChild(el('span','wl-side',day?day.side||'':'' ));
-        if(state)a.appendChild(el('span','wl-state',state));
-        li.appendChild(a);list.appendChild(li);
-      })(addDays(sunday,i));
-    }
+    for(var i=0;i<7;i++)list.appendChild(dayItem(days,addDays(sunday,i)));
     $('theme-line').textContent=theme?('This week: '+theme):'';
     $('header-theme').textContent=theme?('This Week: '+theme):"Today's Bread";
+    safe('past-weeks',function(){renderPastWeeks(data,sunday);});
   }
+  // Past weeks as slim manuscript folders (accordion, one open at a time).
+  // A seed is filled for each day whose quiz was completed.
+  function seedsFor(days,sunday){
+    var wrap=el('span','seeds');wrap.setAttribute('aria-hidden','true');
+    for(var i=0;i<7;i++){
+      var k=addDays(sunday,i);
+      wrap.appendChild(el('span','seed'+((days[k]&&streak.hasRead(k))?'':' off'),'●'));
+    }
+    return wrap;
+  }
+  function weekRange(sunday){
+    var a=parseKey(sunday),b=parseKey(addDays(sunday,6));
+    return GREG_SHORT[a.getMonth()]+' '+a.getDate()+'–'+GREG_SHORT[b.getMonth()]+' '+b.getDate();
+  }
+  function makeFolder(data,sunday,daysKeys){
+    var days=data.days;
+    var folder=el('div','folder');
+    var theme=themeFor(data.weeks,sunday,data.schedule,days);
+    var tab=el('button','folder-tab');tab.type='button';tab.setAttribute('aria-expanded','false');
+    tab.appendChild(el('span','folder-theme',theme||'Daily Bread'));
+    tab.appendChild(el('span','folder-range',weekRange(sunday)));
+    tab.appendChild(seedsFor(days,sunday));
+    var body=el('ol','week-list folder-days');body.hidden=true;
+    daysKeys.forEach(function(k){body.appendChild(dayItem(days,k));});
+    tab.addEventListener('click',function(){
+      var willOpen=body.hidden;
+      document.querySelectorAll('.folder-days').forEach(function(d){d.hidden=true;});
+      document.querySelectorAll('.folder-tab').forEach(function(t){t.setAttribute('aria-expanded','false');});
+      body.hidden=!willOpen;tab.setAttribute('aria-expanded',willOpen?'true':'false');
+    });
+    folder.appendChild(tab);folder.appendChild(body);
+    return folder;
+  }
+  function renderPastWeeks(data,currentSunday){
+    var box=$('past-weeks');if(!box)return;
+    box.textContent='';
+    var days=data.days||{};
+    var bySunday={};
+    Object.keys(days).sort().forEach(function(k){
+      var s=sundayOf(k);(bySunday[s]=bySunday[s]||[]).push(k);
+    });
+    var sundays=Object.keys(bySunday).filter(function(s){return s<currentSunday;}).sort().reverse();
+    sundays.slice(0,4).forEach(function(s){box.appendChild(makeFolder(data,s,bySunday[s]));});
+    var older=sundays.slice(4);
+    if(older.length){
+      var folder=el('div','folder');
+      var tab=el('button','folder-tab');tab.type='button';tab.setAttribute('aria-expanded','false');
+      tab.appendChild(el('span','folder-theme','Older weeks'));
+      tab.appendChild(el('span','folder-range',older.length+(older.length===1?' week':' weeks')));
+      var body=el('div','folder-days');body.hidden=true;
+      older.forEach(function(s){
+        var sub=el('p','folder-sub',weekRange(s));
+        body.appendChild(sub);
+        var ol=el('ol','week-list');bySunday[s].forEach(function(k){ol.appendChild(dayItem(days,k));});
+        body.appendChild(ol);
+      });
+      tab.addEventListener('click',function(){
+        var willOpen=body.hidden;
+        document.querySelectorAll('.folder-days').forEach(function(d){d.hidden=true;});
+        document.querySelectorAll('.folder-tab').forEach(function(t){t.setAttribute('aria-expanded','false');});
+        body.hidden=!willOpen;tab.setAttribute('aria-expanded',willOpen?'true':'false');
+      });
+      folder.appendChild(tab);folder.appendChild(body);box.appendChild(folder);
+    }
+    var head=$('past-title');if(head)head.hidden=!sundays.length;
+  }
+  // One failing section must never blank the others.
+  function safe(label,fn){try{fn();}catch(e){if(window.console)console.warn('HRITEY section failed: '+label,e);}}
   function renderDay(data,key){
     var day=data.days[key],theme=themeFor(data.weeks,key,data.schedule,data.days);
-    renderWeek(data.days,key,theme);
+    safe('week',function(){renderWeek(data.days,key,theme,data);});
     $('notice').hidden=key>=todayKey;
     if(key<todayKey)$('notice').textContent='Showing the bread for '+GREG_LONG[parseKey(key).getMonth()]+' '+parseKey(key).getDate()+'.';
+   safe('hero-video',function(){
     // Hero verse: first verse on Home (full three under Daily Bread).
     var hero=$('hero-verse');hero.textContent='';
     var first=day.verses[0];
@@ -324,6 +394,8 @@
       watch.href=(day.video&&day.video.url)||'https://www.youtube.com/@hriteyofficial';
       $('play-overlay').addEventListener('click',function(){window.open(watch.href,'_blank','noopener');});
     }
+   });
+   safe('verses-saint',function(){
     // Verses (with old-word help from the shared glossary)
     var list=$('verses');list.textContent='';
     day.verses.forEach(function(v){
@@ -345,8 +417,10 @@
       $('saint-cite').textContent='— '+day.commentary.father+', '+day.commentary.work;
       saint.hidden=false;
     }else saint.hidden=true;
-    listen.set(day,key);
-    setupQuiz(day,theme,key);
+   });
+   safe('listen',function(){listen.set(day,key);});
+   safe('quiz',function(){setupQuiz(day,theme,key);});
+   safe('viewing',function(){
     // Viewing another day (e.g. a Catch up tap): say so, and offer a way back to today.
     var viewing=$('viewing-date'),back=$('back-today');
     if(key!==realTodayKey){
@@ -354,6 +428,7 @@
       viewing.textContent='Viewing '+WEEKDAYS[vd.getDay()]+', '+GREG_LONG[vd.getMonth()]+' '+vd.getDate();
       viewing.hidden=false;back.hidden=false;
     }else{viewing.hidden=true;back.hidden=true;}
+   });
   }
   function renderFamily(data){
     var fam=(data.app&&data.app.family)||{};
@@ -374,15 +449,22 @@
     .then(function(data){
       var key=pickDay(data.days||{},todayKey);
       if(!key)throw new Error('no days');
-      renderDay(data,key);
-      renderFamily(data);
+      safe('day',function(){renderDay(data,key);});
+      safe('family',function(){renderFamily(data);});
       // A tapped day (Catch up / Read, or any explicit ?date= for another day)
       // opens in the Daily Bread view and stays there — not back on Home.
       if(window.location.hash==='#bread'||(requestedDate&&key!==realTodayKey))showView('view-bread');
     })
     .catch(function(){
+      // Never leave the lists blank: say what happened, in place, with a retry.
       $('hero-verse').innerHTML='';
       $('hero-verse').appendChild(el('p','loading',"Today's bread could not be loaded. Please check your connection and refresh."));
+      $('header-theme').textContent="Today's Bread";
+      var retry=el('p','loading','Could not load. ');
+      var link=el('a',null,'Tap to retry');link.href='./';retry.appendChild(link);
+      var wl=$('week-list');wl.textContent='';var li=el('li');li.appendChild(retry);wl.appendChild(li);
+      var vs=$('verses');vs.textContent='';var li2=el('li','verse');li2.appendChild(el('p',null,'Verses could not be loaded.'));vs.appendChild(li2);
+      var ep=$('episodes');ep.textContent='';var li3=el('li');li3.appendChild(el('p',null,'Episodes could not be loaded.'));ep.appendChild(li3);
     });
 
   // ---- PWA: service worker (offline shell) + iOS hint -----------------------
