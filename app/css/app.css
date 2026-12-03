@@ -2,7 +2,10 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.45}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--cream);padding:14px 16px 96px;position:relative}
+/* Bottom padding = tab bar height + safe-area inset + a comfortable ~32px margin,
+   so the saint scroll and social row are never hidden behind the fixed tab bar. */
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--cream);
+  padding:14px 16px calc(112px + env(safe-area-inset-bottom));position:relative}
 @media(min-width:700px){.app{margin:18px auto;border-radius:14px}}
 
 /* Header (mockup: logo left, wordmark + glory centre, Today's Bread right) */
