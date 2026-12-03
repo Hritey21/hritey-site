@@ -6,7 +6,7 @@
 @font-face{font-family:"Noto Serif Ethiopic";src:url("../fonts/noto-serif-ethiopic-subset.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  --cream:#fef4e8; --card:#fdf3e7; --ink:#261e18; --ink-soft:#6e5c4a; --ink-faint:#8c7c6c;
+  --cream:rgb(245,228,196); --card:#F3E0B8; --ink:#261e18; --ink-soft:#6e5c4a; --ink-faint:#8c7c6c;
   --brown:#4e361e; --gold:#c49c5c; --gold-soft:#d6bc94; --border:#e2d7c6;
   --serif:"Crimson Text",Georgia,"Times New Roman",serif;
   --eth:"Noto Serif Ethiopic","Abyssinica SIL","Nyala",serif;
@@ -51,6 +51,7 @@ main{padding:0 24px}
 /* While the quiz runs, verse wording is blurred, unselectable and hidden from copy */
 .verse blockquote.cont::after{content:" …";color:var(--ink-faint);font-style:normal}
 .words{margin:5px 0 0;font-size:14.5px;font-weight:600;line-height:1.4;color:#5D4126;transition:filter .6s ease,opacity .6s ease}
+.commentary.blurred{filter:blur(6px);opacity:.8;-webkit-user-select:none;user-select:none;pointer-events:none}
 .verses.blurred .words,.verses.blurred blockquote{filter:blur(7px);opacity:.75;-webkit-user-select:none;user-select:none;pointer-events:none}
 .quiz .link-btn,.share .link-btn{font:inherit;font-size:15px;background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;margin-top:12px;display:block;margin-left:auto;margin-right:auto;padding:6px}
 .listen{display:flex;align-items:center;gap:6px;margin:18px auto 0;font:inherit;font-size:15px;color:var(--brown);background:transparent;
@@ -209,8 +210,8 @@ footer .tiny + .tiny{margin-top:6px}
    Palette: ink rgb(56,30,20), pomegranate rgb(142,27,27), button red rgb(124,27,11),
    cream/parchment rgb(245,228,196), gold rgb(201,158,70). All existing content kept. */
 :root{
-  --cream:rgb(245,228,196); --card:#fdf3e7; --ink:rgb(56,30,20); --ink-soft:#6e5138; --ink-faint:#96795a;
-  --brown:rgb(142,27,27); --gold:rgb(201,158,70); --gold-soft:#dcc08d; --border:#e0cda6;
+  --cream:rgb(245,228,196); --card:#F3E0B8; --ink:#2B1A14; --ink-soft:#6e5138; --ink-faint:#96795a;
+  --brown:rgb(142,27,27); --gold:#B08A3E; --gold-soft:#d8bd8a; --border:#B08A3E;
   --serif:"Cormorant Garamond","Crimson Text",Georgia,serif;
 }
 body{background:#e9d9b8;font-family:var(--serif)}
@@ -262,8 +263,9 @@ body{background:#e9d9b8;font-family:var(--serif)}
 .btn{background:rgb(124,27,11)}
 .listen.on{background:rgb(142,27,27);border-color:rgb(142,27,27)}
 .commentary.scroll{border-top:0;margin-top:16px}
-.commentary.scroll p{font-style:italic;color:#2e1a10;font-weight:500}
-.commentary.scroll cite{color:#54381e;font-weight:600}
+.bread .commentary.scroll{border-top:none}
+.commentary.scroll p{font-style:italic;color:#2B1A14;font-weight:700;font-size:20px;line-height:1.5}
+.commentary.scroll cite{color:#7A5A1E;font-weight:700;font-size:16.5px}
 .share.flash{box-shadow:0 0 0 12px #f7ead8}
 footer .follow{color:var(--ink);font-size:19px;font-weight:700}
 @media (max-width:560px){
@@ -351,3 +353,13 @@ footer .follow{color:var(--ink);font-size:19px;font-weight:700}
 @keyframes sheet-bounce-ne{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-4px)}}
 @media (prefers-reduced-motion:reduce){.sheet-arrow{animation:none}.install-sheet{transition:none}}
 footer{padding-bottom:26px}
+
+.ep-card{padding:14px;text-align:center}
+.ep-media{width:66%;margin:0 auto;border:1.5px solid var(--gold);border-radius:12px;overflow:hidden}
+.ep-body{display:block;padding-top:10px}
+.ep-watch{display:inline-block;margin:9px auto 2px;background:rgb(124,27,11);color:#fdf3e7;border-radius:999px;padding:7px 24px;font-weight:600;font-size:16.5px}
+@media(min-width:700px){
+  .ep-card{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:center;text-align:left}
+  .ep-media{width:100%}
+  .ep-body{padding-top:0}
+}

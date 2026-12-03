@@ -167,10 +167,13 @@
 
   // ---- Quiz + share card ----------------------------------------------------
   var quizState={day:null,theme:'',key:'',score:0,total:0};
+  function setBlur(on){
+    [$('verses'),$('home-verses'),$('saint')].forEach(function(n){if(n)n.classList.toggle('blurred',on);});
+  }
   function setupQuiz(day,theme,key){
     quizState={day:day,theme:theme,key:key,score:0,total:(day.quiz||[]).length};
     var body=$('quiz-body');body.textContent='';
-    $('quiz-start').onclick=function(){runQuiz(0,0);};
+    $('quiz-start').onclick=function(){setBlur(true);runQuiz(0,0);};
     if(!quizState.total)$('quiz').hidden=true;
   }
   function runQuiz(i,score){
@@ -201,6 +204,7 @@
     body.appendChild(wrap);
   }
   function finishQuiz(score){
+    setBlur(false);
     quizState.score=score;
     // The day's seed fills only now — when the quiz is completed and the
     // share card is reached. Opening the app or reading alone never fills it.
@@ -476,9 +480,12 @@
     if(thumb){var img=document.createElement('img');img.src=thumb;img.alt='';img.loading='lazy';media.appendChild(img);}
     media.appendChild(el('span','ep-play','▶'));
     card.appendChild(media);
-    card.appendChild(el('span','ep-latest','Latest episode'));
-    card.appendChild(el('span','ep-title',ep.title||''));
-    if(ep.note)card.appendChild(el('span','ep-note',ep.note));
+    var bodyTxt=el('span','ep-body');
+    bodyTxt.appendChild(el('span','ep-latest','Latest episode'));
+    bodyTxt.appendChild(el('span','ep-title',ep.title||''));
+    if(ep.note)bodyTxt.appendChild(el('span','ep-note',ep.note));
+    bodyTxt.appendChild(el('span','ep-watch','Watch'));
+    card.appendChild(bodyTxt);
     var vid=youtubeId(ep.url);
     if(vid){
       card.addEventListener('click',function(ev){

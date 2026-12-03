@@ -163,6 +163,8 @@
   function setBlur(on) {
     var list = $('verses');
     list.classList.toggle('blurred', on);
+    var comm = $('commentary');
+    if (comm) comm.classList.toggle('blurred', on);
     list.querySelectorAll('blockquote, .words').forEach(function (b) {
       if (on) b.setAttribute('aria-hidden', 'true'); else b.removeAttribute('aria-hidden');
     });
@@ -529,7 +531,7 @@
     var a = parseKey(sunday), b = parseKey(addDays(sunday, 6));
     return GREG_SHORT[a.getMonth()] + ' ' + a.getDate() + '–' + GREG_SHORT[b.getMonth()] + ' ' + b.getDate();
   }
-  function siteFolder(data, sunday, label, done) {
+  function siteFolder(data, sunday, label, done, startOpen) {
     var days = data.days;
     var folder = el('div', 'folder');
     var theme = themeFor(data.weeks, sunday, data.schedule, days);
@@ -537,7 +539,8 @@
     tab.appendChild(el('span', 'folder-theme', label ? (label + (theme ? ' · ' + theme : '')) : (theme || 'Daily Bread')));
     tab.appendChild(el('span', 'folder-range', siteWeekRange(sunday)));
     tab.appendChild(siteSeeds(days, sunday, done));
-    var body = el('ol', 'week-list folder-days'); body.hidden = true;
+    var body = el('ol', 'week-list folder-days'); body.hidden = !startOpen;
+    if (startOpen) tab.setAttribute('aria-expanded', 'true');
     for (var i = 0; i < 7; i++) body.appendChild(siteDayItem(days, addDays(sunday, i), done));
     tab.addEventListener('click', function () {
       var willOpen = body.hidden;
@@ -553,7 +556,7 @@
     box.textContent = '';
     var days = data.days || {}, done = quizDone();
     var current = sundayOf(key);
-    box.appendChild(siteFolder(data, current, 'This week', done));
+    box.appendChild(siteFolder(data, current, 'This week', done, true));
     var bySunday = {};
     Object.keys(days).sort().forEach(function (k) { var s = sundayOf(k); (bySunday[s] = bySunday[s] || []).push(k); });
     var sundays = Object.keys(bySunday).filter(function (s) { return s < current; }).sort().reverse();
@@ -593,9 +596,12 @@
     if (thumb) { var img = document.createElement('img'); img.src = thumb; img.alt = ''; img.loading = 'lazy'; media.appendChild(img); }
     media.appendChild(el('span', 'ep-play', '▶'));
     card.appendChild(media);
-    card.appendChild(el('span', 'ep-latest', 'Latest episode'));
-    card.appendChild(el('span', 'ep-title', ep.title || ''));
-    if (ep.note) card.appendChild(el('span', 'ep-note', ep.note));
+    var bodyTxt = el('span', 'ep-body');
+    bodyTxt.appendChild(el('span', 'ep-latest', 'Latest episode'));
+    bodyTxt.appendChild(el('span', 'ep-title', ep.title || ''));
+    if (ep.note) bodyTxt.appendChild(el('span', 'ep-note', ep.note));
+    bodyTxt.appendChild(el('span', 'ep-watch', 'Watch'));
+    card.appendChild(bodyTxt);
     if (vid) {
       card.addEventListener('click', function (ev) {
         ev.preventDefault();

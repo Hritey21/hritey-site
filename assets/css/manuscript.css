@@ -29,8 +29,8 @@ html[data-church="malankara"]{--accent:#8a6d1f}
 @media (min-width:900px){
   :root{--vine-w:clamp(28px,3.2vw,52px)}
   body::before,body::after{content:"";position:fixed;top:0;bottom:0;z-index:0;pointer-events:none;
-    width:var(--vine-w);opacity:.55;
-    background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%20168%27%3E%3Cpath%20d%3D%27M24%200%20C16%2042%2032%2084%2024%20126%20C20%20144%2022%20158%2024%20168%27%20stroke%3D%27%2523B08A3E%27%20stroke-width%3D%271.6%27%20fill%3D%27none%27%2F%3E%3Cpath%20d%3D%27M23%2036%20q-13-10-14-24%20q13%205%2014%2024%27%20fill%3D%27%2523C9A24D%27%2F%3E%3Cpath%20d%3D%27M25%2082%20q13-10%2014-24%20q-13%205-14%2024%27%20fill%3D%27%2523C9A24D%27%2F%3E%3Cpath%20d%3D%27M23%20128%20q-13-10-14-24%20q13%205%2014%2024%27%20fill%3D%27%2523C9A24D%27%2F%3E%3Cg%20transform%3D%27translate%2813%2056%29%20scale%280.92%29%27%3E%3Cpath%20fill%3D%27%2523A41224%27%20d%3D%27M12%201.8l1.9%203.4L17.2%203l-.9%204.4c3%201.2%205%204%205%207.2%200%204.8-4.2%208.6-9.3%208.6S2.7%2019.4%202.7%2014.6c0-3.2%202-6%205-7.2L6.8%203l3.3%202.2z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-repeat:repeat-y;background-size:48px 168px;background-position:center top}
+    width:var(--vine-w);opacity:.94;
+    background-color:rgb(245,228,196);background-image:url("../img/border-strip.jpg");background-repeat:repeat-y;background-size:100% auto;background-position:center top}
   body::before{left:0}
   body::after{right:0;transform:scaleX(-1)}
   body .page,body .app{position:relative;z-index:1}
@@ -57,7 +57,7 @@ html[data-church="malankara"]{--accent:#8a6d1f}
 .scroll .syriac{position:absolute;color:#a37f2c;font-size:23px;line-height:1}
 .scroll .syriac.tl{top:7px;left:9px}.scroll .syriac.tr{top:7px;right:9px}
 .scroll .syriac.bl{bottom:7px;left:9px}.scroll .syriac.br{bottom:7px;right:9px}
-.scroll blockquote{margin:0;font-style:italic;font-weight:600;font-size:20px;line-height:1.5;color:#2B1A14}
+.scroll blockquote{margin:0;font-style:italic;font-weight:700;font-size:22px;line-height:1.5;color:#2B1A14}
 .scroll cite{display:block;margin-top:8px;font-style:normal;font-weight:700;color:#7A5A1E;font-size:16.5px}
 
 /* Illuminated page frame */
@@ -72,9 +72,9 @@ html[data-church="malankara"]{--accent:#8a6d1f}
    linear-gradient(var(--gold),var(--gold)) 4% calc(50% + 3px)/40% 2.5px no-repeat,
    linear-gradient(var(--gold),var(--gold)) 96% calc(50% - 3px)/40% 2.5px no-repeat,
    linear-gradient(var(--gold),var(--gold)) 96% calc(50% + 3px)/40% 2.5px no-repeat}
-.flourish::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;
-  transform:translate(-50%,-50%);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23B08A3E' stroke-width='1.5' d='M12 1.8l1.9 3.4L17.2 3l-.9 4.4c3 1.2 5 4 5 7.2 0 4.8-4.2 8.6-9.3 8.6S2.7 19.4 2.7 14.6c0-3.2 2-6 5-7.2L6.8 3l3.3 2.2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.flourish::after{content:"";position:absolute;left:50%;top:50%;width:27px;height:27px;border-radius:50%;
+  transform:translate(-50%,-50%);box-shadow:0 0 0 1.5px var(--gold);
+  background:url("../img/divider-pom.jpg") center/cover no-repeat}
 
 .btn-watch{display:block;width:100%;text-align:center;background:var(--btn);color:#fdf3e7;text-decoration:none;
   font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:.4px;border:0;border-radius:8px;
