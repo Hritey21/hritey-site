@@ -108,7 +108,7 @@
       if (sub && window.Notification.permission === 'granted') {
         btn.disabled = true;
         btn.textContent = 'Daily notifications are on';
-        say('Today’s Bread will arrive each morning. Glory to God.');
+        say('Today’s Bread will arrive each afternoon. Glory to God.');
       }
     }).catch(function () {});
 
@@ -118,7 +118,7 @@
       api.subscribe().then(function (result) {
         if (result.ok && result.delivered) {
           btn.textContent = 'Daily notifications are on';
-          say('Today’s Bread will arrive each morning. Glory to God.');
+          say('Today’s Bread will arrive each afternoon. Glory to God.');
         } else if (result.ok) {
           btn.textContent = 'Daily notifications are on';
           say('Allowed on this device. Deliveries begin once the notification sender is connected (see push-worker).');

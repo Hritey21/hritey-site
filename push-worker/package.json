@@ -2,7 +2,7 @@
   "name": "hritey-push-worker",
   "private": true,
   "version": "1.0.0",
-  "description": "Daily 7 AM Pacific Web Push sender for the HRITEY app (Cloudflare Worker + KV + Cron).",
+  "description": "Daily 3 PM Pacific Web Push sender for the HRITEY app (Cloudflare Worker + KV + Cron).",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
