@@ -435,18 +435,50 @@
     }else{viewing.hidden=true;back.hidden=true;}
    });
   }
+  function youtubeId(url){
+    if(!url)return '';
+    var m=url.match(/[?&]v=([\w-]{6,})/)||url.match(/youtu\.be\/([\w-]{6,})/)||url.match(/\/(?:shorts|embed)\/([\w-]{6,})/);
+    return m?m[1]:'';
+  }
   function renderFamily(data){
     var fam=(data.app&&data.app.family)||{};
     $('family-intro').textContent=fam.intro||'';
     if(fam.channel_url)$('family-channel').href=fam.channel_url;
-    if(fam.channel_label)$('family-channel').textContent=fam.channel_label;
-    var list=$('episodes');list.textContent='';
-    (fam.episodes||[]).forEach(function(ep){
-      var li=el('li');var a=el('a');a.href=ep.url||'#';a.target='_blank';a.rel='noopener noreferrer';
-      a.appendChild(el('span','ep-title',ep.title||''));
-      if(ep.note)a.appendChild(el('span','ep-note',ep.note));
-      li.appendChild(a);list.appendChild(li);
-    });
+    // Small channel link for more; the label comes from the data unless it's the long form.
+    var box=$('episodes');box.textContent='';
+    // ONE card: the latest episode (first entry). One tap plays it here when
+    // it is a YouTube episode, otherwise one tap opens it directly.
+    var ep=(fam.episodes||[])[0];
+    if(!ep){
+      // No episode in the data file: never placeholder cards — just the channel button.
+      var btn=el('a','btn-watch',fam.channel_label||'Hritey Family on YouTube');
+      btn.href=fam.channel_url||'https://www.youtube.com/@hriteyofficial';
+      btn.target='_blank';btn.rel='noopener noreferrer';
+      box.appendChild(btn);
+      var line=document.querySelector('.channel-line');if(line)line.hidden=true;
+      return;
+    }
+    var card=el('a','ep-card');card.href=ep.url||'#';card.target='_blank';card.rel='noopener noreferrer';
+    var media=el('span','ep-media');
+    var thumb=ep.thumbnail_url||(youtubeId(ep.url)?'https://i.ytimg.com/vi/'+youtubeId(ep.url)+'/hqdefault.jpg':'');
+    if(thumb){var img=document.createElement('img');img.src=thumb;img.alt='';img.loading='lazy';media.appendChild(img);}
+    media.appendChild(el('span','ep-play','▶'));
+    card.appendChild(media);
+    card.appendChild(el('span','ep-latest','Latest episode'));
+    card.appendChild(el('span','ep-title',ep.title||''));
+    if(ep.note)card.appendChild(el('span','ep-note',ep.note));
+    var vid=youtubeId(ep.url);
+    if(vid){
+      card.addEventListener('click',function(ev){
+        ev.preventDefault();
+        var f=document.createElement('iframe');
+        f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&rel=0';
+        f.title=ep.title||'Hritey Family episode';
+        f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
+        media.textContent='';media.appendChild(f);media.classList.add('playing');
+      });
+    }
+    box.appendChild(card);
   }
 
   fetch('../data/days.json',{cache:'no-cache'})

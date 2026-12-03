@@ -1,27 +1,27 @@
 {
   "_readme": "weeks: one theme per week, keyed by the week's SUNDAY (YYYY-MM-DD); shown as 'This week: <theme>' and in the share text. schedule: the planned rotation (theme + Sunday date). The page uses a scheduled theme once that week has daily entries, so the theme changes by itself each Sunday. days: one entry per date (YYYY-MM-DD). side: the day's angle on the week's theme; shown small under 'This week: …' and as the 'Tomorrow:' teaser after the quiz. It must say only what the 3 verses say. verses: 1 OT then 2 NT, copied word for word from the public-domain text (never print a translation label on the page). quiz: one question per verse ('verse' is the verse index, 'answer' is the index of the right choice). commentary: null, or {text, father, work, source_url} from a 1st–3rd century Church Father, verified in a public-domain source; shown under the verses only when filled in. See README.md. glossary: shared list of truly archaic words and plain meanings (a value can be \"meaning\" or {\"word\": \"Shown form\", \"means\": \"meaning\"}); the page lists, under each verse, only the glossary words found in it.",
   "app": {
-    "_readme": "APP-ONLY FIELDS (used by /app/, also read by the website where noted). Per day, inside days[YYYY-MM-DD], you may add: video: {youtube_id, title, url, thumbnail_url} for today's Daily Bread YouTube Short (the app poster uses thumbnail_url, or the YouTube thumbnail from youtube_id, and otherwise a plain parchment poster; leave youtube_id empty until the real Short exists — the app then links the Watch button to the HRITEY YouTube channel instead of embedding), audio_url: full or relative URL of a spoken reading (if empty, the app tries audio/<date>.mp3, then reads aloud with the device voice), saint: not needed — the app shows the day's existing commentary as the saint's saying. family: the Hritey Family kids' channel. Entries marked PLACEHOLDER below are examples only: replace their title/url with the real episode title and YouTube link, or delete the entry. Never invent Scripture or saint quotes when filling these in.",
+    "_readme": "APP-ONLY FIELDS (used by /app/, also read by the website where noted). Per day, inside days[YYYY-MM-DD], you may add: video: {youtube_id, title, url, thumbnail_url} for today's Daily Bread YouTube Short (the app poster uses thumbnail_url, or the YouTube thumbnail from youtube_id, and otherwise a plain parchment poster; leave youtube_id empty until the real Short exists — the app then links the Watch button to the HRITEY YouTube channel instead of embedding), audio_url: full or relative URL of a spoken reading (if empty, the app tries audio/<date>.mp3, then reads aloud with the device voice), saint: not needed — the app shows the day's existing commentary as the saint's saying. family: the Hritey Family kids' channel. episodes[0] is the latest episode and is the ONE card shown on the tab (keep newest first, with title/url/youtube_id/thumbnail_url/note from the real YouTube video). Never invent Scripture or saint quotes when filling these in.",
     "family": {
       "channel_label": "Hritey Family on YouTube",
       "channel_url": "https://www.youtube.com/@hriteyofficial",
       "intro": "Cartoons for children from the HRITEY family.",
       "episodes": [
         {
-          "title": "PLACEHOLDER — replace with the real episode title",
-          "url": "https://www.youtube.com/@hriteyofficial",
-          "note": "PLACEHOLDER — replace with a one-line description of the episode"
-        },
-        {
-          "title": "PLACEHOLDER — replace with the real episode title",
-          "url": "https://www.youtube.com/@hriteyofficial",
-          "note": "PLACEHOLDER — replace with a one-line description of the episode"
+          "title": "The Day an Angel Visited Mary | Kids Bible Story",
+          "url": "https://www.youtube.com/watch?v=GOTEGA6f9XU",
+          "youtube_id": "GOTEGA6f9XU",
+          "thumbnail_url": "https://i.ytimg.com/vi/GOTEGA6f9XU/hqdefault.jpg",
+          "note": "The Hritey Family — latest episode"
         }
       ]
     },
     "example_day_DO_NOT_PUBLISH": {
       "_note": "PLACEHOLDER EXAMPLE ONLY — copy this shape into a real date inside days{} when you add a day with a video. This example is never shown: it is not inside days{}.",
-      "video": { "youtube_id": "", "title": "PLACEHOLDER — today's Daily Bread video" },
+      "video": {
+        "youtube_id": "",
+        "title": "PLACEHOLDER — today's Daily Bread video"
+      },
       "audio_url": ""
     }
   },
