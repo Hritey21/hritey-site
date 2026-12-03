@@ -103,6 +103,15 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .week-list .wl-side{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:#54381E;font-weight:600}
 .folder-days{margin-top:10px}
 .folder-sub{margin:14px 2px 6px;color:var(--ink-soft);font-style:italic;font-size:15.5px}
+/* Phones: keep every week bar one line, same height ('This week · Peace'
+   must not wrap while Hope/Joy stay one line). */
+@media (max-width:480px){
+  .folder-tab{gap:7px;padding-left:12px;padding-right:12px}
+  .folder-tab .folder-theme{white-space:nowrap;font-size:16px}
+  .folder-tab .folder-range{font-size:15px}
+  .folder-tab .seeds{gap:2px;flex:0 1 auto;min-width:0}
+  .folder-tab .seed{width:11px;height:11px;flex:0 1 11px}
+}
 .verses.blurred,.scroll.blurred{filter:blur(6px);opacity:.85;-webkit-user-select:none;user-select:none;pointer-events:none}
 .verses,.scroll{transition:filter .5s ease,opacity .5s ease}
 .verses{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
@@ -113,6 +122,8 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .quiz{text-align:center}
 .quiz .sub,.share-card .sub{color:var(--ink);margin:4px 0 12px;font-size:19px;font-weight:600}
 .btn-start{font:inherit;font-weight:600;font-size:17px;border:0;border-radius:999px;background:var(--btn);color:#fdf3e7;padding:8px 26px;cursor:pointer;min-height:40px}
+.quiz-top{display:flex;justify-content:flex-end;margin-bottom:4px}
+.exit-quiz{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;-webkit-text-fill-color:#8E1B1B;font:inherit;font-size:14.5px;font-weight:700;color:#8E1B1B;background:#F3E0B8;border:1.5px solid #B08A3E;border-radius:999px;padding:5px 14px;cursor:pointer;min-height:36px;text-decoration:none}
 .btn-ghost{font:inherit;font-size:16px;background:none;border:1.5px solid var(--gold);border-radius:999px;padding:7px 20px;cursor:pointer;color:var(--ink)}
 .q-count{color:var(--ink-soft);font-size:15px;margin:10px 0 2px}
 .q-text{font-size:20px;margin:0 0 12px}
@@ -131,6 +142,13 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .reveal blockquote{margin:0;font-style:italic}
 .score{font-size:21px}
 .share-card canvas{width:100%;height:auto;border:1px solid var(--border);border-radius:10px;display:block}
+/* Full-screen card overlay: a real <img> so iOS press-and-hold offers
+   Save Image / Share; the small Share file button stays as fallback. */
+.card-overlay{position:fixed;inset:0;z-index:60;background:rgba(43,26,20,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px}
+.card-overlay img{max-width:min(94vw,540px);max-height:70vh;width:auto;height:auto;border-radius:10px;box-shadow:0 12px 44px rgba(0,0,0,.45);-webkit-touch-callout:default}
+.card-overlay .co-hint{color:#f5e4c4;font-size:17px;margin:0;text-align:center}
+.card-overlay .co-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;background:none;border:0;color:#f5e4c4;font-size:34px;line-height:1;cursor:pointer;padding:8px}
+.card-overlay .co-btn{font:inherit;font-size:16px;font-weight:600;background:none;border:1.5px solid #d8bd8a;border-radius:999px;padding:8px 22px;cursor:pointer;color:#f5e4c4}
 .share-actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 .share-status{text-align:center;color:var(--ink-soft);font-size:15px;min-height:20px}
 
@@ -166,6 +184,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 @media(min-width:900px){.app{max-width:560px}:root{--colw:560px}}
 
 /* Install bottom sheet (manuscript style) */
+.push-card{text-align:center}
+.push-card h2{margin:0 0 6px;font-size:22px;font-weight:600}
+.push-sub{margin:0 0 14px;color:var(--ink-soft);font-size:16.5px}
+.push-btn{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;-webkit-text-fill-color:#fdf3e7;font:inherit;font-weight:700;font-size:18px;color:#fdf3e7;background:var(--btn);border:1.5px solid #B08A3E;border-radius:999px;padding:11px 24px;cursor:pointer;min-height:48px;box-shadow:inset 0 0 0 1.5px rgba(220,192,141,.55)}
+.push-btn[disabled]{opacity:.65;cursor:default}
+.push-off{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;-webkit-text-fill-color:#8E1B1B;font:inherit;font-weight:700;font-size:16px;color:#8E1B1B;background:#F3E0B8;border:1.5px solid #B08A3E;border-radius:999px;padding:9px 22px;cursor:pointer;min-height:44px}
+.push-off[disabled]{opacity:.65;cursor:default}
+.push-status{min-height:20px;margin:10px 0 0;color:var(--ink-soft);font-size:15.5px}
 .install-link{font:inherit;font-size:16px;font-weight:600;color:var(--pom);background:none;border:0;
   text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 .sheet-backdrop{position:fixed;inset:0;background:rgba(56,30,20,.45);z-index:30}
@@ -199,11 +225,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 @media (prefers-reduced-motion:reduce){.sheet-arrow{animation:none}.install-sheet{transition:none}}
 
 .ep-card{padding:14px;text-align:center}
-.ep-media{width:66%;margin:0 auto;border:1.5px solid var(--gold);border-radius:12px;overflow:hidden}
+.ep-media{width:100%;margin:0 auto;border:1.5px solid var(--gold);border-radius:12px;overflow:hidden}
 .ep-body{display:block;padding-top:10px}
 .ep-watch{display:inline-block;margin:9px auto 2px;background:rgb(124,27,11);color:#fdf3e7;border-radius:999px;padding:7px 24px;font-weight:600;font-size:16.5px}
 @media(min-width:700px){
   .ep-card{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:center;text-align:left}
   .ep-media{width:100%}
   .ep-body{padding-top:0}
+}
+
+/* Phones: keep small text readable — nothing under ~15px. */
+@media (max-width:480px){
+  .week-list .wl-state,.verses .words,.exit-quiz,.ep-latest,.tab{font-size:15px}
 }

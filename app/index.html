@@ -19,8 +19,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/css/manuscript.css?v=b6">
-<link rel="stylesheet" href="css/app.css?v=b6">
+<link rel="stylesheet" href="../assets/css/manuscript.css?v=b17">
+<link rel="stylesheet" href="css/app.css?v=b17">
 </head>
 <body>
 <div class="app manuscript-frame">
@@ -81,6 +81,14 @@
         </div>
       </section>
 
+      <section class="card push-card" id="push-card" aria-labelledby="push-title" hidden>
+        <h2 id="push-title">Daily Bread each afternoon</h2>
+        <p class="push-sub">One gentle notification with today’s verse, at about 3 each afternoon.</p>
+        <button class="push-btn" type="button" id="push-btn">Allow daily bread notifications</button>
+        <button class="push-off" type="button" id="push-off" hidden>Turn off notifications</button>
+        <p class="push-status" id="push-status" role="status"></p>
+      </section>
+
       <button class="btn-quiz" id="go-quiz" type="button">Take today's quiz</button>
       <button class="btn-daily" id="go-bread" type="button">Daily Bread</button>
     </section>
@@ -107,11 +115,11 @@
 
       <section class="card share-card" id="share-card" aria-labelledby="share-title" hidden>
         <h3 id="share-title">Share your score</h3>
-        <canvas id="share-canvas" width="1080" height="1350" aria-label="Share card image"></canvas>
+        <canvas id="share-canvas" width="1080" height="1350" aria-label="Share card image" hidden></canvas>
         <p class="sub">Your score stays private unless you share it.</p>
         <div class="share-actions">
           <button class="btn-start" type="button" id="share-btn">Share card</button>
-          <button class="btn-ghost" type="button" id="copy-link">Copy link</button>
+          <button class="btn-ghost" type="button" id="share-link">Share link</button>
         </div>
         <p class="share-status" id="share-status" role="status"></p>
       </section>
@@ -195,8 +203,14 @@
     </button>
   </nav>
 </div>
-<script src="js/push.js?v=13" defer></script>
-<script src="js/install.js?v=b6" defer></script>
-<script src="js/app.js?v=b6" defer></script>
+<div class="card-overlay" id="card-overlay" hidden role="dialog" aria-modal="true" aria-label="Share card picture">
+  <button class="co-close" id="co-close" type="button" aria-label="Close">×</button>
+  <img id="co-img" alt="HRITEY share card">
+  <p class="co-hint">Press and hold the picture to save or share</p>
+  <button class="co-btn" id="co-share-file" type="button">Share file</button>
+</div>
+<script src="js/push.js?v=b17" defer></script>
+<script src="js/install.js?v=b17" defer></script>
+<script src="js/app.js?v=b17" defer></script>
 </body>
 </html>

@@ -279,8 +279,7 @@
     $('share-x').href = 'https://x.com/intent/post?text=' + enc(xText) + '&url=' + enc(SITE);
     if ($('share-facebook')) $('share-facebook').href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(SITE);
     $('share-telegram').href = 'https://t.me/share/url?url=' + enc(SITE) + '&text=' + enc(full);
-    var copyBtn = $('copy-link');
-    if (copyBtn) copyBtn.addEventListener('click', function () {
+    function copySiteLink() {
       var url = SITE + '/';
       function done() { var s = $('share-status'); if (s) s.textContent = 'Link copied: ' + url; }
       function fallback() {
@@ -292,6 +291,18 @@
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(fallback);
       else fallback();
+    }
+    // Share link: URL only, no files - iOS then heads the sheet with the
+    // site's apple-touch-icon (the pomegranate logo). Fallback copies.
+    var linkBtn = $('share-link');
+    if (linkBtn) linkBtn.addEventListener('click', function () {
+      if (!navigator.share) { copySiteLink(); return; }
+      try {
+        var p = navigator.share({ url: SITE + '/', title: 'HRITEY · Today’s Bread' });
+        if (p && p.catch) p.catch(function (err) {
+          if (err && err.name !== 'AbortError' && err.name !== 'InvalidStateError') copySiteLink();
+        });
+      } catch (e) { copySiteLink(); }
     });
     setupPicture(day, theme, full);
   }
@@ -409,19 +420,12 @@
       catch (e) { return false; }
     }
     function renderCanvas() {
-      // Before the quiz, the bread picture exists only off-screen (for
-      // sharing) - no verse preview card on the page. Once a quiz score
-      // exists, the parchment score card is shown on the page, like the
-      // app's, and that visible canvas is what gets shared.
+      // The card is never shown on the page: before the quiz the bread
+      // picture is generated off-screen for sharing, and after the quiz
+      // only the score line + share options appear. The parchment card
+      // itself shows only in the full-screen overlay.
       var ls = window.HRITEY.lastScore;
-      var src = ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
-      var view = $('share-canvas');
-      if (!view || !ls) return src;
-      view.hidden = false;
-      if (view.width !== src.width) view.width = src.width;
-      if (view.height !== src.height) view.height = src.height;
-      view.getContext('2d').drawImage(src, 0, 0);
-      return view;
+      return ls ? drawScoreCanvas(day, theme, ls.score, ls.total) : drawCard(day, theme, side);
     }
     function prepare() {
       // Never reject: in Safari, document.fonts.load() can reject or hang
@@ -471,12 +475,27 @@
     btn.hidden = false;
     prepare();
     if (!cardLogo.complete) cardLogo.addEventListener('load', function () { prepare(); });
-    btn.addEventListener('click', function () {
-      if (sharePrepared()) return;
-      if (preparedFile || preparedURL) { download(); return; }
-      prepare().then(function () { if (!sharePrepared()) download(); })
-        .catch(function () { download(); });
-    });
+    // The picture button opens the card full-screen as a real <img> (iOS
+    // press-and-hold then offers Save/Share with the card as the preview);
+    // the overlay's small Share file button keeps the file share.
+    var overlay = $('card-overlay'), oImg = $('co-img');
+    function openOverlay() {
+      function show() {
+        if (!preparedURL) { download(); return; }
+        oImg.src = preparedURL;
+        overlay.hidden = false;
+      }
+      if (preparedURL) show();
+      else prepare().then(show).catch(show);
+    }
+    btn.addEventListener('click', openOverlay);
+    if (overlay) {
+      $('co-close').addEventListener('click', function () { overlay.hidden = true; });
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.hidden = true; });
+      $('co-share-file').addEventListener('click', function () {
+        if (!sharePrepared()) download();
+      });
+    }
     window.HRITEY.refreshSharePicture = prepare;
     window.HRITEY.drawCard = function () { return drawCard(day, theme, side); };
     window.HRITEY.drawScoreCanvas = function (score, total) { return drawScoreCanvas(day, theme, score, total); };
@@ -491,11 +510,13 @@
 
     function heading() { quiz.appendChild(el('h2', null, 'Today’s Quiz')).id = 'quiz-title'; }
     function start() { i = 0; score = 0; running = true; setBlur(true); show(); }
-    function leaveButton() {
-      var b = el('button', 'link-btn', 'Leave quiz');
+    function exitButton() {
+      var row = el('div', 'quiz-top');
+      var b = el('button', 'exit-quiz', 'Exit quiz');
       b.type = 'button';
       b.addEventListener('click', reset);
-      return b;
+      row.appendChild(b);
+      return row;
     }
     function reset() {
       running = false;
@@ -508,6 +529,7 @@
       var v = day.verses[q.verse != null ? q.verse : i];
       quiz.textContent = '';
       heading();
+      quiz.appendChild(exitButton());
       quiz.appendChild(el('p', 'q-count', 'Question ' + (i + 1) + ' of ' + qs.length));
       quiz.appendChild(el('p', 'q-text', q.q));
       var wrapEl = el('div', 'choices');
@@ -523,7 +545,6 @@
         return b;
       });
       quiz.appendChild(wrapEl);
-      quiz.appendChild(leaveButton());
       buttons[0].focus({ preventScroll: true });
     }
     function answer(idx, buttons, q, v) {
@@ -534,8 +555,6 @@
         if (k === q.answer) b.classList.add('correct');
         else if (k === idx) b.classList.add('wrong');
       });
-      var old = quiz.querySelector('.link-btn');
-      if (old) old.remove();
       var r = el('div', 'reveal');
       r.appendChild(el('p', 'verdict', (right ? 'That’s right! ' : 'Not quite. ') + 'The answer is: ' + q.choices[q.answer] + '.'));
       r.appendChild(el('p', 'ref', v.ref));
@@ -546,7 +565,6 @@
       next.type = 'button';
       next.addEventListener('click', function () { if (last) done(); else { i++; show(); } });
       quiz.appendChild(next);
-      if (!last) quiz.appendChild(leaveButton());
       next.focus({ preventScroll: true });
     }
     function done() {
@@ -558,10 +576,6 @@
       var picBtn = $('share-picture');
       if (picBtn) picBtn.textContent = 'Share my score card';
       if (window.HRITEY.refreshSharePicture) window.HRITEY.refreshSharePicture();
-      setTimeout(function () {
-        var sc = $('share-canvas');
-        if (sc && !sc.hidden) sc.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 800);
       quiz.appendChild(el('p', 'score', 'You got ' + score + ' of ' + qs.length + '.'));
       quiz.appendChild(el('p', 'sub', score === qs.length ? 'Well done! Glory to God.' : 'Read the verses again and return tomorrow.'));
       if (nextSide) {
@@ -731,6 +745,9 @@
     card.appendChild(bodyTxt);
     if (vid) {
       card.addEventListener('click', function (ev) {
+        // Phones: let the card's YouTube link open directly (YouTube app
+        // on iOS). Inline embed only on wider screens (iPad/desktop).
+        if (!window.matchMedia('(min-width:700px)').matches) return;
         ev.preventDefault();
         var f = document.createElement('iframe');
         f.src = 'https://www.youtube-nocookie.com/embed/' + vid[1] + '?autoplay=1&playsinline=1&rel=0';

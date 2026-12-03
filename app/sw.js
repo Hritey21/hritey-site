@@ -1,9 +1,7 @@
-/* HRITEY app service worker — offline shell only (scope: /app/).
-   Push: NOT enabled in this version. To add a daily push later, register a
-   PushSubscription on the client (see js/push.js) and handle 'push' events here:
-   self.addEventListener('push', function (event) { ... showNotification(...) });
-   That also needs a server to send the pushes, which GitHub Pages cannot do. */
-var CACHE = 'hritey-app-v24';
+/* HRITEY app service worker — offline shell (scope: /app/) + daily push.
+   Subscriptions are created in js/push.js; the sender is the Cloudflare
+   Worker in /push-worker/ (it holds the VAPID private key as a secret). */
+var CACHE = 'hritey-app-v26';
 var SHELL = [
   './',
   './index.html',
@@ -73,4 +71,43 @@ self.addEventListener('fetch', function (event) {
   event.respondWith(caches.match(event.request, { ignoreSearch: true }).then(function (hit) {
     return hit || fetch(event.request);
   }));
+});
+
+// ---- Daily push ------------------------------------------------------------
+// Payload (from push-worker): {title, body, ref, url, date}. The body leads
+// with the verse reference, e.g. "Psalm 34:14 — Depart from evil, and do good…".
+self.addEventListener('push', function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {
+    try { data = { body: event.data ? event.data.text() : '' }; } catch (e2) { data = {}; }
+  }
+  var title = data.title || "Today's Bread";
+  var body = data.body || (data.ref ? data.ref + ' — Today’s Bread is ready.' : 'Today’s Bread is ready.');
+  var options = {
+    body: body,
+    icon: data.icon || './icons/icon-192.png',
+    badge: data.badge || './icons/icon-192.png',
+    tag: 'hritey-daily-bread' + (data.date ? '-' + data.date : ''),
+    data: { url: data.url || './' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || './';
+  var targetUrl = new URL(target, self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
+      for (var i = 0; i < clients.length; i++) {
+        if (clients[i].url.indexOf(self.registration.scope) === 0 && 'focus' in clients[i]) {
+          if (clients[i].url !== targetUrl && 'navigate' in clients[i]) {
+            return clients[i].navigate(targetUrl).then(function (c) { return c && c.focus(); });
+          }
+          return clients[i].focus();
+        }
+      }
+      return self.clients.openWindow ? self.clients.openWindow(targetUrl) : undefined;
+    })
+  );
 });

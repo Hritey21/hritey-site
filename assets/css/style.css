@@ -75,6 +75,8 @@ main{padding:0 24px}
 .quiz .sub{margin:6px 0 16px;color:var(--ink-soft);font-size:16px}
 .btn{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:999px;background:var(--ink);color:var(--cream);
   padding:6px 24px 7px;cursor:pointer;min-height:36px}
+.quiz-top{display:flex;justify-content:flex-end;margin-bottom:4px}
+.exit-quiz{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;-webkit-text-fill-color:#8E1B1B;font:inherit;font-size:14.5px;font-weight:700;color:#8E1B1B;background:#F3E0B8;border:1.5px solid #B08A3E;border-radius:999px;padding:5px 14px;cursor:pointer;min-height:36px;text-decoration:none}
 .btn:focus-visible,.choice:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .q-count{color:var(--ink-soft);font-size:15px;margin:0 0 4px}
 .q-text{font-size:19px;margin:0 0 14px;line-height:1.35}
@@ -101,6 +103,13 @@ main{padding:0 24px}
 
 .share{text-align:center;margin:30px 0 0}
 .share canvas{display:block;width:min(100%,430px);height:auto;margin:16px auto 4px;background:#f5e4c4;border:1px solid var(--border);border-radius:10px}
+/* Full-screen card overlay: a real <img> so iOS press-and-hold offers
+   Save Image / Share; the small Share file button stays as fallback. */
+.card-overlay{position:fixed;inset:0;z-index:60;background:rgba(43,26,20,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px}
+.card-overlay img{max-width:min(94vw,540px);max-height:70vh;width:auto;height:auto;border-radius:10px;box-shadow:0 12px 44px rgba(0,0,0,.45);-webkit-touch-callout:default}
+.card-overlay .co-hint{color:#f5e4c4;font-size:17px;margin:0;text-align:center}
+.card-overlay .co-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;background:none;border:0;color:#f5e4c4;font-size:34px;line-height:1;cursor:pointer;padding:8px}
+.card-overlay .co-btn{font:inherit;font-size:16px;font-weight:600;background:none;border:1.5px solid #d8bd8a;border-radius:999px;padding:8px 22px;cursor:pointer;color:#f5e4c4}
 .share h2{font-weight:400;font-size:18px;margin:0 0 14px}
 .share.flash{border-radius:14px;background-color:#f7ead8;box-shadow:0 0 0 12px #f7ead8}
 @media (prefers-reduced-motion:no-preference){
@@ -305,6 +314,15 @@ footer .follow{color:var(--ink);font-size:19px;font-weight:700}
 .seed.off{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23B08A3E' stroke-width='2' d='M12 1.8l1.9 3.4L17.2 3l-.9 4.4c3 1.2 5 4 5 7.2 0 4.8-4.2 8.6-9.3 8.6S2.7 19.4 2.7 14.6c0-3.2 2-6 5-7.2L6.8 3l3.3 2.2z'/%3E%3C/svg%3E")}
 .folder-days{margin-top:10px}
 .folder-sub{margin:14px 2px 6px;color:var(--ink-soft);font-style:italic;font-size:15.5px}
+/* Phones: keep every week bar one line, same height ('This week · Peace'
+   must not wrap while Hope/Joy stay one line). */
+@media (max-width:480px){
+  .folder-tab{gap:7px;padding-left:12px;padding-right:12px}
+  .folder-tab .folder-theme{white-space:nowrap;font-size:16px}
+  .folder-tab .folder-range{font-size:15px}
+  .folder-tab .seeds{gap:2px;flex:0 1 auto;min-width:0}
+  .folder-tab .seed{width:11px;height:11px;flex:0 1 11px}
+}
 .week-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .week-list a{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);
   border-radius:10px;padding:10px 13px;text-decoration:none;color:inherit}
@@ -362,11 +380,16 @@ footer .follow{color:var(--ink);font-size:19px;font-weight:700}
 footer{padding-bottom:26px}
 
 .ep-card{padding:14px;text-align:center}
-.ep-media{width:66%;margin:0 auto;border:1.5px solid var(--gold);border-radius:12px;overflow:hidden}
+.ep-media{width:100%;margin:0 auto;border:1.5px solid var(--gold);border-radius:12px;overflow:hidden}
 .ep-body{display:block;padding-top:10px}
 .ep-watch{display:inline-block;margin:9px auto 2px;background:rgb(124,27,11);color:#fdf3e7;border-radius:999px;padding:7px 24px;font-weight:600;font-size:16.5px}
 @media(min-width:700px){
   .ep-card{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:center;text-align:left}
   .ep-media{width:100%}
   .ep-body{padding-top:0}
+}
+
+/* Phones: keep small text readable — nothing under ~15px. */
+@media (max-width:480px){
+  .glory,.words,.exit-quiz,.header-bread .hb-theme,.header-bread .hb-latin,.week-list .wl-state,.ep-latest,footer .tiny,footer .soon{font-size:15px}
 }

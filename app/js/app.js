@@ -196,9 +196,18 @@
     $('quiz-start').onclick=function(){setBlur(true);runQuiz(0,0);};
     if(!quizState.total)$('quiz').hidden=true;
   }
+  function exitQuiz(){
+    // Cancel: back to the Start state, verses un-blurred, no score recorded.
+    setBlur(false);
+    $('quiz-body').textContent='';
+  }
   function runQuiz(i,score){
     var day=quizState.day,qs=day.quiz||[],body=$('quiz-body');body.textContent='';
     if(i>=qs.length){finishQuiz(score);return;}
+    var top=el('div','quiz-top');
+    var exitBtn=el('button','exit-quiz','Exit quiz');exitBtn.type='button';
+    exitBtn.addEventListener('click',exitQuiz);
+    top.appendChild(exitBtn);body.appendChild(top);
     var q=qs[i],v=day.verses[q.verse!=null?q.verse:i];
     body.appendChild(el('p','q-count','Question '+(i+1)+' of '+qs.length));
     body.appendChild(el('p','q-text',q.q));
@@ -282,36 +291,7 @@
     x.font='italic 400 26px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
     x.fillText('Read. Reflect. Return tomorrow.',W/2,H-58);
   }
-  $('share-btn').addEventListener('click',function(){
-    var status=$('share-status');
-    function download(){
-      var a=document.createElement('a');
-      a.href=shareFileURL||$('share-canvas').toDataURL('image/png');
-      a.download='hritey-share-card.png';document.body.appendChild(a);a.click();a.remove();
-      status.textContent='Share card saved. Your score stays private unless you share it.';
-    }
-    // Share ONLY the pre-generated image file, synchronously inside the tap:
-    // no title/text/url alongside (iOS then treats it purely as an image and
-    // keeps "Save Image"), and no async work before navigator.share, so the
-    // tap's user activation is still valid.
-    var canFiles=false;
-    try{canFiles=!!(shareFile&&navigator.share&&navigator.canShare&&navigator.canShare({files:[shareFile]}));}catch(e){canFiles=false;}
-    if(canFiles){
-      try{
-        var p=navigator.share({files:[shareFile]});
-        if(p&&p.catch)p.catch(function(err){
-          if(err&&err.name!=='AbortError'&&err.name!=='InvalidStateError')download();
-        });
-      }catch(e){download();}
-    }else if(shareFile||shareFileURL){
-      download();
-    }else{
-      // File not ready yet (very fast tap): build it, then save as image.
-      prepareShareFile();
-      setTimeout(download,60);
-    }
-  });
-  $('copy-link').addEventListener('click',function(){
+  function copyAppLink(){
     var status=$('share-status'),url=SITE+'/app/';
     function done(){status.textContent='Link copied: '+url;}
     function fallback(){
@@ -323,6 +303,53 @@
     }
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done).catch(fallback);
     else fallback();
+  }
+  function downloadCard(){
+    var status=$('share-status');
+    var a=document.createElement('a');
+    a.href=shareFileURL||$('share-canvas').toDataURL('image/png');
+    a.download='hritey-share-card.png';document.body.appendChild(a);a.click();a.remove();
+    status.textContent='Share card saved. Your score stays private unless you share it.';
+  }
+  function shareCardFile(){
+    // Share ONLY the pre-generated image file, synchronously inside the tap.
+    var canFiles=false;
+    try{canFiles=!!(shareFile&&navigator.share&&navigator.canShare&&navigator.canShare({files:[shareFile]}));}catch(e){canFiles=false;}
+    if(canFiles){
+      try{
+        var p=navigator.share({files:[shareFile]});
+        if(p&&p.catch)p.catch(function(err){
+          if(err&&err.name!=='AbortError'&&err.name!=='InvalidStateError')downloadCard();
+        });
+      }catch(e){downloadCard();}
+    }else if(shareFile||shareFileURL){
+      downloadCard();
+    }else{
+      prepareShareFile();
+      setTimeout(downloadCard,60);
+    }
+  }
+  // Share card opens the card full-screen as a real <img> (iOS press-and-
+  // hold offers Save/Share with the actual card); Share file is the fallback.
+  $('share-btn').addEventListener('click',function(){
+    var overlay=$('card-overlay'),oImg=$('co-img');
+    if(!overlay||!oImg){shareCardFile();return;}
+    oImg.src=shareFileURL||$('share-canvas').toDataURL('image/png');
+    overlay.hidden=false;
+  });
+  $('co-close').addEventListener('click',function(){$('card-overlay').hidden=true;});
+  $('card-overlay').addEventListener('click',function(e){if(e.target===$('card-overlay'))$('card-overlay').hidden=true;});
+  $('co-share-file').addEventListener('click',shareCardFile);
+  // Share link: URL only, no files - iOS heads the sheet with the site's
+  // apple-touch-icon (the pomegranate logo). Fallback copies the link.
+  $('share-link').addEventListener('click',function(){
+    if(!navigator.share){copyAppLink();return;}
+    try{
+      var p=navigator.share({url:SITE+'/app/',title:'HRITEY · Today’s Bread'});
+      if(p&&p.catch)p.catch(function(err){
+        if(err&&err.name!=='AbortError'&&err.name!=='InvalidStateError')copyAppLink();
+      });
+    }catch(e){copyAppLink();}
   });
 
   // ---- Render a day ----------------------------------------------------------
@@ -529,6 +556,9 @@
     var vid=youtubeId(ep.url);
     if(vid){
       card.addEventListener('click',function(ev){
+        // Phones: let the card's YouTube link open directly (YouTube app
+        // on iOS). Inline embed only on wider screens (iPad/desktop).
+        if(!window.matchMedia('(min-width:700px)').matches)return;
         ev.preventDefault();
         var f=document.createElement('iframe');
         f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&rel=0';
