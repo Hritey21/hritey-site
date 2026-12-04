@@ -280,3 +280,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .app .social-row{gap:4px}
 .app .social-row a{width:48px;height:48px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .app .social-row svg{width:26px;height:26px}
+
+/* Dec 4: even tab bar — no rounded active box; straight underline flush with the bar */
+.tabbar{align-items:stretch}
+.tab{border-radius:0;position:relative;justify-content:center;min-height:62px}
+.tab.active{box-shadow:none}
+.tab.active::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:2px;background:var(--accent);border-radius:2px}
+.tab:focus:not(:focus-visible){outline:none}
