@@ -321,7 +321,7 @@ html,body{background:var(--cream)}
   .top-band{border-radius:0;width:100%;height:calc(28px + var(--safe-top));margin:0;
     object-fit:cover;object-position:center bottom}
   .top-band,.app-header,.app .flourish{position:relative}
-  .app.manuscript-frame::before{top:calc(var(--safe-top) + 28px);left:5px;right:5px}
+  .app.manuscript-frame::before{content:none;display:none}
   /* Content keeps 16px side inset; the flourish is full-bleed except the notch. */
   .app-header,.app > .notice,main,.app-footer{
     padding-left:calc(16px + var(--safe-left));padding-right:calc(16px + var(--safe-right))}
@@ -334,7 +334,7 @@ html,body{background:var(--cream)}
   /* Two centred lines, never clipped or jammed into the divider. */
   .glory{font-size:14px;margin:8px 0 0;line-height:1.3;white-space:normal;text-align:center;text-wrap:balance}
   .glory br{display:block;width:auto;height:auto;overflow:visible}
-  .header-bread{justify-self:end;text-align:right;padding-left:0;padding-top:2px}
+  .header-bread{justify-self:end;text-align:right;padding:0;border-left:0!important}
   .header-bread .eth{font-size:14.5px}
   .hb-latin{font-size:16px}
   .hb-theme{font-size:14.5px;max-width:none}
@@ -441,14 +441,25 @@ html,body{background:var(--cream)}
   .app-header,.app > .notice,main,.app-footer{
     padding-left:calc(12px + var(--safe-left, 0px));padding-right:calc(12px + var(--safe-right, 0px))}
 
-  /* Header: bigger/bolder type, tighter vertical padding so it still fits */
-  .app-header{align-items:center;gap:12px;padding-top:4px}
-  .header-logo{width:64px;height:64px;border-radius:13px;align-self:center}
+  /* One band, no inset frame, no ghost corners. Header row has a bit more
+     inset so the logo and Today's Bread are not jammed in the corners. */
+  html,body{background:var(--cream)!important;margin:0!important;overflow-x:hidden}
+  .app,.app.manuscript-frame{border:0!important;outline:none!important;outline-offset:0!important;
+    box-shadow:none!important;margin:0!important;border-radius:0!important;max-width:none!important;width:100%!important}
+  .app.manuscript-frame::before,.app.manuscript-frame::after{content:none!important;display:none!important;border:0!important;box-shadow:none!important}
+  .top-band{border-radius:0!important;width:100%!important;max-width:none!important;margin:0!important;
+    border:0!important;box-shadow:none!important;background:none!important;display:block;
+    height:calc(28px + var(--safe-top, 0px));object-fit:cover;object-position:center bottom}
+
+  /* Header: bigger/bolder type, room under the band, not tucked in corners */
+  .app-header{align-items:center;gap:12px;padding-top:10px;
+    padding-left:calc(16px + var(--safe-left, 0px));padding-right:calc(16px + var(--safe-right, 0px))}
+  .header-logo{width:64px;height:64px;border-radius:13px;align-self:center;justify-self:start}
   .wordmark{font-size:30px;font-weight:700;letter-spacing:.1em;padding-left:.1em;line-height:.95}
   .wordmark-eth{font-size:17px;font-weight:700;margin-top:1px;letter-spacing:.08em;padding-left:.08em}
   .glory{font-size:16px;font-weight:700;margin:4px 0 0;line-height:1.2;white-space:normal;text-align:center;text-wrap:balance}
   .glory br{display:block;width:auto;height:auto;overflow:visible}
-  .header-bread{border-left:0;padding:0;justify-self:end;align-self:center;text-align:right}
+  .header-bread{border:0!important;border-left:0!important;box-shadow:none!important;padding:0!important;justify-self:end;align-self:center;text-align:right}
   .header-bread .eth{font-size:18px;font-weight:700}
   .hb-latin{font-size:19px;font-weight:700}
   .hb-theme{font-size:18px;font-weight:700;max-width:none}
