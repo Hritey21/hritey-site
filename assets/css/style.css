@@ -400,3 +400,63 @@ footer{padding-bottom:26px}
 .video-title{font-size:18.5px;font-style:normal;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .video-note{font-style:normal;font-weight:600;font-size:17.5px;color:var(--ink);font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .verse .ref,.reveal .ref,.ref,.date,#streak-count,.quiz{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+
+/* Dec 4: landing layout polish — even column, type scale, balanced headings.
+   Keeps the illuminated manuscript colours and ornaments. */
+:root{
+  --page-pad-x:20px;
+  --section-gap:32px;
+  --card-pad:22px 20px 24px;
+}
+.site-header{padding-left:var(--page-pad-x);padding-right:var(--page-pad-x)}
+main{padding-left:var(--page-pad-x);padding-right:var(--page-pad-x)}
+footer{padding-left:var(--page-pad-x);padding-right:var(--page-pad-x)}
+
+/* True centre for the wordmark: equal side columns, logo left, bread right. */
+.site-header .brand{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;gap:12px;width:100%;flex-wrap:nowrap}
+.site-header .header-logo{justify-self:start}
+.site-header .wordmark{justify-self:center}
+.site-header .header-bread{justify-self:end;text-align:right;min-width:0}
+.site-header .header-bread p{white-space:nowrap}
+
+/* Even vertical rhythm between the main blocks */
+.get-app{margin:0 0 var(--section-gap)}
+.quiz,.share,.family-card{margin-top:var(--section-gap)}
+.tagline{margin:var(--section-gap) 0 0}
+.weeks-head{margin:var(--section-gap) 0 14px}
+.quiz,.family-card{padding:var(--card-pad)}
+
+/* Consistent section headings, balanced wrapping */
+.quiz h2,.weeks-head,.family-card h2,.share h2{
+  font-size:24px;font-weight:600;text-align:center;text-wrap:balance;line-height:1.2}
+.share h2{margin:0 0 14px}
+.bread-head,.get-app a,.quiz .sub,.ep-card .ep-title,.tagline{text-wrap:balance}
+.get-app a{text-wrap:balance}
+
+/* Readable body size on phones (nothing under ~17px in running text) */
+.quiz .sub,.side,.words,.commentary cite{font-size:17px;line-height:1.45}
+.header-bread .hb-latin{font-size:16.5px}
+.header-bread .hb-theme{font-size:15px}
+
+@media (max-width:560px){
+  .header-bread .hb-latin{font-size:15.5px}
+  .header-bread .hb-theme{font-size:15px}
+  .site-header .brand{gap:8px}
+}
+@media (max-width:480px){
+  /* Keep running text readable; don't shrink the doxology or captions to 15px */
+  .glory{font-size:17px}
+  .words{font-size:17px}
+  .header-bread .hb-theme,.header-bread .hb-latin{font-size:15px}
+}
+
+/* Same width as the bread and family cards, so the column lines up */
+@media (min-width:768px){
+  :root{--page-pad-x:32px;--section-gap:36px;--card-pad:28px 28px 30px}
+  .quiz{max-width:none;width:100%;margin-left:0;margin-right:0}
+}
+@media (min-width:1024px){
+  :root{--page-pad-x:40px;--section-gap:40px}
+}

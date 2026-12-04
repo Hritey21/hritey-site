@@ -306,3 +306,24 @@ html,body{background:var(--cream)}
 /* Dec 4: no underline on the active tab; the red icon and label mark it */
 .tab.active::after{display:none}
 .tab.active{box-shadow:none}
+
+/* Dec 4: phone landscape — header and top band compact and not sticky,
+   so they don't fill half the short screen. Portrait is unchanged.
+   Tab bar rules above are left as they are. */
+@media (orientation: landscape) and (max-height: 500px){
+  .top-band,.app-header,.app .flourish{position:relative}
+  .app{margin-top:0!important}
+  .top-band{height:16px;margin:0 0 4px}
+  .app.manuscript-frame::before{top:calc(env(safe-area-inset-top, 0px) + 16px)}
+  .app-header{grid-template-columns:40px 1fr auto;gap:8px}
+  .header-logo{width:40px;height:40px;border-radius:9px}
+  .wordmark{font-size:20px;letter-spacing:.1em;padding-left:.1em}
+  .wordmark-eth{font-size:13px;margin-top:1px;letter-spacing:.08em;padding-left:.08em}
+  .glory{font-size:13px;margin:2px 0 0;line-height:1.15}
+  .header-bread{padding-left:8px}
+  .header-bread .eth{font-size:13px}
+  .hb-latin{font-size:14px}
+  .hb-theme{font-size:13px;max-width:120px}
+  .app .flourish{margin-top:4px}
+  .date{margin:6px 0 8px}
+}
