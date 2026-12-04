@@ -145,7 +145,7 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 @media (max-width:480px){
   .folder-tab{gap:7px;padding-left:12px;padding-right:12px}
   .folder-tab .folder-theme{white-space:nowrap;font-size:16px}
-  .folder-tab .folder-range{font-size:15px}
+  .folder-tab .folder-range{font-size:16.5px}
   .folder-tab .seeds{gap:2px;flex:0 1 auto;min-width:0}
   .folder-tab .seed{width:11px;height:11px;flex:0 1 11px}
 }
@@ -273,7 +273,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 
 /* Phones: keep small text readable — nothing under ~15px. */
 @media (max-width:480px){
-  .week-list .wl-state,.verses .words,.exit-quiz,.ep-latest,.tab{font-size:15px}
+  .week-list .wl-state,.exit-quiz,.ep-latest{font-size:15px}
 }
 
 /* App footer social icons: keep the 26px glyph, grow the tap target to 48px. */
@@ -391,3 +391,23 @@ html,body{background:var(--cream)}
 #view-bread .listen-status{min-height:0;margin:0}
 #view-bread .listen-status:not(:empty){min-height:20px;margin:6px 0 0}
 #view-bread .quiz{margin-top:12px}
+
+/* Dec 4: larger, heavier small text — easier to read on a phone.
+   Uses the real Medium (500) and Bold (600/700) Cormorant faces. */
+.verses blockquote{font-size:21px;font-weight:600;line-height:1.5}
+.hero-verse blockquote{font-size:22px}
+.verses .words{font-size:16.5px;font-weight:600;color:#3a2818}
+.streak-sub,.push-sub,.ep-card .ep-note,.family-intro{
+  font-size:17px;font-weight:600;color:#3a2818;line-height:1.45}
+.folder-tab .folder-range,.week-list .wl-side{
+  font-size:16.5px;font-weight:600;color:#3a2818}
+.app .scroll cite{font-size:17.5px;font-weight:700;color:#5c3d16}
+.app .handle{font-size:16.5px;font-weight:600;color:var(--ink)}
+.tab{font-size:16px;font-weight:700}
+@media (max-width:480px){
+  .verses .words,.folder-tab .folder-range,.week-list .wl-side,.app .handle{font-size:16.5px}
+  .tab{font-size:16px;font-weight:700}
+}
+@media (orientation: landscape) and (max-height: 500px){
+  .tab{font-size:16px;font-weight:700}
+}
