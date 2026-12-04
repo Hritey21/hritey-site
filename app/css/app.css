@@ -427,3 +427,65 @@ html,body{background:var(--cream)}
 @media (orientation: landscape) and (max-height: 500px){
   .tab{font-size:16px;font-weight:700}
 }
+
+/* Dec 4: landscape type scale — app-wide. Bigger and bolder on every
+   tab and screen. Root size jumps so inherited text scales; explicit
+   px sizes are restated. Portrait is unchanged. Also: no side frame,
+   full-width cards, even 12px gaps, aligned weeks, tighter header pad. */
+@media (orientation: landscape) and (max-height: 500px){
+  html,body,.app{font-size:22px;font-weight:600;border:0!important;outline:none!important}
+  .app,.app.manuscript-frame{border:0!important;outline:none!important;box-shadow:none!important}
+  .app.manuscript-frame::before{content:none!important;display:none!important}
+  .app{padding-bottom:calc(66px + var(--safe-bottom, 0px))!important}
+  html{scroll-padding-bottom:calc(66px + var(--safe-bottom, 0px))}
+  .app-header,.app > .notice,main,.app-footer{
+    padding-left:calc(12px + var(--safe-left, 0px));padding-right:calc(12px + var(--safe-right, 0px))}
+
+  /* Header: bigger/bolder type, tighter vertical padding so it still fits */
+  .app-header{align-items:center;gap:12px;padding-top:4px}
+  .header-logo{width:64px;height:64px;border-radius:13px;align-self:center}
+  .wordmark{font-size:30px;font-weight:700;letter-spacing:.1em;padding-left:.1em;line-height:.95}
+  .wordmark-eth{font-size:17px;font-weight:700;margin-top:1px;letter-spacing:.08em;padding-left:.08em}
+  .glory{font-size:16px;font-weight:700;margin:4px 0 0;line-height:1.2;white-space:normal;text-align:center;text-wrap:balance}
+  .glory br{display:block;width:auto;height:auto;overflow:visible}
+  .header-bread{border-left:0;padding:0;justify-self:end;align-self:center;text-align:right}
+  .header-bread .eth{font-size:18px;font-weight:700}
+  .hb-latin{font-size:19px;font-weight:700}
+  .hb-theme{font-size:18px;font-weight:700;max-width:none}
+  .app .flourish{margin:8px 0 0;height:28px}
+  .date{margin:8px 0 12px;font-size:19px;font-weight:700;text-align:center}
+  .date .eth-line{font-size:18px;font-weight:600}
+
+  /* Even 12px gaps, cards fill the width */
+  #view-home,#view-bread,#view-family{--stack-gap:12px}
+  #view-home{gap:12px 12px}
+  .card,.quiz,.saint,.streak-card,.push-card,.btn-quiz,.btn-daily,.folders,.week-list,
+  #view-bread .card,#view-family .card,#view-family .ep-card{width:100%;max-width:none;box-sizing:border-box}
+
+  /* Shared body/card type scale */
+  .verses blockquote,.hero-verse blockquote,.reveal blockquote{font-size:25px;font-weight:700;line-height:1.4}
+  .verses .ref,.hero-verse .ref,.reveal .ref{font-size:20px;font-weight:700}
+  .verses .words{font-size:19px;font-weight:600;color:#3a2818}
+  h2,h3,.quiz h3,.streak-card h2,.push-card h2,.share-card h3,#view-bread h3,#view-family h2,
+  .install-sheet h2{font-size:22px;font-weight:700}
+  .quiz .sub,.family-intro,.streak-sub,.push-sub,.ep-card .ep-note,.ep-card .ep-title,
+  .channel-link,.sheet-lead,.steps p{font-size:20px;font-weight:600}
+  .app .scroll blockquote{font-size:21px;font-weight:700}
+  .app .scroll cite{font-size:20px;font-weight:700}
+  .folder-tab{display:grid;grid-template-columns:minmax(0,1.3fr) 11.5em auto;align-items:center;gap:12px;text-align:left}
+  .folder-tab .folder-theme{font-size:21px;font-weight:700;white-space:nowrap}
+  .folder-tab .folder-range{font-size:20px;font-weight:600;text-align:left;justify-self:start}
+  .folder-tab .seeds{margin-left:0;justify-self:end;align-self:center}
+  .week-list .wl-day,.week-list .wl-side,.week-list .wl-state{font-size:20px;font-weight:600}
+  .app .handle,.install-link{font-size:18px;font-weight:700}
+  .listen,.btn-start,.btn-watch,.btn-quiz,.btn-daily,.push-btn,.btn-ghost,.exit-quiz{font-size:18px;font-weight:700}
+  .listen{width:auto;max-width:none}
+  #view-home > .listen{max-width:240px;justify-self:center}
+  .q-count{font-size:18px;font-weight:600}
+  .q-text{font-size:24px;font-weight:700}
+  .choice{font-size:20px;font-weight:700}
+  .reveal p,.reveal p:first-child{font-size:20px;font-weight:700}
+  .ep-latest,.ep-watch,.sheet-note,.sheet-later,.row-label{font-size:18px;font-weight:600}
+  .tab{font-size:18px;font-weight:700}
+  .tab[data-view="view-bread"] .tab-thumb{width:28px;height:28px}
+}
