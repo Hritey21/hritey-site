@@ -75,7 +75,7 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .video-poster.has-img{background:#1a100c}
 .video-poster.has-img .video-poster-img{display:block}
 .video-poster.has-img .vp-cross,.video-poster.has-img .vp-text{display:none}
-.video-wrap.playing iframe{position:absolute;top:0;left:0;right:0;bottom:0;width:1px;min-width:100%;max-width:100%;height:100%;border:0;display:block}
+.video-wrap.playing iframe{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;max-width:100%;height:100%;border:0;display:block}
 .video-close{position:absolute;top:8px;right:8px;z-index:3;font:inherit;font-size:15px;font-weight:700;
   color:#fdf3e7;background:rgba(43,26,20,.72);border:1.5px solid var(--gold-soft);border-radius:999px;
   padding:6px 12px;min-height:40px;cursor:pointer}
@@ -377,11 +377,11 @@ html,body{background:var(--cream)}
   #view-home > .listen{grid-column:2;width:auto;max-width:220px;justify-self:center}
   #view-home > .saint,#view-home > .streak-card,#view-home > .push-card,
   #view-home > .btn-quiz,#view-home > .btn-daily{grid-column:1/-1}
-  /* Keep a true 9:16 Short frame — never stretch wide (that showed the
-     blurred YouTube thumbnail sides). Size from height, then derive width. */
+  /* Fill the card's inner width and keep a true 9:16 Short frame.
+     Full width makes the frame taller than a landscape screen; the page scrolls. */
   #view-home > .bread-card{width:max-content;max-width:100%;justify-self:start;padding:34px 34px 14px;margin-top:60px}
-  .video-wrap.portrait{width:calc(min(82vh,400px)*9/16);max-width:100%;height:min(82vh,400px);
-    aspect-ratio:auto;margin:0 auto;border-radius:10px}
+  .video-wrap.portrait{width:auto;max-width:100%;min-width:200px;align-self:stretch;height:auto;
+    aspect-ratio:9/16;margin:0;border-radius:10px}
   .bread-card .btn-watch{width:100%;max-width:100%;margin-top:10px}
   .play{width:42px;height:42px;font-size:16px;bottom:10px}
 
@@ -518,17 +518,6 @@ html,body{background:var(--cream)}
   .tab[data-view="view-bread"] .tab-thumb{width:28px;height:28px}
 }
 
-/* Phone landscape: YouTube's player needs ~200px+ width, so the small
-   in-card frame showed it half off-screen. While playing, lift the
-   player into a centered 9:16 overlay sized from the screen height. */
-@media (orientation:landscape) and (max-height:540px){
-  .video-wrap.portrait.playing{position:fixed;z-index:2000;top:50%;left:50%;
-    transform:translate(-50%,-50%);height:calc(100vh - 20px);height:calc(100dvh - 20px);
-    width:auto;max-width:none;max-height:none;aspect-ratio:9/16;margin:0;overflow:visible;
-    border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(26,16,12,.9);border-radius:12px}
-  .video-wrap.portrait.playing iframe{border-radius:9px}
-  .video-wrap.portrait.playing .video-close{top:0;right:auto;left:calc(100% + 14px)}
-}
 /* Phone landscape: video card bottom levels with the last verse card. */
 @media (orientation:landscape) and (max-height:540px){
   #view-home > .bread-card{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
