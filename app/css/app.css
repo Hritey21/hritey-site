@@ -287,3 +287,22 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .tab.active{box-shadow:none}
 .tab.active::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:2px;background:var(--accent);border-radius:2px}
 .tab:focus:not(:focus-visible){outline:none}
+
+/* Dec 4: in a browser tab, the tab bar sits at the end of the page and scrolls with it.
+   The installed (Home Screen) app keeps the pinned bar. */
+@media (display-mode: browser){
+
+.tabbar{position:relative;left:auto;bottom:auto;transform:none;margin:0 auto 18px;max-width:520px}
+@media(min-width:900px){.tabbar{max-width:560px}}
+.app{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.app{margin-bottom:0;border-radius:14px 14px 0 0}.tabbar{border-radius:0 0 14px 14px}}
+.app{padding-bottom:0}
+.tabbar{margin:0 auto;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.app.manuscript-frame::before{bottom:0}
+.app{margin-bottom:0!important;min-height:0}
+html,body{background:var(--cream)}
+@media(min-width:700px){.app{margin:18px auto 0!important}}
+}
+/* Dec 4: no underline on the active tab; the red icon and label mark it */
+.tab.active::after{display:none}
+.tab.active{box-shadow:none}
