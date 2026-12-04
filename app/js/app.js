@@ -536,13 +536,14 @@
     function playInline(ev){
       if(ev)ev.preventDefault();
       if(!vid)return;
-      if(wrap.querySelector('iframe'))return;
+      var cur=wrap.querySelector('iframe');
+      if(cur){try{cur.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}return;}
       if(poster)poster.hidden=true;
       var playBtn=$('play-overlay');
       if(playBtn)playBtn.hidden=true;
       wrap.classList.add('playing');
       var f=document.createElement('iframe');
-      f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+      f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
       f.title=(vsrc&&vsrc.title)||"Today's Daily Bread video";
       f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
       f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
@@ -553,6 +554,7 @@
       closer.addEventListener('click',showFacade);
       wrap.appendChild(f);
       wrap.appendChild(closer);
+      f.addEventListener('load',function(){setTimeout(function(){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}},400);});
     }
     showFacade();
     var playBtn=$('play-overlay');
