@@ -529,3 +529,7 @@ html,body{background:var(--cream)}
   .video-wrap.portrait.playing iframe{border-radius:9px}
   .video-wrap.portrait.playing .video-close{top:0;right:auto;left:calc(100% + 14px)}
 }
+/* Phone landscape: video card bottom levels with the last verse card. */
+@media (orientation:landscape) and (max-height:540px){
+  #view-home > .bread-card{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+}
