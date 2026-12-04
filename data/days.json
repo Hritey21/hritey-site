@@ -38,6 +38,7 @@
     "endureth": "lasts",
     "entereth": "enters",
     "evermore": "always, forever",
+    "followeth": "follows",
     "ghost": {
       "word": "Ghost",
       "means": "Spirit"
@@ -60,6 +61,7 @@
     "seeth": "sees",
     "shalt": "will",
     "shew": "show",
+    "shineth": "shines",
     "stayed": "fixed, resting",
     "stedfast": "steadfast",
     "taketh": "takes",
@@ -71,6 +73,7 @@
     "trusteth": "trusts",
     "unto": "to",
     "verily": "truly",
+    "waiteth": "waits",
     "wilt": "will",
     "ye": "you (all)"
   },
@@ -108,6 +111,9 @@
     },
     "2026-11-29": {
       "theme": "Peace"
+    },
+    "2026-12-06": {
+      "theme": "Light in the Waiting"
     }
   },
   "days": {
@@ -1262,6 +1268,398 @@
         "father": "St. Clement of Rome",
         "work": "Letter to the Corinthians, Chapter 20",
         "source_url": "https://www.newadvent.org/fathers/1010.htm"
+      }
+    },
+    "2026-12-06": {
+      "side": "The LORD is my light",
+      "audio_url": "/audio/2026-12-06.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 27:1",
+          "text": "The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?"
+        },
+        {
+          "ref": "John 8:12",
+          "text": "Then spake Jesus again unto them, saying, I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life."
+        },
+        {
+          "ref": "1 John 1:5",
+          "text": "This then is the message which we have heard of him, and declare unto you, that God is light, and in him is no darkness at all."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 27:1, the LORD is my light and my what?",
+          "choices": [
+            "My light and my salvation",
+            "My light and my sorrow",
+            "My light and my silence"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In John 8:12, he that followeth Jesus shall not walk in what?",
+          "choices": [
+            "In darkness",
+            "In riches",
+            "In the sea"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In 1 John 1:5, God is light, and in him is no what at all?",
+          "choices": [
+            "No joy at all",
+            "No darkness at all",
+            "No light at all"
+          ],
+          "answer": 1
+        }
+      ],
+      "commentary": {
+        "text": "By Him our foolish and darkened understanding blossoms up anew towards His marvellous light.",
+        "father": "St. Clement of Rome",
+        "work": "Letter to the Corinthians, Chapter 36",
+        "source_url": "https://www.newadvent.org/fathers/1010.htm"
+      }
+    },
+    "2026-12-07": {
+      "side": "Wait on the LORD",
+      "audio_url": "/audio/2026-12-07.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 27:14",
+          "text": "Wait on the LORD: be of good courage, and he shall strengthen thine heart: wait, I say, on the LORD."
+        },
+        {
+          "ref": "Romans 13:11",
+          "text": "And that, knowing the time, that now it is high time to awake out of sleep: for now is our salvation nearer than when we believed."
+        },
+        {
+          "ref": "Romans 13:12",
+          "text": "The night is far spent, the day is at hand: let us therefore cast off the works of darkness, and let us put on the armour of light."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 27:14, wait on the LORD: be of good courage, and he shall strengthen what?",
+          "choices": [
+            "Thy house",
+            "Thine heart",
+            "Thy hand"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In Romans 13:11, for now is our salvation nearer than when we what?",
+          "choices": [
+            "When we doubted",
+            "When we slept",
+            "When we believed"
+          ],
+          "answer": 2
+        },
+        {
+          "verse": 2,
+          "q": "In Romans 13:12, let us cast off the works of darkness, and let us put on what?",
+          "choices": [
+            "The armour of light",
+            "The garments of kings",
+            "The chains of fear"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "Those who are thus continually engaged, are waiting entirely on the Lord, and say, ‘Let us follow on to know the Lord: we shall find Him ready as the morning, and He will come to us as the early and the latter rain for the earth.’",
+        "father": "St. Athanasius",
+        "work": "Festal Letter 20",
+        "source_url": "https://www.newadvent.org/fathers/2806020.htm"
+      }
+    },
+    "2026-12-08": {
+      "side": "They have seen a great light",
+      "audio_url": "/audio/2026-12-08.mp3",
+      "verses": [
+        {
+          "ref": "Isaiah 9:2",
+          "text": "The people that walked in darkness have seen a great light: they that dwell in the land of the shadow of death, upon them hath the light shined."
+        },
+        {
+          "ref": "Matthew 4:16",
+          "text": "The people which sat in darkness saw great light; and to them which sat in the region and shadow of death light is sprung up."
+        },
+        {
+          "ref": "Luke 1:79",
+          "text": "To give light to them that sit in darkness and in the shadow of death, to guide our feet into the way of peace."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Isaiah 9:2, the people that walked in darkness have seen what?",
+          "choices": [
+            "A great storm",
+            "A great light",
+            "A great city"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In Matthew 4:16, to them which sat in the region and shadow of death, what is sprung up?",
+          "choices": [
+            "War",
+            "Night",
+            "Light"
+          ],
+          "answer": 2
+        },
+        {
+          "verse": 2,
+          "q": "In Luke 1:79, to give light to them that sit in darkness, to guide our feet into what?",
+          "choices": [
+            "The way of peace",
+            "The way of riches",
+            "The way of the sea"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "How, then, was He manifested to the world? A star shone forth in heaven above all the other stars, the light of which was inexpressible, while its novelty struck men with astonishment.",
+        "father": "St. Ignatius of Antioch",
+        "work": "Epistle to the Ephesians, Chapter 19",
+        "source_url": "https://www.newadvent.org/fathers/0104.htm"
+      }
+    },
+    "2026-12-09": {
+      "side": "The LORD shall be a light unto me",
+      "audio_url": "/audio/2026-12-09.mp3",
+      "verses": [
+        {
+          "ref": "Micah 7:8",
+          "text": "Rejoice not against me, O mine enemy: when I fall, I shall arise; when I sit in darkness, the LORD shall be a light unto me."
+        },
+        {
+          "ref": "John 1:4",
+          "text": "In him was life; and the life was the light of men."
+        },
+        {
+          "ref": "John 1:5",
+          "text": "And the light shineth in darkness; and the darkness comprehended it not."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Micah 7:8, when I sit in darkness, who shall be a light unto me?",
+          "choices": [
+            "Mine enemy",
+            "The LORD",
+            "A stranger"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In John 1:4, in him was life; and the life was what?",
+          "choices": [
+            "The light of men",
+            "The fear of men",
+            "The sleep of men"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In John 1:5, the light shineth in darkness; and the darkness did what?",
+          "choices": [
+            "Put it out",
+            "Comprehended it not",
+            "Hid it away"
+          ],
+          "answer": 1
+        }
+      ],
+      "commentary": {
+        "text": "But communion with God is life and light, and the enjoyment of all the benefits which He has in store.",
+        "father": "St. Irenaeus of Lyons",
+        "work": "Against Heresies, Book 5, Chapter 27",
+        "source_url": "https://www.newadvent.org/fathers/0103527.htm"
+      }
+    },
+    "2026-12-10": {
+      "side": "A light unto my path",
+      "audio_url": "/audio/2026-12-10.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 119:105",
+          "text": "Thy word is a lamp unto my feet, and a light unto my path."
+        },
+        {
+          "ref": "2 Peter 1:19",
+          "text": "We have also a more sure word of prophecy; whereunto ye do well that ye take heed, as unto a light that shineth in a dark place, until the day dawn, and the day star arise in your hearts:"
+        },
+        {
+          "ref": "Ephesians 5:8",
+          "text": "For ye were sometimes darkness, but now are ye light in the Lord: walk as children of light:"
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 119:105, thy word is a lamp unto my feet, and a light unto what?",
+          "choices": [
+            "My house",
+            "My crown",
+            "My path"
+          ],
+          "answer": 2
+        },
+        {
+          "verse": 1,
+          "q": "In 2 Peter 1:19, take heed, as unto a light that shineth in a dark place, until what?",
+          "choices": [
+            "The day dawn",
+            "The night falls",
+            "The storm ends"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Ephesians 5:8, now are ye light in the Lord: walk as what?",
+          "choices": [
+            "Children of the night",
+            "Children of light",
+            "Strangers to light"
+          ],
+          "answer": 1
+        }
+      ],
+      "commentary": {
+        "text": "For to follow the Saviour is to be a partaker of salvation, and to follow light is to receive light.",
+        "father": "St. Irenaeus of Lyons",
+        "work": "Against Heresies, Book 4, Chapter 14",
+        "source_url": "https://www.newadvent.org/fathers/0103414.htm"
+      }
+    },
+    "2026-12-11": {
+      "side": "Thy light is come",
+      "audio_url": "/audio/2026-12-11.mp3",
+      "verses": [
+        {
+          "ref": "Isaiah 60:1",
+          "text": "Arise, shine; for thy light is come, and the glory of the LORD is risen upon thee."
+        },
+        {
+          "ref": "Ephesians 5:14",
+          "text": "Wherefore he saith, Awake thou that sleepest, and arise from the dead, and Christ shall give thee light."
+        },
+        {
+          "ref": "Luke 2:32",
+          "text": "A light to lighten the Gentiles, and the glory of thy people Israel."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Isaiah 60:1, arise, shine; for what is come?",
+          "choices": [
+            "Thy sorrow",
+            "Thy light",
+            "The night"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In Ephesians 5:14, awake thou that sleepest, and arise from the dead, and who shall give thee light?",
+          "choices": [
+            "The kings of earth",
+            "Christ",
+            "The moon"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 2,
+          "q": "In Luke 2:32, a light to lighten whom?",
+          "choices": [
+            "The mountains",
+            "The seas",
+            "The Gentiles"
+          ],
+          "answer": 2
+        }
+      ],
+      "commentary": {
+        "text": "For since Christ is the true sun and the true day, as the worldly sun and worldly day depart, when we pray and ask that light may return to us again, we pray for the advent of Christ, which shall give us the grace of everlasting light.",
+        "father": "St. Cyprian of Carthage",
+        "work": "Treatise 4, On the Lord's Prayer, Chapter 35",
+        "source_url": "https://www.newadvent.org/fathers/050704.htm"
+      }
+    },
+    "2026-12-12": {
+      "side": "More than they that watch for the morning",
+      "audio_url": "/audio/2026-12-12.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 130:6",
+          "text": "My soul waiteth for the Lord more than they that watch for the morning: I say, more than they that watch for the morning."
+        },
+        {
+          "ref": "1 Thessalonians 5:5",
+          "text": "Ye are all the children of light, and the children of the day: we are not of the night, nor of darkness."
+        },
+        {
+          "ref": "John 12:46",
+          "text": "I am come a light into the world, that whosoever believeth on me should not abide in darkness."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 130:6, my soul waiteth for the Lord more than they that watch for what?",
+          "choices": [
+            "The morning",
+            "The evening",
+            "The harvest"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In 1 Thessalonians 5:5, ye are all the children of light, and the children of what?",
+          "choices": [
+            "The night",
+            "The world",
+            "The day"
+          ],
+          "answer": 2
+        },
+        {
+          "verse": 2,
+          "q": "In John 12:46, I am come a light into the world, that whosoever believeth on me should not abide in what?",
+          "choices": [
+            "Darkness",
+            "Riches",
+            "Fear"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "In the Birth of the Son light dawned,—and darkness fled from the world,—and the earth was enlightened; then let it give glory—to the brightness of the Father Who has enlightened it!",
+        "father": "St. Ephrem the Syrian",
+        "work": "Hymns for the Feast of the Epiphany, Hymn 15",
+        "source_url": "https://www.ccel.org/ccel/schaff/npnf213.iii.vi.xvi.html"
       }
     }
   },
