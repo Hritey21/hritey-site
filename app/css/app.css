@@ -379,7 +379,7 @@ html,body{background:var(--cream)}
   #view-home > .btn-quiz,#view-home > .btn-daily{grid-column:1/-1}
   /* Keep a true 9:16 Short frame — never stretch wide (that showed the
      blurred YouTube thumbnail sides). Size from height, then derive width. */
-  #view-home > .bread-card{width:max-content;max-width:100%;justify-self:start;padding:59px 34px 18px}
+  #view-home > .bread-card{width:max-content;max-width:100%;justify-self:start;padding:34px 34px 18px;margin-top:60px}
   .video-wrap.portrait{width:calc(min(58vh,260px)*9/16);max-width:100%;height:min(58vh,260px);
     aspect-ratio:auto;margin:0 auto;border-radius:10px}
   .bread-card .btn-watch{width:100%;max-width:100%;margin-top:10px}
