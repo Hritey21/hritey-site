@@ -487,9 +487,9 @@
     if(key<todayKey)$('notice').textContent='Showing the bread for '+GREG_LONG[parseKey(key).getMonth()]+' '+parseKey(key).getDate()+'.';
    safe('hero-video',function(){
     // Video: today's own video when the data file has one. When it does not
-    // (e.g. early morning, before the 6 PM post), show the most recent
-    // earlier day's video instead, with a small "arrives at 6 PM" line —
-    // never an empty placeholder when a recent video exists.
+    // (e.g. early morning, before today's post), show the most recent
+    // earlier day's video instead — never an empty placeholder when a
+    // recent video exists. The caption stays; no schedule time line.
     var watch=$('watch'),wrap=$('video-wrap'),poster=$('video-poster');
     var own=day.video&&day.video.youtube_id?day.video:null;
     var fallback=null;
@@ -505,12 +505,11 @@
     // in a true 9:16 frame so the blurred 16:9 letterbox is cropped away.
     var thumb=vid?(orient==='portrait'||!(vsrc&&vsrc.thumbnail_url)?'https://i.ytimg.com/vi/'+vid+'/maxresdefault.jpg':vsrc.thumbnail_url):'';
     var titleEl=$('video-title'),noteEl=$('video-note');
-    if(fallback){
-      if(titleEl){titleEl.textContent=fallback.title||'';titleEl.hidden=!fallback.title;}
-      if(noteEl){noteEl.textContent='Today’s new video arrives at 6 PM';noteEl.hidden=false;}
-    }else{
-      if(titleEl)titleEl.hidden=true;
-      if(noteEl)noteEl.hidden=true;
+    if(noteEl){noteEl.textContent='';noteEl.hidden=true;}
+    if(titleEl){
+      var cap=(vsrc&&vsrc.title)||'';
+      titleEl.textContent=cap;
+      titleEl.hidden=!cap;
     }
     var posterImg=$('video-poster-img');
     if(poster){poster.classList.remove('has-img');poster.style.backgroundImage='';}

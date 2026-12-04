@@ -79,9 +79,9 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .video-close{position:absolute;top:8px;right:8px;z-index:3;font:inherit;font-size:15px;font-weight:700;
   color:#fdf3e7;background:rgba(43,26,20,.72);border:1.5px solid var(--gold-soft);border-radius:999px;
   padding:6px 12px;min-height:40px;cursor:pointer}
-.video-title{font-weight:600;font-size:18.5px;font-style:normal;text-align:center;margin:12px 0 0;color:var(--ink);
+.video-title{font-weight:600;font-size:18.5px;font-style:normal;text-align:center;margin:10px 0 0;color:var(--ink);
   font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
-.video-note{font-style:normal;font-weight:600;font-size:17.5px;text-align:center;margin:6px 0 0;color:var(--ink);
+.video-note{display:none;font-style:normal;font-weight:600;font-size:17.5px;text-align:center;margin:0;color:var(--ink);
   font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .watch-listen{display:flex;gap:10px;align-items:stretch;margin-top:14px}
 .watch-listen .btn-watch{flex:1.15;width:auto;margin:0;display:flex;align-items:center;justify-content:center}

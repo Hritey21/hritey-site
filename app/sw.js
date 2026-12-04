@@ -1,7 +1,7 @@
 /* HRITEY app service worker — offline shell (scope: /app/) + daily push.
    Subscriptions are created in js/push.js; the sender is the Cloudflare
    Worker in /push-worker/ (it holds the VAPID private key as a secret). */
-var CACHE = 'hritey-app-v46';
+var CACHE = 'hritey-app-v47';
 var SHELL = [
   './',
   './index.html',
@@ -83,7 +83,7 @@ self.addEventListener('push', function (event) {
     try { data = { body: event.data ? event.data.text() : '' }; } catch (e2) { data = {}; }
   }
   var title = data.title || "Today's Bread";
-  var body = data.body || (data.ref ? data.ref + ' — Today’s Bread is ready.' : 'Today’s Bread is ready.');
+  var body = data.body || data.ref || '';
   var options = {
     body: body,
     icon: data.icon || './icons/icon-192.png',

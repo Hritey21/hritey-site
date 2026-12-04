@@ -69,7 +69,7 @@
     },
 
     // The device's IANA time zone (e.g. "Africa/Asmara"), so the daily push
-    // arrives at about 9 each morning wherever the person is. Sent with the
+    // is delivered in the person's local time zone. Sent with the
     // subscription on allow and again every time the app opens, so a move to
     // a new time zone updates itself.
     _timeZone: function () {
@@ -176,7 +176,7 @@
       return registration.pushManager.getSubscription();
     }).then(function (sub) {
       if (sub && window.Notification.permission === 'granted') {
-        showOn('Today’s Bread will arrive each morning. Glory to God.');
+        showOn('You’ll get a notification with today’s verse. Glory to God.');
         // Silently re-register: devices that allowed notifications before
         // the sender existed (or before an earlier delivery attempt) get
         // their subscription posted again on open. No prompt, no fuss.
@@ -189,7 +189,7 @@
       say('Asking…');
       api.subscribe().then(function (result) {
         if (result.ok && result.delivered) {
-          showOn('Today’s Bread will arrive each morning. Glory to God.');
+          showOn('You’ll get a notification with today’s verse. Glory to God.');
         } else if (result.ok) {
           showOn('You’re all set.');
         } else if (result.reason === 'ios-install-first') {
