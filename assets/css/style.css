@@ -395,3 +395,8 @@ footer{padding-bottom:26px}
 @media (max-width:480px){
   .glory,.words,.exit-quiz,.header-bread .hb-theme,.header-bread .hb-latin,.week-list .wl-state,.ep-latest,footer .tiny,footer .soon{font-size:15px}
 }
+
+/* Dec 4: match app polish — legible video caption, even (lining) numerals */
+.video-title{font-size:18.5px;font-style:normal;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.video-note{font-style:normal;font-weight:600;font-size:17.5px;color:var(--ink);font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.verse .ref,.reveal .ref,.ref,.date,#streak-count,.quiz{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
