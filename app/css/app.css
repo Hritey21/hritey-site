@@ -6,6 +6,7 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
    so the saint scroll and social row are never hidden behind the fixed tab bar. */
 .app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--cream);
   padding:env(safe-area-inset-top, 0px) 0 calc(136px + env(safe-area-inset-bottom));position:relative;isolation:isolate}
+.scroll.saint{scroll-margin-bottom:calc(136px + env(safe-area-inset-bottom, 0px))}
 @media(min-width:700px){.app{margin:18px auto;border-radius:14px;overflow:hidden}}
 /* Side inset used to live on .app (with a negative margin on the band). Keep it on
    the content instead, so the ornamental band can be full-bleed with no overlap. */
@@ -156,7 +157,7 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .verses{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .verses .verse{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 15px}
 .verses .ref{margin:0 0 3px;font-size:17px}
-.verses blockquote{margin:0;font-style:italic;font-weight:600;line-height:1.5}
+.verses blockquote,.app .scroll blockquote{margin:0;font-style:italic;font-weight:600;line-height:1.5;color:var(--ink)}
 .verses .words{margin:5px 0 0;font-size:14.5px;font-weight:600;color:#5D4126}
 .quiz{text-align:center}
 .quiz .sub,.share-card .sub{color:var(--ink);margin:4px 0 12px;font-size:19px;font-weight:600}
@@ -412,14 +413,14 @@ html,body{background:var(--cream)}
 
 /* Dec 4: larger, heavier small text — easier to read on a phone.
    Uses the real Medium (500) and Bold (600/700) Cormorant faces. */
-.verses blockquote{font-size:21px;font-weight:600;line-height:1.5}
+.verses blockquote,.app .scroll blockquote{font-size:21px;font-weight:600;line-height:1.5;color:var(--ink)}
 .hero-verse blockquote{font-size:22px}
 .verses .words{font-size:16.5px;font-weight:600;color:#3a2818}
 .streak-sub,.push-sub,.ep-card .ep-note,.family-intro{
   font-size:17px;font-weight:600;color:#3a2818;line-height:1.45}
 .folder-tab .folder-range,.week-list .wl-side{
   font-size:16.5px;font-weight:600;color:#3a2818}
-.app .scroll cite{font-size:17.5px;font-weight:700;color:#5c3d16}
+.app .scroll cite{font-size:17px;font-weight:700;font-style:normal;color:#5c3d16}
 .app .handle{font-size:16.5px;font-weight:600;color:var(--ink)}
 .tab{font-size:16px;font-weight:700}
 @media (max-width:480px){
@@ -438,8 +439,9 @@ html,body{background:var(--cream)}
   html,body,.app{font-size:22px;font-weight:600;border:0!important;outline:none!important}
   .app,.app.manuscript-frame{border:0!important;outline:none!important;box-shadow:none!important}
   .app.manuscript-frame::before{content:none!important;display:none!important}
-  .app{padding-bottom:calc(66px + var(--safe-bottom, 0px))!important}
-  html{scroll-padding-bottom:calc(66px + var(--safe-bottom, 0px))}
+  .app{padding-bottom:calc(80px + var(--safe-bottom, 0px))!important}
+  html{scroll-padding-bottom:calc(80px + var(--safe-bottom, 0px))}
+  .scroll.saint{scroll-margin-bottom:calc(80px + var(--safe-bottom, 0px))}
   .app-header,.app > .notice,main,.app-footer{
     padding-left:calc(12px + var(--safe-left, 0px));padding-right:calc(12px + var(--safe-right, 0px))}
 
@@ -477,15 +479,14 @@ html,body{background:var(--cream)}
   #view-bread .card,#view-family .card,#view-family .ep-card{width:100%;max-width:none;box-sizing:border-box}
 
   /* Shared body/card type scale */
-  .verses blockquote,.hero-verse blockquote,.reveal blockquote{font-size:25px;font-weight:700;line-height:1.4}
+  .verses blockquote,.hero-verse blockquote,.reveal blockquote,.app .scroll blockquote{font-size:25px;font-weight:700;line-height:1.4;color:var(--ink)}
   .verses .ref,.hero-verse .ref,.reveal .ref{font-size:20px;font-weight:700}
   .verses .words{font-size:19px;font-weight:600;color:#3a2818}
   h2,h3,.quiz h3,.streak-card h2,.push-card h2,.share-card h3,#view-bread h3,#view-family h2,
   .install-sheet h2{font-size:22px;font-weight:700}
   .quiz .sub,.family-intro,.streak-sub,.push-sub,.ep-card .ep-note,.ep-card .ep-title,
   .channel-link,.sheet-lead,.steps p{font-size:20px;font-weight:600}
-  .app .scroll blockquote{font-size:21px;font-weight:700}
-  .app .scroll cite{font-size:20px;font-weight:700}
+  .app .scroll cite{font-size:20px;font-weight:700;font-style:normal}
   .folder-tab{display:grid;grid-template-columns:minmax(0,1.3fr) 11.5em auto;align-items:center;gap:12px;text-align:left}
   .folder-tab .folder-theme{font-size:21px;font-weight:700;white-space:nowrap}
   .folder-tab .folder-range{font-size:20px;font-weight:600;text-align:left;justify-self:start}
