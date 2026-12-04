@@ -352,3 +352,18 @@ html,body{background:var(--cream)}
 @media (orientation: landscape) and (max-height: 500px) and (display-mode: browser){
   .app{padding-bottom:0}
 }
+
+/* Dec 4: bold tab labels; highlight the himbasha on Daily Bread */
+.tab{font-weight:700}
+.tab.active{font-weight:700}
+.tab[data-view="view-bread"] .tab-thumb{
+  width:36px;height:36px;
+  opacity:1;filter:none;
+  border:2px solid var(--gold);
+  box-shadow:0 0 0 1px rgba(176,138,62,.4),0 0 10px 2px rgba(201,158,70,.55)}
+.tab.active[data-view="view-bread"] .tab-thumb{
+  border-color:var(--gold);
+  box-shadow:0 0 0 1px rgba(176,138,62,.4),0 0 10px 2px rgba(201,158,70,.55)}
+@media (orientation: landscape) and (max-height: 500px){
+  .tab[data-view="view-bread"] .tab-thumb{width:26px;height:26px}
+}
