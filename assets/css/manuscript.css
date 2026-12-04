@@ -1,8 +1,10 @@
 /* HRITEY — Illuminated manuscript design system (shared by hritey.com and /app/).
    Palette: ink rgb(56,30,20) · pomegranate rgb(136,20,34) · button red rgb(124,27,11)
             cream/parchment rgb(245,228,196) · gold rgb(201,158,70) */
-@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-Regular.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
-@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-Italic.woff2") format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-Regular.woff2") format("woff2");font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-Italic.woff2") format("woff2");font-weight:400 500;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-Bold.woff2") format("woff2");font-weight:600 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-BoldItalic.woff2") format("woff2");font-weight:600 700;font-style:italic;font-display:swap}
 @font-face{font-family:"Noto Serif Ethiopic";src:url("../fonts/noto-serif-ethiopic-subset.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
