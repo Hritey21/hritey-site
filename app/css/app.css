@@ -12,12 +12,14 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .app-header,.app .flourish,.app > .notice,main,.app-footer{padding-left:16px;padding-right:16px}
 
 /* Header (mockup: logo left, wordmark + glory centre, Today's Bread right) */
-.app-header{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center}
-.header-logo{width:72px;height:72px;border-radius:15px;display:block}
-.brand{text-align:center;min-width:0}
+.app-header{display:grid;grid-template-columns:72px 1fr auto;grid-template-areas:"logo brand bread" "glory glory glory";gap:6px 12px;align-items:center}
+.header-logo{grid-area:logo;width:72px;height:72px;border-radius:15px;display:block}
+.brand{grid-area:brand;text-align:center;min-width:0}
+.header-bread{grid-area:bread}
+.glory{grid-area:glory}
 .wordmark{margin:0;font-size:32px;font-weight:600;line-height:.95;letter-spacing:.2em;padding-left:.2em}
 .wordmark-eth{margin:4px 0 0;font-size:15px;line-height:1.15;letter-spacing:.14em;padding-left:.14em;color:var(--ink)}
-.glory{margin:5px 0 0;font-size:16px;font-weight:700;font-style:italic;color:var(--ink-soft);line-height:1.25;text-align:center}
+.glory{margin:2px 0 0;font-size:19px;font-weight:700;font-style:italic;color:#7A5A12;line-height:1.25;text-align:center}
 .header-bread{text-align:right;border-left:1.5px solid var(--gold-soft);padding-left:11px}
 .header-bread p{margin:0}
 .header-bread .eth{font-size:15px;color:var(--pom)}
@@ -32,11 +34,11 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 /* Smallest phones (iPhone SE 1st gen / 320px): shrink further so the wordmark fits.
    Leave the 411px rule alone so 360–411px Android phones keep the earlier fix. */
 @media (max-width:330px){
-  .app-header{grid-template-columns:56px 1fr auto;gap:6px}
+  .app-header{grid-template-columns:56px 1fr auto;gap:4px 6px}
   .header-logo{width:56px;height:56px}
   .wordmark{font-size:18px;letter-spacing:.04em;padding-left:.04em}
   .wordmark-eth{font-size:13px;letter-spacing:.04em;padding-left:.04em}
-  .glory{font-size:13px}
+  .glory{font-size:16px}
   .header-bread{padding-left:7px}
   .hb-latin{font-size:13.5px}
   .hb-theme{font-size:13px;max-width:96px}
@@ -326,7 +328,7 @@ html,body{background:var(--cream)}
   .app-header,.app > .notice,main,.app-footer{
     padding-left:calc(16px + var(--safe-left));padding-right:calc(16px + var(--safe-right))}
   /* True centre axis: equal side columns, logo left, Today's Bread right. */
-  .app-header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:12px;padding-top:8px}
+  .app-header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"logo brand bread" "logo glory bread";align-items:start;gap:12px;padding-top:8px}
   .header-logo{width:52px;height:52px;border-radius:11px;justify-self:start}
   .brand{justify-self:center;text-align:center;overflow:visible}
   .wordmark{font-size:24px;letter-spacing:.12em;padding-left:.12em}
@@ -453,11 +455,12 @@ html,body{background:var(--cream)}
 
   /* Header: bigger/bolder type, room under the band, not tucked in corners */
   .app-header{align-items:center;gap:12px;padding-top:10px;
+    grid-template-areas:"logo brand bread" "logo glory bread";
     padding-left:calc(16px + var(--safe-left, 0px));padding-right:calc(16px + var(--safe-right, 0px))}
   .header-logo{width:64px;height:64px;border-radius:13px;align-self:center;justify-self:start}
   .wordmark{font-size:30px;font-weight:700;letter-spacing:.1em;padding-left:.1em;line-height:.95}
   .wordmark-eth{font-size:17px;font-weight:700;margin-top:1px;letter-spacing:.08em;padding-left:.08em}
-  .glory{font-size:16px;font-weight:700;margin:4px 0 0;line-height:1.2;white-space:normal;text-align:center;text-wrap:balance}
+  .glory{font-size:20px;font-weight:700;font-style:italic;color:#7A5A12;margin:4px 0 0;line-height:1.25;white-space:normal;text-align:center;text-wrap:balance}
   .glory br{display:block;width:auto;height:auto;overflow:visible}
   .header-bread{border:0!important;border-left:0!important;box-shadow:none!important;padding:0!important;justify-self:end;align-self:center;text-align:right}
   .header-bread .eth{font-size:18px;font-weight:700}
