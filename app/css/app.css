@@ -380,7 +380,7 @@ html,body{background:var(--cream)}
   /* Keep a true 9:16 Short frame — never stretch wide (that showed the
      blurred YouTube thumbnail sides). Size from height, then derive width. */
   #view-home > .bread-card{width:max-content;max-width:100%;justify-self:start;padding:34px 34px 18px;margin-top:60px}
-  .video-wrap.portrait{width:calc(min(58vh,260px)*9/16);max-width:100%;height:min(58vh,260px);
+  .video-wrap.portrait{width:calc(min(74vh,340px)*9/16);max-width:100%;height:min(74vh,340px);
     aspect-ratio:auto;margin:0 auto;border-radius:10px}
   .bread-card .btn-watch{width:100%;max-width:100%;margin-top:10px}
   .play{width:42px;height:42px;font-size:16px;bottom:10px}
@@ -516,4 +516,16 @@ html,body{background:var(--cream)}
   .ep-latest,.ep-watch,.sheet-note,.sheet-later,.row-label{font-size:18px;font-weight:600}
   .tab{font-size:18px;font-weight:700}
   .tab[data-view="view-bread"] .tab-thumb{width:28px;height:28px}
+}
+
+/* Phone landscape: YouTube's player needs ~200px+ width, so the small
+   in-card frame showed it half off-screen. While playing, lift the
+   player into a centered 9:16 overlay sized from the screen height. */
+@media (orientation:landscape) and (max-height:540px){
+  .video-wrap.portrait.playing{position:fixed;z-index:2000;top:50%;left:50%;
+    transform:translate(-50%,-50%);height:calc(100vh - 20px);height:calc(100dvh - 20px);
+    width:auto;max-width:none;max-height:none;aspect-ratio:9/16;margin:0;overflow:visible;
+    border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(26,16,12,.9);border-radius:12px}
+  .video-wrap.portrait.playing iframe{border-radius:9px}
+  .video-wrap.portrait.playing .video-close{top:0;right:auto;left:calc(100% + 14px)}
 }
