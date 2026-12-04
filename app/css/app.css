@@ -313,27 +313,43 @@ html,body{background:var(--cream)}
   html,body{background:var(--cream)}
   .app{--safe-top:env(safe-area-inset-top, 0px);--safe-left:env(safe-area-inset-left, 0px);
     --safe-right:env(safe-area-inset-right, 0px);--safe-bottom:env(safe-area-inset-bottom, 0px);
-    max-width:none;width:100%;margin:0!important;border-radius:0!important;
-    padding:0 0 calc(52px + var(--safe-bottom))}
+    max-width:none;width:100%;margin:0!important;border-radius:0!important;overflow:hidden;
+    padding:0 0 calc(68px + var(--safe-bottom));
+    scroll-padding-bottom:calc(68px + var(--safe-bottom))}
+  html{scroll-padding-bottom:calc(68px + var(--safe-bottom))}
   /* Full-bleed band: pattern goes edge to edge, 28px of ornament below the notch */
   .top-band{border-radius:0;width:100%;height:calc(28px + var(--safe-top));margin:0;
     object-fit:cover;object-position:center bottom}
   .top-band,.app-header,.app .flourish{position:relative}
   .app.manuscript-frame::before{top:calc(var(--safe-top) + 28px);left:5px;right:5px}
-  .app-header,.app .flourish,.app > .notice,main,.app-footer{
+  /* Content keeps 16px side inset; the flourish is full-bleed except the notch. */
+  .app-header,.app > .notice,main,.app-footer{
     padding-left:calc(16px + var(--safe-left));padding-right:calc(16px + var(--safe-right))}
-  .app-header{grid-template-columns:auto 1fr auto;align-items:start;gap:14px;padding-top:8px}
-  .header-logo{width:52px;height:52px;border-radius:11px}
+  /* True centre axis: equal side columns, logo left, Today's Bread right. */
+  .app-header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:12px;padding-top:8px}
+  .header-logo{width:52px;height:52px;border-radius:11px;justify-self:start}
+  .brand{justify-self:center;text-align:center;overflow:visible}
   .wordmark{font-size:24px;letter-spacing:.12em;padding-left:.12em}
-  .wordmark-eth{font-size:14px;margin-top:2px;letter-spacing:.08em;padding-left:.08em}
-  .glory{font-size:14px;margin:6px 0 0;line-height:1.25;white-space:nowrap}
-  .glory br{display:inline-block;width:.35em;height:0;overflow:hidden}
-  .header-bread{padding-left:10px;padding-top:2px}
+  .wordmark-eth{font-size:14px;margin-top:4px;letter-spacing:.08em;padding-left:.08em}
+  /* Two centred lines, never clipped or jammed into the divider. */
+  .glory{font-size:14px;margin:8px 0 0;line-height:1.3;white-space:normal;text-align:center;text-wrap:balance}
+  .glory br{display:block;width:auto;height:auto;overflow:visible}
+  .header-bread{justify-self:end;text-align:right;padding-left:0;padding-top:2px}
   .header-bread .eth{font-size:14.5px}
   .hb-latin{font-size:16px}
   .hb-theme{font-size:14.5px;max-width:none}
-  .app .flourish{margin-top:10px}
-  .date{margin:6px 0 8px}
+  /* Gold lines run edge to edge (safe-area only), medallion on the centre axis.
+     Taller flourish so the pom has room and doesn't crowd the date. */
+  .app .flourish{
+    width:100%;max-width:none;height:32px;
+    margin:14px 0 0;padding:0;
+    box-sizing:border-box;background:
+      linear-gradient(var(--gold),var(--gold)) left var(--safe-left, 0px) top calc(50% - 3px) / calc(50% - 26px - var(--safe-left, 0px)) 2.5px no-repeat,
+      linear-gradient(var(--gold),var(--gold)) left var(--safe-left, 0px) top calc(50% + 3px) / calc(50% - 26px - var(--safe-left, 0px)) 2.5px no-repeat,
+      linear-gradient(var(--gold),var(--gold)) right var(--safe-right, 0px) top calc(50% - 3px) / calc(50% - 26px - var(--safe-right, 0px)) 2.5px no-repeat,
+      linear-gradient(var(--gold),var(--gold)) right var(--safe-right, 0px) top calc(50% + 3px) / calc(50% - 26px - var(--safe-right, 0px)) 2.5px no-repeat}
+  .app .flourish::after{width:29px;height:29px}
+  .date{margin:16px 0 10px}
 
   /* Consistent vertical rhythm between cards and sections */
   #view-home,#view-bread,#view-family{--stack-gap:12px}
