@@ -15,6 +15,35 @@
   ];
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function isStandalone(){
+    return window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+  }
+  // iOS standalone + target=_blank / window.open leaves a blank in-app Safari
+  // sheet when you return from the YouTube app. Hand off with the youtube://
+  // scheme so the PWA stays put.
+  function youtubeAppUrl(url){
+    try{
+      var u=new URL(url,location.href);
+      if(u.hostname.indexOf('youtu')===-1)return url;
+      return 'youtube://'+u.host+u.pathname+u.search;
+    }catch(e){return url;}
+  }
+  function openYouTube(url){
+    if(!url)return;
+    if(isStandalone()){location.href=youtubeAppUrl(url);return;}
+    var a=document.createElement('a');
+    a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+    document.body.appendChild(a);a.click();a.remove();
+  }
+  function bindYouTubeLink(node){
+    if(!node||node.getAttribute('data-yt-bound'))return;
+    node.setAttribute('data-yt-bound','1');
+    node.addEventListener('click',function(ev){
+      if(!isStandalone())return;
+      ev.preventDefault();
+      openYouTube(node.href);
+    });
+  }
   function pad(n){return (n<10?'0':'')+n;}
   function isoDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   function parseKey(k){var p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
@@ -472,8 +501,9 @@
     var vid=vsrc&&vsrc.youtube_id?vsrc.youtube_id:'';
     var orient=(vsrc&&vsrc.orientation)||((vsrc&&vsrc.url&&vsrc.url.indexOf('/shorts/')>=0)?'portrait':'landscape');
     wrap.classList.toggle('portrait',orient==='portrait');
-    var thumb=(vsrc&&vsrc.thumbnail_url)||(vid?'https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg':'');
-    if(thumb){poster.classList.add('has-img');poster.style.backgroundImage='url("'+thumb+'")';}
+    // Portrait Shorts: use maxres (hq default on error) and CSS object-fit:cover
+    // in a true 9:16 frame so the blurred 16:9 letterbox is cropped away.
+    var thumb=vid?(orient==='portrait'||!(vsrc&&vsrc.thumbnail_url)?'https://i.ytimg.com/vi/'+vid+'/maxresdefault.jpg':vsrc.thumbnail_url):'';
     var titleEl=$('video-title'),noteEl=$('video-note');
     if(fallback){
       if(titleEl){titleEl.textContent=fallback.title||'';titleEl.hidden=!fallback.title;}
@@ -482,24 +512,60 @@
       if(titleEl)titleEl.hidden=true;
       if(noteEl)noteEl.hidden=true;
     }
-    watch.href=(vsrc&&vsrc.url)||(vid?'https://www.youtube.com/watch?v='+vid:'https://www.youtube.com/@hriteyofficial');
-    function playInline(){
+    var posterImg=$('video-poster-img');
+    if(poster){poster.classList.remove('has-img');poster.style.backgroundImage='';}
+    if(posterImg){posterImg.removeAttribute('src');posterImg.onload=posterImg.onerror=null;}
+    if(thumb && poster && posterImg){
+      poster.classList.add('has-img');
+      posterImg.onerror=function(){
+        if(vid && posterImg.src.indexOf('hqdefault')===-1){
+          posterImg.src='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg';
+        }
+      };
+      posterImg.src=thumb;
+    }
+    function showFacade(){
+      wrap.classList.remove('playing');
+      var iframe=wrap.querySelector('iframe');
+      var closer=wrap.querySelector('.video-close');
+      if(iframe)iframe.remove();
+      if(closer)closer.remove();
+      if(poster)poster.hidden=false;
+      var playBtn=$('play-overlay');
+      if(playBtn)playBtn.hidden=false;
+    }
+    function playInline(ev){
+      if(ev)ev.preventDefault();
+      if(!vid)return;
+      if(wrap.querySelector('iframe'))return;
+      if(poster)poster.hidden=true;
+      var playBtn=$('play-overlay');
+      if(playBtn)playBtn.hidden=true;
+      wrap.classList.add('playing');
       var f=document.createElement('iframe');
-      f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0';
+      f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0&modestbranding=1';
       f.title=(vsrc&&vsrc.title)||"Today's Daily Bread video";
       f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
-        f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
-      wrap.textContent='';wrap.appendChild(f);
+      f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      f.allowFullscreen=true;
+      var closer=el('button','video-close','Close');
+      closer.type='button';
+      closer.setAttribute('aria-label','Close video');
+      closer.addEventListener('click',showFacade);
+      wrap.appendChild(f);
+      wrap.appendChild(closer);
     }
-    if(vid&&fallback&&!window.matchMedia('(min-width:700px)').matches){
-      // Fallback on phones: tap opens the video in YouTube (the app on
-      // iOS); on wider screens the fallback plays inline like today's own.
-      $('play-overlay').addEventListener('click',function(){window.open(watch.href,'_blank','noopener');});
-    }else if(vid){
-      $('play-overlay').addEventListener('click',playInline);
-      watch.addEventListener('click',function(ev){ev.preventDefault();playInline();});
+    showFacade();
+    var playBtn=$('play-overlay');
+    // Always play the daily verse video (today's or the stand-in) inside
+    // the app — never window.open or target=_blank, which left a blank
+    // Safari sheet when coming back from YouTube on iOS.
+    if(vid){
+      if(playBtn)playBtn.onclick=playInline;
+      if(watch)watch.onclick=playInline;
     }else{
-      $('play-overlay').addEventListener('click',function(){window.open(watch.href,'_blank','noopener');});
+      if(playBtn)playBtn.onclick=function(){openYouTube('https://www.youtube.com/@hriteyofficial');};
+      if(watch)watch.onclick=function(){openYouTube('https://www.youtube.com/@hriteyofficial');};
     }
    });
    safe('verses-saint',function(){
@@ -560,6 +626,7 @@
       var btn=el('a','btn-watch',fam.channel_label||'Hritey Family on YouTube');
       btn.href=fam.channel_url||'https://www.youtube.com/@hriteyofficial';
       btn.target='_blank';btn.rel='noopener noreferrer';
+      bindYouTubeLink(btn);
       box.appendChild(btn);
       var line=document.querySelector('.channel-line');if(line)line.hidden=true;
       return;
@@ -579,9 +646,14 @@
     var vid=youtubeId(ep.url);
     if(vid){
       card.addEventListener('click',function(ev){
-        // Phones: let the card's YouTube link open directly (YouTube app
-        // on iOS). Inline embed only on wider screens (iPad/desktop).
-        if(!window.matchMedia('(min-width:700px)').matches)return;
+        // Phones: open the YouTube app without target=_blank / window.open,
+        // which left a blank in-app Safari sheet on the way back. Inline
+        // embed only on wider screens (iPad/desktop).
+        if(!window.matchMedia('(min-width:700px)').matches){
+          ev.preventDefault();
+          openYouTube(card.href);
+          return;
+        }
         ev.preventDefault();
         var f=document.createElement('iframe');
         f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&rel=0';
@@ -615,6 +687,10 @@
       var vs=$('verses');vs.textContent='';var li2=el('li','verse');li2.appendChild(el('p',null,'Verses could not be loaded.'));vs.appendChild(li2);
       var ep=$('episodes');ep.textContent='';var li3=el('li');li3.appendChild(el('p',null,'Episodes could not be loaded.'));ep.appendChild(li3);
     });
+
+  bindYouTubeLink($('family-channel'));
+  var footerYt=document.querySelector('.social-row a[href*="youtube"]');
+  bindYouTubeLink(footerYt);
 
   // ---- PWA: service worker (offline shell) + iOS hint -----------------------
   if('serviceWorker' in navigator){

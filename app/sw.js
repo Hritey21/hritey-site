@@ -1,7 +1,7 @@
 /* HRITEY app service worker — offline shell (scope: /app/) + daily push.
    Subscriptions are created in js/push.js; the sender is the Cloudflare
    Worker in /push-worker/ (it holds the VAPID private key as a secret). */
-var CACHE = 'hritey-app-v45';
+var CACHE = 'hritey-app-v46';
 var SHELL = [
   './',
   './index.html',
@@ -46,7 +46,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
   // Audio and video are never shell-cached.
-  if (url.pathname.indexOf('/audio/') >= 0 || url.hostname.indexOf('youtube') >= 0) return;
+  if (url.pathname.indexOf('/audio/') >= 0 || /youtube|ytimg|googlevideo|ggpht/.test(url.hostname)) return;
   // Navigations (e.g. ?date=YYYY-MM-DD#bread for a tapped day) always go to the
   // network first, so a day link can never be rewritten to a cached page; the
   // cached shell is only an offline fallback.

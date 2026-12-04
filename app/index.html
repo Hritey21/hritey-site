@@ -33,7 +33,7 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1206x2622.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1320x2868.png">
 <link rel="stylesheet" href="../assets/css/manuscript.css?v=b25">
-<link rel="stylesheet" href="css/app.css?v=b36">
+<link rel="stylesheet" href="css/app.css?v=b37">
 </head>
 <body>
 <div class="app manuscript-frame">
@@ -65,13 +65,16 @@
         <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
         <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
         <div class="video-wrap portrait" id="video-wrap">
-          <div class="video-poster" id="video-poster" aria-hidden="true"><span class="vp-cross">✙</span><span class="vp-text">Today's video posts at 6 PM PT</span></div>
+          <div class="video-poster" id="video-poster" aria-hidden="true">
+            <img class="video-poster-img" id="video-poster-img" alt="">
+            <span class="vp-cross">✙</span><span class="vp-text">Today's video posts at 6 PM PT</span>
+          </div>
           <button class="play" id="play-overlay" type="button" aria-label="Play today's Daily Bread video"><span aria-hidden="true">▶</span></button>
         </div>
         <p class="video-title" id="video-title" hidden></p>
         <p class="video-note" id="video-note" hidden></p>
         <h2 id="today-title" class="sr-only">Today's Bread</h2>
-        <a class="btn-watch" id="watch" href="https://www.youtube.com/@hriteyofficial" target="_blank" rel="noopener noreferrer">Watch</a>
+        <button class="btn-watch" id="watch" type="button">Watch</button>
       </section>
 
       <section aria-labelledby="home-verses-title">
@@ -226,6 +229,6 @@
 </div>
 <script src="js/push.js?v=b23" defer></script>
 <script src="js/install.js?v=b23" defer></script>
-<script src="js/app.js?v=b23" defer></script>
+<script src="js/app.js?v=b24" defer></script>
 </body>
 </html>
