@@ -552,6 +552,7 @@
       closer.type='button';
       closer.setAttribute('aria-label','Close video');
       closer.addEventListener('click',showFacade);
+      f.width=String(Math.round(wrap.clientWidth));f.height=String(Math.round(wrap.clientHeight));
       wrap.appendChild(f);
       wrap.appendChild(closer);
       f.addEventListener('load',function(){setTimeout(function(){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}},400);});
