@@ -563,7 +563,8 @@
     // Safari sheet when coming back from YouTube on iOS.
     if(vid){
       if(playBtn)playBtn.onclick=playInline;
-      if(watch)watch.onclick=playInline;
+      var ytUrl=(vsrc&&vsrc.url)||('https://www.youtube.com/shorts/'+vid);
+      if(watch)watch.onclick=function(ev){if(ev)ev.preventDefault();openYouTube(ytUrl);};
     }else{
       if(playBtn)playBtn.onclick=function(){openYouTube('https://www.youtube.com/@hriteyofficial');};
       if(watch)watch.onclick=function(){openYouTube('https://www.youtube.com/@hriteyofficial');};
