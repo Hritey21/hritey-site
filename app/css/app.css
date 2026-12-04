@@ -307,13 +307,17 @@ html,body{background:var(--cream)}
 .tab.active::after{display:none}
 .tab.active{box-shadow:none}
 
-/* Dec 4: phone landscape — header and top band compact and not sticky,
-   so they don't fill half the short screen. Portrait is unchanged.
-   Tab bar rules above are left as they are. */
+/* Dec 4: phone landscape — fill the screen, compact non-sticky header,
+   slimmer tab bar. Portrait is unchanged. */
 @media (orientation: landscape) and (max-height: 500px){
+  html,body{background:var(--cream)}
+  .app{max-width:none;width:100%;margin:0!important;border-radius:0!important;
+    padding-top:env(safe-area-inset-top, 0px);
+    padding-left:env(safe-area-inset-left, 0px);
+    padding-right:env(safe-area-inset-right, 0px);
+    padding-bottom:calc(52px + env(safe-area-inset-bottom, 0px))}
+  .top-band{border-radius:0;height:16px;margin:0 0 4px}
   .top-band,.app-header,.app .flourish{position:relative}
-  .app{margin-top:0!important}
-  .top-band{height:16px;margin:0 0 4px}
   .app.manuscript-frame::before{top:calc(env(safe-area-inset-top, 0px) + 16px)}
   .app-header{grid-template-columns:40px 1fr auto;gap:8px}
   .header-logo{width:40px;height:40px;border-radius:9px}
@@ -326,4 +330,25 @@ html,body{background:var(--cream)}
   .hb-theme{font-size:13px;max-width:120px}
   .app .flourish{margin-top:4px}
   .date{margin:6px 0 8px}
+
+  /* Home: video on the left (fits the short screen), verses beside it */
+  #view-home{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;align-items:start}
+  #view-home > .date{grid-column:1/-1}
+  #view-home > .bread-card{grid-column:1;padding:28px 14px 22px;margin:0}
+  #view-home > [aria-labelledby="home-verses-title"]{grid-column:2;min-width:0}
+  #view-home > .listen{grid-column:2;width:auto;max-width:220px;margin:0 0 4px;justify-self:start}
+  #view-home > .saint,#view-home > .streak-card,#view-home > .push-card,
+  #view-home > .btn-quiz,#view-home > .btn-daily{grid-column:1/-1}
+  .video-wrap.portrait{width:auto;max-width:100%;height:auto;
+    max-height:70vh;aspect-ratio:9/16;margin:0 auto}
+  .bread-card .btn-watch{width:100%;max-width:100%;margin-top:10px}
+
+  /* Slim, full-width tab bar; icon and label sit side by side */
+  .tabbar{max-width:none;width:100%;left:0;right:0;transform:none;
+    padding:2px calc(10px + env(safe-area-inset-right, 0px)) calc(2px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px))}
+  .tab{flex-direction:row;gap:8px;min-height:44px;padding:4px 8px;font-size:14px}
+  .tab svg,.tab-thumb{width:22px;height:22px}
+}
+@media (orientation: landscape) and (max-height: 500px) and (display-mode: browser){
+  .app{padding-bottom:0}
 }
