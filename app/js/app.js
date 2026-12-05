@@ -273,6 +273,7 @@
     // The day's seed fills only now — when the quiz is completed and the
     // share card is reached. Opening the app or reading alone never fills it.
     streak.recordQuiz(quizState.key);
+    refreshWeekSeeds();
     var body=$('quiz-body');body.textContent='';
     body.appendChild(el('p','score','You got '+score+' of '+quizState.total+'.'));
     body.appendChild(el('p','sub',score===quizState.total?'Well done! Glory to God.':'Read the verses again and return tomorrow.'));
@@ -400,9 +401,11 @@
     if(k===realTodayKey)a.classList.add('today-row');
     li.appendChild(a);return li;
   }
+  var daysCache=null;
   function renderWeek(days,key,theme,data){
     // All weeks live in collapsed folders at the bottom of the Daily Bread
     // page (below the verses, Listen and the quiz): This Week first.
+    daysCache=data&&data.days||days;
     var box=$('week-folders');box.textContent='';
     var sunday=sundayOf(key);
     var keys=[];for(var i=0;i<7;i++)keys.push(addDays(sunday,i));
@@ -413,13 +416,24 @@
   }
   // Past weeks as slim manuscript folders (accordion, one open at a time).
   // A seed is filled for each day whose quiz was completed.
+  // refreshWeekSeeds updates the already-drawn week rows after a quiz,
+  // so the day's seed fills immediately without rebuilding the folders.
   function seedsFor(days,sunday){
     var wrap=el('span','seeds');wrap.setAttribute('aria-hidden','true');
     for(var i=0;i<7;i++){
       var k=addDays(sunday,i);
-      wrap.appendChild(el('span','seed'+((days[k]&&streak.hasRead(k))?'':' off')));
+      var s=el('span','seed'+((days[k]&&streak.hasRead(k))?'':' off'));
+      s.setAttribute('data-date',k);
+      wrap.appendChild(s);
     }
     return wrap;
+  }
+  function refreshWeekSeeds(){
+    var days=daysCache||{};
+    document.querySelectorAll('#week-folders .seed[data-date]').forEach(function(s){
+      var k=s.getAttribute('data-date');
+      s.className=(days[k]&&streak.hasRead(k))?'seed':'seed off';
+    });
   }
   function weekRange(sunday){
     var a=parseKey(sunday),b=parseKey(addDays(sunday,6));
