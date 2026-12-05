@@ -437,15 +437,19 @@
   }
   function weekRange(sunday){
     var a=parseKey(sunday),b=parseKey(addDays(sunday,6));
-    return GREG_SHORT[a.getMonth()]+' '+a.getDate()+'–'+GREG_SHORT[b.getMonth()]+' '+b.getDate();
+    var am=GREG_SHORT[a.getMonth()],bm=GREG_SHORT[b.getMonth()];
+    if(a.getMonth()===b.getMonth())return am+' '+a.getDate()+'–'+b.getDate();
+    return am+' '+a.getDate()+'–'+bm+' '+b.getDate();
   }
   function makeFolder(data,sunday,daysKeys,label){
     var days=data.days;
     var folder=el('div','folder');
     var theme=themeFor(data.weeks,sunday,data.schedule,days);
     var tab=el('button','folder-tab');tab.type='button';tab.setAttribute('aria-expanded','false');
-    tab.appendChild(el('span','folder-theme',label?(label+(theme?' · '+theme:'')):(theme||'Daily Bread')));
-    tab.appendChild(el('span','folder-range',weekRange(sunday)));
+    var lab=el('span','folder-label');
+    lab.appendChild(el('span','folder-theme',label?(label+(theme?' · '+theme:'')):(theme||'Daily Bread')));
+    lab.appendChild(el('span','folder-range',weekRange(sunday)));
+    tab.appendChild(lab);
     tab.appendChild(seedsFor(days,sunday));
     var body=el('ol','week-list folder-days');body.hidden=true;
     daysKeys.forEach(function(k){body.appendChild(dayItem(days,k));});
@@ -473,8 +477,10 @@
     if(older.length){
       var folder=el('div','folder');
       var tab=el('button','folder-tab');tab.type='button';tab.setAttribute('aria-expanded','false');
-      tab.appendChild(el('span','folder-theme','Older weeks'));
-      tab.appendChild(el('span','folder-range',older.length+(older.length===1?' week':' weeks')));
+      var lab=el('span','folder-label');
+      lab.appendChild(el('span','folder-theme','Older weeks'));
+      lab.appendChild(el('span','folder-range',older.length+(older.length===1?' week':' weeks')));
+      tab.appendChild(lab);
       var body=el('div','folder-days');body.hidden=true;
       older.forEach(function(s){
         var theme=themeFor(data.weeks,s,data.schedule,days);
