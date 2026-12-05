@@ -102,7 +102,10 @@
     var e=ethiopianFor(today);
     var box=$('date');box.textContent='';
     box.appendChild(document.createTextNode(WEEKDAYS[today.getDay()]+', '+GREG_LONG[today.getMonth()]+' '+today.getDate()+', '+today.getFullYear()));
-    var et=el('span','eth eth-line',ETH_MONTHS_ET[e.month-1]+' '+e.day+' '+e.year+' ዓ.ም.');
+    var et=el('span','eth eth-line');
+    et.appendChild(document.createTextNode(ETH_MONTHS_ET[e.month-1]+' '));
+    et.appendChild(el('span','eth-nums',e.day+' '+e.year));
+    et.appendChild(document.createTextNode(' ዓ.ም.'));
     et.setAttribute('lang','ti');box.appendChild(et);
   })();
 
@@ -280,52 +283,129 @@
     drawShareCard();
     prepareShareFile();
     if(!cardLogo.complete){cardLogo.addEventListener('load',function(){drawShareCard();prepareShareFile();});}
+    if(document.fonts&&document.fonts.load){
+      var specs=['400 34px','600 58px','700 72px','700 30px','700 26px','italic 400 26px','italic 400 30px','italic 600 36px'];
+      Promise.all(specs.map(function(s){return document.fonts.load(s+' "Cormorant Lining"');}))
+        .then(function(){drawShareCard();prepareShareFile();})
+        .catch(function(){drawShareCard();prepareShareFile();});
+    }
     $('share-card').hidden=false;
     $('share-card').scrollIntoView({behavior:'smooth',block:'center'});
   }
   function wrapText(ctx,text,maxW){
-    var words=text.split(' '),lines=[],line='';
+    var words=String(text||'').split(' '),lines=[],line='';
     words.forEach(function(w){var t=line?line+' '+w:w;
       if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;});
     if(line)lines.push(line);return lines;
   }
-  function drawShareCard(){
-    var day=quizState.day,c=$('share-canvas'),x=c.getContext('2d'),W=1080,H=1040,P=92;
-    c.width=W;c.height=H;
-    x.fillStyle='#f5e4c4';x.fillRect(0,0,W,H);
-    x.strokeStyle='#c99e46';x.lineWidth=5;x.strokeRect(34,34,W-68,H-68);
-    x.strokeStyle='#881422';x.lineWidth=2;x.strokeRect(52,52,W-104,H-104);
-    x.textAlign='center';x.fillStyle='#381e14';
-    var y=58;
-    if(drawCardLogo(x,W/2,y,110)){y+=110+54;}
-    else{y+=56;}
-    x.font='600 58px "Cormorant Garamond", Georgia, serif';
-    x.fillText('HRITEY',W/2,y);y+=46;
-    x.font='600 40px "Cormorant Garamond", Georgia, serif';x.fillStyle='#881422';
-    x.fillText("Today's Bread",W/2,y);y+=38;
-    x.font='400 34px "Cormorant Garamond", Georgia, serif';x.fillStyle='#c99e46';
-    x.fillText('✙  ✙  ✙',W/2,y);y+=30;
-    x.font='italic 400 30px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
-    if(quizState.theme){x.fillText('This week: '+quizState.theme,W/2,y);y+=100;}
-    x.fillStyle='#881422';x.font='800 72px "Cormorant Garamond", Georgia, serif';
-    x.fillText(quizState.score+' of '+quizState.total,W/2,y);y+=52;
-    x.fillStyle='#381e14';x.font='italic 600 36px "Cormorant Garamond", Georgia, serif';
-    var verse=day.verses[0];
-    wrapText(x,'“'+verse.text+'”',W-2*P).forEach(function(ln){x.fillText(ln,W/2,y);y+=48;});
-    y+=8;x.font='400 30px "Cormorant Garamond", Georgia, serif';x.fillStyle='#881422';
-    x.fillText(verse.ref,W/2,y);y+=90;
-    if(day.commentary&&day.commentary.text){
-      x.font='italic 600 30px "Cormorant Garamond", Georgia, serif';x.fillStyle='#381e14';
-      wrapText(x,'“'+day.commentary.text+'”',W-2*P).slice(0,5).forEach(function(ln){x.fillText(ln,W/2,y);y+=42;});
-      x.font='400 26px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
-      x.fillText('— '+day.commentary.father+', '+day.commentary.work,W/2,y);
+  // Lining (even-height) figures on the share card. "Cormorant Lining" is an
+  // @font-face alias with lnum/tnum on; fontVariantNumeric covers engines that
+  // expose it on the canvas context.
+  var CARD_FONT='"Cormorant Lining","Cormorant Garamond",Georgia,serif';
+  function cardFont(x,spec){
+    x.font=spec+' '+CARD_FONT;
+    try{x.fontVariantNumeric='lining-nums tabular-nums';}catch(e){}
+    try{x.fontKerning='normal';}catch(e){}
+  }
+  function lineMetrics(x,sample){
+    var m=x.measureText(sample||'Hg');
+    var as=m.actualBoundingBoxAscent,ds=m.actualBoundingBoxDescent;
+    if(!(as>0)||isNaN(as)||isNaN(ds)||ds<0){
+      var sz=parseFloat(x.font)||30;
+      return {ascent:sz*0.8,descent:sz*0.25};
     }
-    x.fillStyle='#c99e46';x.font='400 72px "Cormorant Garamond", Georgia, serif';
-    x.fillText('✙',W/2,H-190);
-    x.fillStyle='#381e14';x.font='600 40px "Cormorant Garamond", Georgia, serif';
-    x.fillText('hritey.com',W/2,H-96);
-    x.font='italic 400 26px "Cormorant Garamond", Georgia, serif';x.fillStyle='#6e5138';
-    x.fillText('Read. Reflect. Return tomorrow.',W/2,H-58);
+    return {ascent:as,descent:Math.max(ds,0)};
+  }
+  function drawShareCard(){
+    var day=quizState.day,c=$('share-canvas'),x=c.getContext('2d');
+    if(!day||!c||!x)return;
+    var W=1080,P=92,BORDER=52,GOLD=34,minH=1040,maxH=1800;
+    var verse=day.verses&&day.verses[0];
+    var hasQuote=!!(day.commentary&&day.commentary.text);
+
+    function paint(H,quoteSize){
+      c.width=W;c.height=H;
+      x.fillStyle='#f5e4c4';x.fillRect(0,0,W,H);
+      x.strokeStyle='#c99e46';x.lineWidth=5;x.strokeRect(GOLD,GOLD,W-2*GOLD,H-2*GOLD);
+      x.strokeStyle='#881422';x.lineWidth=2;x.strokeRect(BORDER,BORDER,W-2*BORDER,H-2*BORDER);
+      x.textAlign='center';x.textBaseline='alphabetic';
+
+      // Footer, measured from the inner border so it never sits on the frame.
+      cardFont(x,'italic 400 26px');var tagM=lineMetrics(x,'Return tomorrow.');
+      cardFont(x,'600 40px');var siteM=lineMetrics(x,'hritey.com');
+      cardFont(x,'400 72px');var crossM=lineMetrics(x,'✙');
+      var y=H-BORDER-28-tagM.descent;
+      var yTag=y;
+      y=yTag-tagM.ascent-18-siteM.descent;
+      var ySite=y;
+      y=ySite-siteM.ascent-36-crossM.descent;
+      var yCross=y;
+      var contentLimit=yCross-crossM.ascent-36;
+
+      // Body: every block starts after the measured height of the one above it.
+      var cursor=BORDER+16;
+      function place(spec,text,color,gapAfter){
+        cardFont(x,spec);x.fillStyle=color;
+        var met=lineMetrics(x,text);
+        cursor+=met.ascent;
+        x.fillText(text,W/2,cursor);
+        cursor+=met.descent+(gapAfter||0);
+        return met;
+      }
+      function placeLines(spec,lines,color,lineExtra,gapAfter){
+        cardFont(x,spec);x.fillStyle=color;
+        lines.forEach(function(ln,i){
+          var met=lineMetrics(x,ln);
+          cursor+=met.ascent;
+          x.fillText(ln,W/2,cursor);
+          cursor+=met.descent+(i<lines.length-1?(lineExtra||10):0);
+        });
+        cursor+=gapAfter||0;
+      }
+
+      if(drawCardLogo(x,W/2,cursor,110))cursor+=110+28;
+      else cursor+=24;
+      place('600 58px','HRITEY','#381e14',10);
+      place('600 40px',"Today's Bread",'#881422',8);
+      place('400 34px','✙  ✙  ✙','#c99e46',16);
+      if(quizState.theme){
+        cardFont(x,'italic 400 30px');
+        placeLines('italic 400 30px',wrapText(x,'This week: '+quizState.theme,W-2*P),'#6e5138',8,36);
+      }
+      // Score: generous gap under the large numerals so they don't crowd the verse.
+      place('700 72px',quizState.score+' of '+quizState.total,'#881422',36);
+      if(verse){
+        cardFont(x,'italic 600 36px');
+        placeLines('italic 600 36px',wrapText(x,'“'+verse.text+'”',W-2*P),'#381e14',12,12);
+        place('700 30px',verse.ref,'#881422',32);
+      }
+      if(hasQuote){
+        cardFont(x,'italic 600 '+quoteSize+'px');
+        placeLines('italic 600 '+quoteSize+'px',wrapText(x,'“'+day.commentary.text+'”',W-2*P),'#381e14',Math.round(quoteSize*0.28),12);
+        cardFont(x,'700 26px');
+        var attr='— '+day.commentary.father+', '+day.commentary.work;
+        placeLines('700 26px',wrapText(x,attr,W-2*P),'#381e14',8,0);
+      }
+
+      var fits=cursor<=contentLimit;
+      if(fits){
+        x.fillStyle='#c99e46';cardFont(x,'400 72px');x.fillText('✙',W/2,yCross);
+        x.fillStyle='#381e14';cardFont(x,'600 40px');x.fillText('hritey.com',W/2,ySite);
+        x.fillStyle='#6e5138';cardFont(x,'italic 400 26px');x.fillText('Read. Reflect. Return tomorrow.',W/2,yTag);
+      }
+      return {fits:fits,needed:Math.ceil(cursor+(H-contentLimit))};
+    }
+
+    var quoteSize=30,H=minH,guard=0,result=paint(H,quoteSize);
+    while(!result.fits&&guard<24){
+      guard++;
+      if(quoteSize>22){quoteSize-=2;result=paint(H,quoteSize);}
+      else{
+        H=Math.min(maxH,Math.max(H+40,result.needed+8));
+        result=paint(H,quoteSize);
+        if(H>=maxH&&!result.fits)break;
+      }
+    }
   }
   function copyAppLink(){
     var status=$('share-status'),url=SITE+'/app/';

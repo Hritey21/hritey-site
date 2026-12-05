@@ -1,11 +1,28 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-size:19px;font-weight:500;line-height:1.45}
+/* Lining (even-height) figures app-wide. Cormorant's default old-style digits
+   (3, 5, 9, …) dip below the baseline. This alias turns lnum/tnum on in the
+   face itself so canvas fillText can use the same even figures. */
+@font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
+@font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
+@font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
+@font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-MediumItalic.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
+@font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-Bold.woff2") format("woff2");font-weight:600 700;font-style:normal;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
+@font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-BoldItalic.woff2") format("woff2");font-weight:600 700;font-style:italic;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
+html,body,.app{
+  font-variant-numeric:lining-nums tabular-nums;
+  font-feature-settings:"lnum" 1,"tnum" 1;
+}
+.hritey-lnum-preload{position:absolute;left:-9999px;top:0;height:0;overflow:hidden;font-family:"Cormorant Lining",var(--serif);font-variant-numeric:lining-nums tabular-nums}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Bottom padding = tab bar height + safe-area inset + a comfortable ~32px margin,
    so the saint scroll and social row are never hidden behind the fixed tab bar. */
 .app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--cream);
-  padding:env(safe-area-inset-top, 0px) 0 calc(136px + env(safe-area-inset-bottom));position:relative;isolation:isolate}
+  padding:env(safe-area-inset-top, 0px) 0 calc(136px + env(safe-area-inset-bottom));position:relative;isolation:isolate;
+  font-family:"Cormorant Lining",var(--serif);
+  font-variant-numeric:lining-nums tabular-nums;
+  font-feature-settings:"lnum" 1,"tnum" 1}
 .scroll.saint{scroll-margin-bottom:calc(136px + env(safe-area-inset-bottom, 0px))}
 @media(min-width:700px){.app{margin:18px auto;border-radius:14px;overflow:hidden}}
 /* Side inset used to live on .app (with a negative margin on the band). Keep it on
@@ -46,7 +63,8 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
   .header-bread .eth{font-size:13px}
 }
 .date{text-align:center;margin:12px 0 12px;font-size:18px}
-.date .eth-line{display:block;font-size:16.5px;color:var(--ink-soft);font-family:var(--eth)}
+.date .eth-line{display:block;font-size:16.5px;color:var(--ink);font-family:var(--eth);font-weight:700}
+.date .eth-nums{font-family:"Cormorant Lining",var(--serif);font-weight:700;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
 .notice{text-align:center;font-size:15px;background:#f7ead8;border:1px solid var(--border);border-radius:10px;padding:6px 12px}
 [hidden]{display:none!important}
 
@@ -97,9 +115,19 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 .hero-verse{text-align:center;padding:16px 8px 4px}
 .hero-verse blockquote{margin:0;font-style:italic;font-size:21px;line-height:1.45}
 .hero-verse .ref,.verses .ref{color:#8E1B1B;font-weight:700}
-/* Cormorant's default old-style numerals sit unevenly in references (the 9, 5 and 3 drop). */
-.verses .ref,.hero-verse .ref,.reveal .ref,.date,.viewing-date,#streak-count,.quiz{
-  font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+/* Number-bearing text: even lining figures, bold, high contrast on the cream.
+   Body copy (verses, saint quotes, buttons) stays as it was. */
+.date,.date .eth-line,.date .eth-nums,.viewing-date,#streak-count,
+.folder-tab .folder-range,.week-list .wl-day,.verses .ref,.hero-verse .ref,
+.reveal .ref,.score,.q-count,#saint-cite{
+  font-variant-numeric:lining-nums tabular-nums;
+  font-feature-settings:"lnum" 1,"tnum" 1;
+  font-weight:700;
+}
+.date,.date .eth-line,.viewing-date,#streak-count,.week-list .wl-day,
+.q-count,#saint-cite,.score{
+  color:var(--ink);
+}
 .loading{text-align:center;color:var(--ink-soft);font-style:italic}
 .listen{display:flex;align-items:center;justify-content:center;gap:9px;width:min(64%,300px);margin:14px auto 4px;
   font:inherit;font-size:19px;font-weight:600;color:#fdf3e7;background:rgb(56,30,20);
@@ -144,7 +172,7 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .folder-tab .folder-label{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
   min-width:0;flex:1 1 auto;gap:1px;text-align:left}
 .folder-tab .folder-theme{font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.folder-tab .folder-range{color:var(--ink-soft);font-weight:600;font-size:14px;white-space:nowrap;line-height:1.25}
+.folder-tab .folder-range{color:var(--ink);font-weight:700;font-size:14.5px;white-space:nowrap;line-height:1.25}
 .folder-tab .seeds{margin-left:auto;white-space:nowrap;display:flex;gap:4px;align-items:center;flex:0 0 auto;align-self:center}
 .seed{width:15px;height:15px;display:inline-block;flex:0 0 auto;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23881422' stroke='%235e0a16' d='M12 1.8l1.9 3.4L17.2 3l-.9 4.4c3 1.2 5 4 5 7.2 0 4.8-4.2 8.6-9.3 8.6S2.7 19.4 2.7 14.6c0-3.2 2-6 5-7.2L6.8 3l3.3 2.2z'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -159,7 +187,7 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 @media (max-width:480px){
   .folder-tab{gap:10px;padding-left:12px;padding-right:12px}
   .folder-tab .folder-theme{font-size:16px}
-  .folder-tab .folder-range{font-size:13.5px}
+  .folder-tab .folder-range{font-size:14px;font-weight:700;color:var(--ink)}
   .folder-tab .seeds{gap:2px;flex:0 0 auto;margin-left:auto}
   .folder-tab .seed{width:11px;height:11px;flex:0 0 11px}
 }
@@ -176,7 +204,7 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .quiz-top{display:flex;justify-content:flex-end;margin-bottom:4px}
 .exit-quiz{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;-webkit-text-fill-color:#8E1B1B;font:inherit;font-size:14.5px;font-weight:700;color:#8E1B1B;background:#F3E0B8;border:1.5px solid #B08A3E;border-radius:999px;padding:5px 14px;cursor:pointer;min-height:48px;text-decoration:none}
 .btn-ghost{font:inherit;font-size:16px;background:none;border:1.5px solid var(--gold);border-radius:999px;padding:7px 20px;cursor:pointer;color:var(--ink);min-height:48px}
-.q-count{color:var(--ink-soft);font-size:15px;margin:10px 0 2px}
+.q-count{color:var(--ink);font-size:15px;margin:10px 0 2px;font-weight:700}
 .q-text{font-size:20px;margin:0 0 12px}
 .choices{display:flex;flex-direction:column;gap:8px;text-align:left}
 .choice{font:inherit;font-size:17px;font-weight:700;text-align:left;background:rgb(245,228,196);color:#2B1A14;-webkit-text-fill-color:#2B1A14;-webkit-appearance:none;appearance:none;border:1.5px solid var(--gold);border-radius:10px;padding:10px 13px;cursor:pointer;min-height:48px}
@@ -486,7 +514,7 @@ html,body{background:var(--cream)}
   .hb-theme{font-size:18px;font-weight:700;max-width:none}
   .app .flourish{margin:8px 0 0;height:28px}
   .date{margin:8px 0 12px;font-size:19px;font-weight:700;text-align:center}
-  .date .eth-line{font-size:18px;font-weight:600}
+  .date .eth-line{font-size:18px;font-weight:700;color:var(--ink)}
 
   /* Even 12px gaps, cards fill the width */
   #view-home,#view-bread,#view-family{--stack-gap:12px}
@@ -505,7 +533,7 @@ html,body{background:var(--cream)}
   .app .scroll cite{font-size:20px;font-weight:700;font-style:normal}
   .folder-tab{display:flex;align-items:center;gap:14px;text-align:left}
   .folder-tab .folder-theme{font-size:21px;font-weight:700}
-  .folder-tab .folder-range{font-size:16px;font-weight:600;color:var(--ink-soft)}
+  .folder-tab .folder-range{font-size:16px;font-weight:700;color:var(--ink)}
   .folder-tab .seeds{margin-left:auto;align-self:center;flex:0 0 auto}
   .week-list .wl-day,.week-list .wl-side,.week-list .wl-state{font-size:20px;font-weight:600}
   .app .handle,.install-link{font-size:18px;font-weight:700}
