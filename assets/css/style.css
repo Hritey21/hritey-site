@@ -460,3 +460,7 @@ footer{padding-left:var(--page-pad-x);padding-right:var(--page-pad-x)}
 @media (min-width:1024px){
   :root{--page-pad-x:40px;--section-gap:40px}
 }
+
+/* The week theme already shows under the date, so the header keeps only
+   the Tigrinya and English "Today's Bread" (Dec 6). */
+.site-header .header-bread .hb-theme{display:none}
