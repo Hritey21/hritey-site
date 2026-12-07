@@ -1,7 +1,7 @@
 /* HRITEY app service worker — offline shell (scope: /app/) + daily push.
    Subscriptions are created in js/push.js; the sender is the Cloudflare
    Worker in /push-worker/ (it holds the VAPID private key as a secret). */
-var CACHE = 'hritey-app-v63';
+var CACHE = 'hritey-app-v64';
 var SHELL = [
   './',
   './index.html',

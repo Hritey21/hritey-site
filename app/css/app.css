@@ -113,7 +113,7 @@ html,body,.app{
   background:rgba(43,26,20,.48);color:#fdf3e7;font-size:18px;cursor:pointer;z-index:2}
 .play:hover,.play:focus{background:rgba(43,26,20,.66)}
 .hero-verse{text-align:center;padding:16px 8px 4px}
-.hero-verse blockquote{margin:0;font-style:italic;font-size:21px;line-height:1.45}
+.hero-verse blockquote{margin:0;font-style:normal;font-weight:600;font-size:21px;line-height:1.45}
 .hero-verse .ref,.verses .ref{color:#8E1B1B;font-weight:700}
 /* Number-bearing text: even lining figures, bold, high contrast on the cream.
    Body copy (verses, saint quotes, buttons) stays as it was. */
@@ -157,11 +157,11 @@ html,body,.app{
 h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .week-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .week-list a.today-row{border:2.5px solid #B08A3E;background:#EFD9AC}
-.week-list a{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);
+.week-list a{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);
   border-radius:10px;padding:10px 13px;text-decoration:none;color:inherit}
 .week-list .wl-day{font-weight:600}
 .week-list .wl-side{color:var(--ink-soft);font-style:italic;font-size:15.5px;text-align:right}
-.week-list .wl-state{font-size:13.5px;font-weight:700;color:#54381E;white-space:nowrap}
+.week-list .wl-state{font-size:16px;font-weight:700;color:#54381E;white-space:nowrap;flex:0 0 4.8em;width:4.8em;text-align:center;line-height:1.2}
 .week-list .wl-state.today{color:#8E1B1B}
 /* Past weeks: slim manuscript folders, generous spacing, minimal text */
 .folders{display:flex;flex-direction:column;gap:12px;margin-bottom:6px}
@@ -196,7 +196,7 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .verses{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .verses .verse{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 15px}
 .verses .ref{margin:0 0 3px;font-size:17px}
-.verses blockquote,.app .scroll blockquote{margin:0;font-style:italic;font-weight:600;line-height:1.5;color:var(--ink)}
+.verses blockquote,.app .scroll blockquote{margin:0;font-style:normal;font-weight:600;line-height:1.5;color:var(--ink)}
 .verses .words{margin:5px 0 0;font-size:14.5px;font-weight:600;color:#5D4126}
 .quiz{text-align:center}
 .quiz .sub,.share-card .sub{color:var(--ink);margin:4px 0 12px;font-size:19px;font-weight:600}
@@ -218,7 +218,7 @@ h3{font-size:21px;font-weight:600;margin:20px 0 8px}
 .reveal{text-align:left;margin-top:12px}
 .reveal p:first-child{font-weight:700;font-size:17.5px}
 .reveal .ref{color:#8E1B1B;font-weight:700}
-.reveal blockquote{margin:0;font-style:italic}
+.reveal blockquote{margin:0;font-style:normal;font-weight:600;line-height:1.5}
 .score{font-size:21px}
 .share-card canvas{width:100%;height:auto;border:1px solid var(--border);border-radius:10px;display:block}
 /* Full-screen card overlay: a real <img> so iOS press-and-hold offers
@@ -457,8 +457,8 @@ html,body{background:var(--cream)}
 
 /* Dec 4: larger, heavier small text — easier to read on a phone.
    Uses the real Medium (500) and Bold (600/700) Cormorant faces. */
-.verses blockquote,.app .scroll blockquote{font-size:21px;font-weight:600;line-height:1.5;color:var(--ink)}
-.hero-verse blockquote{font-size:22px}
+.verses blockquote,.app .scroll blockquote{font-size:21px;font-style:normal;font-weight:600;line-height:1.5;color:var(--ink)}
+.hero-verse blockquote{font-size:22px;font-style:normal;font-weight:600}
 .verses .words{font-size:16.5px;font-weight:600;color:#3a2818}
 .streak-sub,.push-sub,.ep-card .ep-note,.family-intro{
   font-size:17px;font-weight:600;color:#3a2818;line-height:1.45}
@@ -523,7 +523,7 @@ html,body{background:var(--cream)}
   #view-bread .card,#view-family .card,#view-family .ep-card{width:100%;max-width:none;box-sizing:border-box}
 
   /* Shared body/card type scale */
-  .verses blockquote,.hero-verse blockquote,.reveal blockquote,.app .scroll blockquote{font-size:25px;font-weight:700;line-height:1.4;color:var(--ink)}
+  .verses blockquote,.hero-verse blockquote,.reveal blockquote,.app .scroll blockquote{font-size:25px;font-style:normal;font-weight:700;line-height:1.4;color:var(--ink)}
   .verses .ref,.hero-verse .ref,.reveal .ref{font-size:20px;font-weight:700}
   .verses .words{font-size:19px;font-weight:600;color:#3a2818}
   h2,h3,.quiz h3,.streak-card h2,.push-card h2,.share-card h3,#view-bread h3,#view-family h2,

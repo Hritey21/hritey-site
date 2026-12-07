@@ -284,7 +284,7 @@
     prepareShareFile();
     if(!cardLogo.complete){cardLogo.addEventListener('load',function(){drawShareCard();prepareShareFile();});}
     if(document.fonts&&document.fonts.load){
-      var specs=['400 34px','600 58px','700 72px','700 30px','700 26px','italic 400 26px','italic 400 30px','italic 600 36px'];
+      var specs=['400 34px','600 58px','700 72px','700 30px','700 26px','600 36px','600 30px','italic 400 26px','italic 400 30px'];
       Promise.all(specs.map(function(s){return document.fonts.load(s+' "Cormorant Lining"');}))
         .then(function(){drawShareCard();prepareShareFile();})
         .catch(function(){drawShareCard();prepareShareFile();});
@@ -375,13 +375,13 @@
       // Score: generous gap under the large numerals so they don't crowd the verse.
       place('700 72px',quizState.score+' of '+quizState.total,'#881422',36);
       if(verse){
-        cardFont(x,'italic 600 36px');
-        placeLines('italic 600 36px',wrapText(x,'“'+verse.text+'”',W-2*P),'#381e14',12,12);
+        cardFont(x,'600 36px');
+        placeLines('600 36px',wrapText(x,'“'+verse.text+'”',W-2*P),'#381e14',12,12);
         place('700 30px',verse.ref,'#881422',32);
       }
       if(hasQuote){
-        cardFont(x,'italic 600 '+quoteSize+'px');
-        placeLines('italic 600 '+quoteSize+'px',wrapText(x,'“'+day.commentary.text+'”',W-2*P),'#381e14',Math.round(quoteSize*0.28),12);
+        cardFont(x,'600 '+quoteSize+'px');
+        placeLines('600 '+quoteSize+'px',wrapText(x,'“'+day.commentary.text+'”',W-2*P),'#381e14',Math.round(quoteSize*0.28),12);
         cardFont(x,'700 26px');
         var attr='— '+day.commentary.father+', '+day.commentary.work;
         placeLines('700 26px',wrapText(x,attr,W-2*P),'#381e14',8,0);
@@ -471,14 +471,22 @@
   // ---- Render a day ----------------------------------------------------------
   var GREG_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var WEEKDAYS_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function setDayState(a,k){
+    var st=a.querySelector('.wl-state');
+    if(!st){st=el('span','wl-state');a.appendChild(st);}
+    var planted=streak.hasRead(k),isToday=k===realTodayKey;
+    a.classList.toggle('today-row',isToday);
+    st.className='wl-state'+(isToday?' today':(planted?' planted':' to-plant'));
+    if(isToday){st.textContent='Today';st.setAttribute('aria-label','Today');}
+    else if(planted){st.textContent='🌳';st.setAttribute('aria-label','Planted');}
+    else{st.textContent='🌱';st.setAttribute('aria-label','To plant');}
+  }
   function dayItem(days,k){
     var d=parseKey(k),day=days[k];
     var li=el('li');var a=el('a');a.href='?date='+k+'#bread';
-    var state=k===realTodayKey?'Today':(streak.hasRead(k)?'Read':(k<realTodayKey?'Catch up':''));
     a.appendChild(el('span','wl-day',WEEKDAYS_SHORT[d.getDay()]+', '+GREG_SHORT[d.getMonth()]+' '+d.getDate()));
     a.appendChild(el('span','wl-side',day?day.side||'':''));
-    if(state){var st=el('span','wl-state'+(k===realTodayKey?' today':''),state);a.appendChild(st);}
-    if(k===realTodayKey)a.classList.add('today-row');
+    setDayState(a,k);
     li.appendChild(a);return li;
   }
   var daysCache=null;
@@ -495,24 +503,36 @@
     safe('past-weeks',function(){renderPastWeeks(data,sunday,box);});
   }
   // Past weeks as slim manuscript folders (accordion, one open at a time).
-  // A seed is filled for each day whose quiz was completed.
+  // Seeds fill from the left by how many quizzes were completed in that
+  // week (3 completed days = the first three seeds), not by weekday slot,
+  // so missed days do not leave gaps. localStorage dates are unchanged.
   // refreshWeekSeeds updates the already-drawn week rows after a quiz,
-  // so the day's seed fills immediately without rebuilding the folders.
-  function seedsFor(days,sunday){
-    var wrap=el('span','seeds');wrap.setAttribute('aria-hidden','true');
+  // so the next seed fills immediately without rebuilding the folders.
+  function weekCompletedCount(days,sunday){
+    var n=0;
     for(var i=0;i<7;i++){
       var k=addDays(sunday,i);
-      var s=el('span','seed'+((days[k]&&streak.hasRead(k))?'':' off'));
-      s.setAttribute('data-date',k);
-      wrap.appendChild(s);
+      if(days[k]&&streak.hasRead(k))n++;
     }
+    return n;
+  }
+  function seedsFor(days,sunday){
+    var wrap=el('span','seeds');wrap.setAttribute('aria-hidden','true');
+    wrap.setAttribute('data-sunday',sunday);
+    var filled=weekCompletedCount(days,sunday);
+    for(var i=0;i<7;i++)wrap.appendChild(el('span','seed'+(i<filled?'':' off')));
     return wrap;
   }
   function refreshWeekSeeds(){
     var days=daysCache||{};
-    document.querySelectorAll('#week-folders .seed[data-date]').forEach(function(s){
-      var k=s.getAttribute('data-date');
-      s.className=(days[k]&&streak.hasRead(k))?'seed':'seed off';
+    document.querySelectorAll('#week-folders .seeds[data-sunday]').forEach(function(wrap){
+      var filled=weekCompletedCount(days,wrap.getAttribute('data-sunday'));
+      var seeds=wrap.querySelectorAll('.seed');
+      for(var i=0;i<seeds.length;i++)seeds[i].className=i<filled?'seed':'seed off';
+    });
+    document.querySelectorAll('#week-folders .week-list a[href]').forEach(function(a){
+      var m=(a.getAttribute('href')||'').match(/date=(\d{4}-\d{2}-\d{2})/);
+      if(m)setDayState(a,m[1]);
     });
   }
   function weekRange(sunday){
