@@ -101,6 +101,13 @@ html,body,.app{
   font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .video-note{display:none;font-style:normal;font-weight:600;font-size:17.5px;text-align:center;margin:0;color:var(--ink);
   font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+/* Small secondary line under the main Watch button. Not a second big button. */
+.tiktok-watch{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;
+  margin:6px 0 0;padding:4px 8px;box-sizing:border-box;
+  font:inherit;font-size:15.5px;font-weight:600;line-height:1.2;color:var(--pom);
+  text-decoration:none;background:none;border:0;min-height:36px;cursor:pointer}
+.tiktok-watch svg{width:16px;height:16px;flex:0 0 auto;display:block}
+.tiktok-watch:hover,.tiktok-watch:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .watch-listen{display:flex;gap:10px;align-items:stretch;margin-top:14px}
 .watch-listen .btn-watch{flex:1.15;width:auto;margin:0;display:flex;align-items:center;justify-content:center}
 .watch-listen .listen{flex:1;width:auto;margin:0}
@@ -414,6 +421,7 @@ html,body{background:var(--cream)}
     aspect-ratio:9/16;margin:0;border-radius:10px}
   #view-home > .bread-card .video-title{margin:40px 0 0}
   .bread-card .btn-watch{width:100%;max-width:100%;margin-top:10px}
+  .tiktok-watch{margin-top:4px;font-size:16px;font-weight:600;min-height:32px}
   .play{width:42px;height:42px;font-size:16px;bottom:10px}
 
   #view-bread .card,#view-bread .listen,#view-family .card{margin-top:var(--stack-gap);margin-bottom:0}

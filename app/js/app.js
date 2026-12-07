@@ -35,6 +35,24 @@
     a.href=url;a.target='_blank';a.rel='noopener noreferrer';
     document.body.appendChild(a);a.click();a.remove();
   }
+  var TT_PROFILE='https://www.tiktok.com/@hriteyofficial';
+  function tiktokUrl(raw){
+    if(!raw)return TT_PROFILE;
+    try{
+      var u=new URL(raw,TT_PROFILE);
+      if(!/(^|\.)tiktok\.com$/i.test(u.hostname))return TT_PROFILE;
+      var m=u.pathname.match(/^\/@([^/]+)\/video\/(\d+)/);
+      if(!m||m[1].toLowerCase()!=='hriteyofficial')return TT_PROFILE;
+      return 'https://www.tiktok.com/@hriteyofficial/video/'+m[2];
+    }catch(e){return TT_PROFILE;}
+  }
+  function openTikTok(url){
+    var safe=tiktokUrl(url);
+    if(isStandalone()){location.href=safe;return;}
+    var a=document.createElement('a');
+    a.href=safe;a.target='_blank';a.rel='noopener noreferrer';
+    document.body.appendChild(a);a.click();a.remove();
+  }
   function bindYouTubeLink(node){
     if(!node||node.getAttribute('data-yt-bound'))return;
     node.setAttribute('data-yt-bound','1');
@@ -703,6 +721,12 @@
     }else{
       if(playBtn)playBtn.onclick=function(){openYouTube('https://www.youtube.com/@hriteyofficial');};
       if(watch)watch.onclick=function(){openYouTube('https://www.youtube.com/@hriteyofficial');};
+    }
+    var tt=$('tiktok-watch');
+    var ttHref=tiktokUrl(vsrc&&vsrc.tiktok);
+    if(tt){
+      tt.href=ttHref;
+      tt.onclick=function(ev){if(ev)ev.preventDefault();openTikTok(ttHref);};
     }
    });
    safe('verses-saint',function(){
