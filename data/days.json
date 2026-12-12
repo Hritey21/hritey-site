@@ -114,7 +114,8 @@
     },
     "2026-12-06": {
       "theme": "Light in the Waiting"
-    }
+    },
+    "2026-12-13": {"theme": "Trust"}
   },
   "days": {
     "2026-11-15": {
@@ -1665,6 +1666,398 @@
         "father": "St. Ephrem the Syrian",
         "work": "Hymns for the Feast of the Epiphany, Hymn 15",
         "source_url": "https://www.ccel.org/ccel/schaff/npnf213.iii.vi.xvi.html"
+      }
+    },
+    "2026-12-13": {
+      "side": "Trust in the LORD with all thine heart",
+      "audio_url": "/audio/2026-12-13.mp3",
+      "verses": [
+        {
+          "ref": "Proverbs 3:5",
+          "text": "Trust in the LORD with all thine heart; and lean not unto thine own understanding."
+        },
+        {
+          "ref": "2 Corinthians 1:9",
+          "text": "But we had the sentence of death in ourselves, that we should not trust in ourselves, but in God which raiseth the dead:"
+        },
+        {
+          "ref": "1 Timothy 4:10",
+          "text": "For therefore we both labour and suffer reproach, because we trust in the living God, who is the Saviour of all men, specially of those that believe."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Proverbs 3:5, trust in the LORD with all thine heart; and lean not unto what?",
+          "choices": [
+            "Thine own riches",
+            "Thine own understanding",
+            "Thine own strength"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In 2 Corinthians 1:9, we should not trust in ourselves, but in God which raiseth whom?",
+          "choices": [
+            "The dead",
+            "The rich",
+            "The proud"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In 1 Timothy 4:10, we trust in the living God, who is the Saviour of whom?",
+          "choices": [
+            "Of kings only",
+            "Of angels only",
+            "Of all men"
+          ],
+          "answer": 2
+        }
+      ],
+      "commentary": {
+        "text": "For if we did not trust in the living God, on what account did we submit to these things?",
+        "father": "Saint John Chrysostom",
+        "work": "Homily XII on 1 Timothy",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf113"
+      }
+    },
+    "2026-12-14": {
+      "side": "What time I am afraid, I will trust in thee",
+      "audio_url": "/audio/2026-12-14.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 56:3",
+          "text": "What time I am afraid, I will trust in thee."
+        },
+        {
+          "ref": "Hebrews 13:6",
+          "text": "So that we may boldly say, The Lord is my helper, and I will not fear what man shall do unto me."
+        },
+        {
+          "ref": "John 14:1",
+          "text": "Let not your heart be troubled: ye believe in God, believe also in me."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 56:3, what time I am afraid, I will trust in whom?",
+          "choices": [
+            "In princes",
+            "In horses",
+            "In thee"
+          ],
+          "answer": 2
+        },
+        {
+          "verse": 1,
+          "q": "In Hebrews 13:6, the Lord is my helper, and I will not fear what man shall do unto whom?",
+          "choices": [
+            "Unto them",
+            "Unto me",
+            "Unto thee"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 2,
+          "q": "In John 14:1, let not your heart be troubled: ye believe in God, believe also in whom?",
+          "choices": [
+            "In me",
+            "In Moses",
+            "In the world"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "Believe and trust, thou that art wise, for God is He Who guides thee; and if His care leaves thee not, there is nothing that can harm thee.",
+        "father": "Saint Ephrem the Syrian",
+        "work": "On Admonition and Repentance §19",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf213"
+      }
+    },
+    "2026-12-15": {
+      "side": "Commit thy way unto the LORD",
+      "audio_url": "/audio/2026-12-15.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 37:5",
+          "text": "Commit thy way unto the LORD; trust also in him; and he shall bring it to pass."
+        },
+        {
+          "ref": "Philippians 1:6",
+          "text": "Being confident of this very thing, that he which hath begun a good work in you will perform it until the day of Jesus Christ:"
+        },
+        {
+          "ref": "Romans 4:21",
+          "text": "And being fully persuaded that, what he had promised, he was able also to perform."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 37:5, commit thy way unto the LORD; trust also in him; and he shall bring what to pass?",
+          "choices": [
+            "Thy fear",
+            "Thy way",
+            "Thy sorrow"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In Philippians 1:6, he which hath begun a good work in you will perform it until what?",
+          "choices": [
+            "The day of Jesus Christ",
+            "The end of the harvest",
+            "The feast of the Passover"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Romans 4:21, being fully persuaded that, what he had promised, he was able also to what?",
+          "choices": [
+            "To forget",
+            "To delay",
+            "To perform"
+          ],
+          "answer": 2
+        }
+      ],
+      "commentary": {
+        "text": "The Holy God has promised a happy issue out of all their infirmities to those that trust in Him.",
+        "father": "Saint Basil the Great",
+        "work": "Letter CCXLII (To the Westerns) §1",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf208"
+      }
+    },
+    "2026-12-16": {
+      "side": "Trust in him at all times",
+      "audio_url": "/audio/2026-12-16.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 62:8",
+          "text": "Trust in him at all times; ye people, pour out your heart before him: God is a refuge for us. Selah."
+        },
+        {
+          "ref": "1 Peter 5:7",
+          "text": "Casting all your care upon him; for he careth for you."
+        },
+        {
+          "ref": "Ephesians 3:12",
+          "text": "In whom we have boldness and access with confidence by the faith of him."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 62:8, trust in him at all times; ye people, pour out what before him?",
+          "choices": [
+            "Your gold",
+            "Your heart",
+            "Your bread"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In 1 Peter 5:7, casting all your care upon him; for he careth for whom?",
+          "choices": [
+            "For kings",
+            "For strangers",
+            "For you"
+          ],
+          "answer": 2
+        },
+        {
+          "verse": 2,
+          "q": "In Ephesians 3:12, in whom we have boldness and access with confidence by what?",
+          "choices": [
+            "By the faith of him",
+            "By the works of men",
+            "By the wisdom of the world"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "Wherefore fear them not, but rather ever breathe Christ, and trust Him.",
+        "father": "Saint Antony the Great (in Saint Athanasius of Alexandria)",
+        "work": "Life of Antony §91",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf204"
+      }
+    },
+    "2026-12-17": {
+      "side": "They that trust in the LORD shall be as mount Zion",
+      "audio_url": "/audio/2026-12-17.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 125:1",
+          "text": "They that trust in the LORD shall be as mount Zion, which cannot be removed, but abideth for ever."
+        },
+        {
+          "ref": "Hebrews 10:23",
+          "text": "Let us hold fast the profession of our faith without wavering; (for he is faithful that promised;)"
+        },
+        {
+          "ref": "2 Thessalonians 3:3",
+          "text": "But the Lord is faithful, who shall stablish you, and keep you from evil."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 125:1, they that trust in the LORD shall be as what?",
+          "choices": [
+            "As the sand",
+            "As mount Zion",
+            "As the grass"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In Hebrews 10:23, let us hold fast the profession of our faith without wavering; for he is faithful that what?",
+          "choices": [
+            "That wandered",
+            "That promised",
+            "That slept"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 2,
+          "q": "In 2 Thessalonians 3:3, the Lord is faithful, who shall stablish you, and keep you from what?",
+          "choices": [
+            "From labour",
+            "From rest",
+            "From evil"
+          ],
+          "answer": 2
+        }
+      ],
+      "commentary": {
+        "text": "First of all, trust in God, and then hearken thou to His law.",
+        "father": "Saint Ephrem the Syrian",
+        "work": "On Admonition and Repentance §1",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf213"
+      }
+    },
+    "2026-12-18": {
+      "side": "It is better to trust in the LORD than to put confidence in man",
+      "audio_url": "/audio/2026-12-18.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 118:8",
+          "text": "It is better to trust in the LORD than to put confidence in man."
+        },
+        {
+          "ref": "1 Timothy 6:17",
+          "text": "Charge them that are rich in this world, that they be not highminded, nor trust in uncertain riches, but in the living God, who giveth us richly all things to enjoy;"
+        },
+        {
+          "ref": "2 Corinthians 3:4",
+          "text": "And such trust have we through Christ to God-ward:"
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 118:8, it is better to trust in the LORD than to put confidence in whom?",
+          "choices": [
+            "In chariots",
+            "In man",
+            "In gold"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In 1 Timothy 6:17, charge them that are rich that they be not highminded, nor trust in what?",
+          "choices": [
+            "In uncertain riches",
+            "In the living God",
+            "In the law"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In 2 Corinthians 3:4, such trust have we through Christ to whom?",
+          "choices": [
+            "To the nations",
+            "To God-ward",
+            "To ourselves"
+          ],
+          "answer": 1
+        }
+      ],
+      "commentary": {
+        "text": "So great a mystery has He intrusted to us, and we do not trust Him even with our money, though He has bid us lay up our wealth with Him, where none can take it away, neither can moth nor thief waste it.",
+        "father": "Saint John Chrysostom",
+        "work": "Homily XI on 1 Timothy",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf113"
+      }
+    },
+    "2026-12-19": {
+      "side": "The LORD knoweth them that trust in him",
+      "audio_url": "/audio/2026-12-19.mp3",
+      "verses": [
+        {
+          "ref": "Nahum 1:7",
+          "text": "The LORD is good, a strong hold in the day of trouble; and he knoweth them that trust in him."
+        },
+        {
+          "ref": "Romans 15:12",
+          "text": "And again, Esaias saith, There shall be a root of Jesse, and he that shall rise to reign over the Gentiles; in him shall the Gentiles trust."
+        },
+        {
+          "ref": "Matthew 12:21",
+          "text": "And in his name shall the Gentiles trust."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Nahum 1:7, the LORD is good, a strong hold in the day of trouble; and he knoweth them that trust in whom?",
+          "choices": [
+            "In princes",
+            "In idols",
+            "In him"
+          ],
+          "answer": 2
+        },
+        {
+          "verse": 1,
+          "q": "In Romans 15:12, there shall be a root of Jesse, and he that shall rise to reign over the Gentiles; in him shall the Gentiles do what?",
+          "choices": [
+            "Depart",
+            "Trust",
+            "Murmur"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 2,
+          "q": "In Matthew 12:21, in his name shall the Gentiles do what?",
+          "choices": [
+            "Trust",
+            "Fear",
+            "Flee"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "We know how, for the sake of the name of the Lord, trials have beset alike individuals and cities that have put their trust in Him.",
+        "father": "Saint Basil the Great",
+        "work": "Letter CCXL (To the Presbyters of Nicopolis) §1",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf208"
       }
     }
   },
