@@ -78,7 +78,27 @@
     _withTimeZone: function (json) {
       var tz = api._timeZone();
       if (tz) json.tz = tz;
+      var done = api._lastDone();
+      if (done) json.done = done;
       return json;
+    },
+    // Last local date today's quiz was finished (from the pomegranate streak),
+    // so the sender can skip the evening nudge on days already done and send
+    // the gentle Matthew 11:28 note after 2+ missed days. Only a date leaves
+    // the device; nothing else about the person.
+    _lastDone: function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('hritey.streak.v2') || '{}');
+        var d = (s.dates || []).slice().sort();
+        return d.length ? d[d.length - 1] : '';
+      } catch (e) { return ''; }
+    },
+    // Re-post the existing subscription with the latest done date (after a quiz).
+    reportProgress: function () {
+      if (!api.supported || !window.Notification || window.Notification.permission !== 'granted') return Promise.resolve(false);
+      return navigator.serviceWorker.ready.then(function (registration) {
+        return registration.pushManager.getSubscription();
+      }).then(function (sub) { return sub ? api._deliver(sub) : false; }).catch(function () { return false; });
     },
 
     _deliver: function (subscription) {
@@ -176,7 +196,7 @@
       return registration.pushManager.getSubscription();
     }).then(function (sub) {
       if (sub && window.Notification.permission === 'granted') {
-        showOn('You’ll get a notification with today’s verse. Glory to God.');
+        showOn('You’ll get today’s verse each morning at 7. Glory to God.');
         // Silently re-register: devices that allowed notifications before
         // the sender existed (or before an earlier delivery attempt) get
         // their subscription posted again on open. No prompt, no fuss.
@@ -189,7 +209,7 @@
       say('Asking…');
       api.subscribe().then(function (result) {
         if (result.ok && result.delivered) {
-          showOn('You’ll get a notification with today’s verse. Glory to God.');
+          showOn('You’ll get today’s verse each morning at 7. Glory to God.');
         } else if (result.ok) {
           showOn('You’re all set.');
         } else if (result.reason === 'ios-install-first') {

@@ -5,8 +5,8 @@ compatibility_date = "2025-06-01"
 workers_dev = true
 
 # Every 15 minutes (a single trigger; some zones are on :30/:45 offsets).
-# The Worker sends to each subscription whose own local hour is 9 and that
-# has not been sent today; see src/index.js.
+# The Worker sends Today's Bread to each subscription whose own local hour is 7
+# (not yet sent today), plus a 7 PM nudge only if today's quiz isn't done; see src/index.js.
 [triggers]
 crons = ["*/15 * * * *"]
 
