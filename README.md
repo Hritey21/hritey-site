@@ -107,3 +107,11 @@ python3 -m http.server 8000
 
 - Footer links: YouTube, TikTok and X (@hriteyofficial) are linked. Instagram and Facebook show as "coming soon" (`#` placeholders marked `data-soon` in `index.html`; search for `TODO`).
 - Commentary is `null` for every day so far (verified Church Father quotes not added yet; the approved design has no commentary line).
+
+## Updates, crash safety net and rollback (Dec 15 2026)
+
+- Auto-update: app/version.json must match APP_VERSION in app/js/app.js. Bump both (plus the ?v= cache-busters and CACHE in app/sw.js) on every release. Open apps check on open and when they come back on screen, and reload themselves (never mid-quiz or mid-video).
+- Content backup: every good days.json is saved (Cache Storage + a slim localStorage copy), so the app opens with the saved copy if the network fails. Seeds are backed up the same way.
+- Crash safety net: app/js/guard.js shows a fallback screen with today's verse and Reload / Fix the app if the app fails to start (or failed twice in a row). Fix the app (also in the footer) clears caches and the service worker and reloads; seeds stay.
+- Rollback: tag the live version last-good-YYYY-MM-DD; tools/rollback.sh --push restores the code from the newest tag (data/ and audio/ untouched) and deploys.
+- Notifications: 7 AM local with the day's verse; 7 PM nudge only if today's quiz isn't done (and the person read in the last 2 days); after 2+ missed days the 7 AM push is replaced once by Matthew 11:28. Deploy the worker with: cd push-worker && npx wrangler deploy

@@ -1,7 +1,9 @@
 /* HRITEY app service worker — offline shell (scope: /app/) + daily push.
    Subscriptions are created in js/push.js; the sender is the Cloudflare
    Worker in /push-worker/ (it holds the VAPID private key as a secret). */
-var CACHE = 'hritey-app-v65';
+var CACHE = 'hritey-app-v66';
+// Caches the app owns besides the shell; never deleted on activate.
+var KEEP = ['hritey-content-backup', 'hritey-user-backup'];
 var SHELL = [
   './',
   './index.html',
@@ -9,14 +11,17 @@ var SHELL = [
   './js/app.js',
   './js/push.js',
   './js/install.js',
+  './js/guard.js',
+  './version.json',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-badge.png',
   './icons/apple-touch-icon.png',
-  './img/bread-thumb.webp',
+  './img/bread-thumb-v2.webp',
   './img/family-thumb.webp',
   '../assets/css/manuscript.css',
+  '../assets/js/pom.js',
   '../assets/img/logo-pomegranate-512.jpg',
   '../assets/img/manuscript-band.jpg',
   '../assets/fonts/cormorant-Regular.woff2',
@@ -24,18 +29,23 @@ var SHELL = [
   '../assets/fonts/noto-serif-ethiopic-subset.woff2'
 ];
 self.addEventListener('install', function (event) {
-  event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(SHELL); })
+  // cache: 'reload' skips the HTTP cache so a new version never installs stale files.
+  event.waitUntil(caches.open(CACHE).then(function (cache) {
+    return cache.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+  })
     .then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (event) {
   event.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+    return Promise.all(keys.filter(function (k) { return k !== CACHE && KEEP.indexOf(k) < 0; })
       .map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (event) {
   var url = new URL(event.request.url);
   if (event.request.method !== 'GET') return;
+  // Update check: always the network, never a cached answer.
+  if (url.pathname.endsWith('/app/version.json')) return;
   // Daily content: network first, fall back to the last copy seen.
   if (url.pathname.endsWith('/data/days.json')) {
     event.respondWith(fetch(event.request).then(function (res) {
@@ -88,7 +98,7 @@ self.addEventListener('push', function (event) {
     body: body,
     icon: data.icon || './icons/icon-192.png',
     badge: data.badge || './icons/icon-badge.png',
-    tag: 'hritey-daily-bread' + (data.date ? '-' + data.date : ''),
+    tag: data.tag || ('hritey-daily-bread' + (data.date ? '-' + data.date : '')),
     data: { url: data.url || './' }
   };
   event.waitUntil(self.registration.showNotification(title, options));

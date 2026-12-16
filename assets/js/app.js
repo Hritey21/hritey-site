@@ -660,13 +660,13 @@
     if (k === todayKey) a.classList.add('today-row');
     li.appendChild(a); return li;
   }
+  // Seeds and month folders share the app's pomegranate rules (assets/js/pom.js):
+  // 7 seeds filled from the left, one gold grace seed per week for a missed day.
+  function siteWeekState(days, sunday, done) {
+    return window.HriteyPom.weekState(days, sunday, function (k) { return done.indexOf(k) >= 0; }, isoDate(new Date()));
+  }
   function siteSeeds(days, sunday, done) {
-    var wrap = el('span', 'seeds'); wrap.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < 7; i++) {
-      var k = addDays(sunday, i);
-      wrap.appendChild(el('span', 'seed' + ((days[k] && done.indexOf(k) >= 0) ? '' : ' off')));
-    }
-    return wrap;
+    return window.HriteyPom.seedRow(siteWeekState(days, sunday, done));
   }
   function siteWeekRange(sunday) {
     var a = parseKey(sunday), b = parseKey(addDays(sunday, 6));
@@ -683,47 +683,47 @@
     var body = el('ol', 'week-list folder-days'); body.hidden = !startOpen;
     if (startOpen) tab.setAttribute('aria-expanded', 'true');
     for (var i = 0; i < 7; i++) body.appendChild(siteDayItem(days, addDays(sunday, i), done));
-    tab.addEventListener('click', function () {
-      var willOpen = body.hidden;
-      document.querySelectorAll('.folder-days').forEach(function (d) { d.hidden = true; });
-      document.querySelectorAll('.folder-tab').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
-      body.hidden = !willOpen; tab.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    });
+    tab.addEventListener('click', function () { window.HriteyPom.toggleFolder(tab, body); });
     folder.appendChild(tab); folder.appendChild(body);
     return folder;
   }
+  // Weeks by month (same as the app): this month's weeks as cards; each past
+  // month is one folder ("November · 2 of 3 full pomegranates") holding its
+  // weeks. A week belongs to the month its Sunday falls in.
   function setupSiteFolders(data, key) {
     var box = $('week-folders'); if (!box) return;
+    var P = window.HriteyPom;
     box.textContent = '';
     var days = data.days || {}, done = quizDone();
     var current = sundayOf(key);
     box.appendChild(siteFolder(data, current, 'This week', done));
-    var bySunday = {};
-    Object.keys(days).sort().forEach(function (k) { var s = sundayOf(k); (bySunday[s] = bySunday[s] || []).push(k); });
-    var sundays = Object.keys(bySunday).filter(function (s) { return s < current; }).sort().reverse();
-    sundays.slice(0, 4).forEach(function (s) { box.appendChild(siteFolder(data, s, '', done)); });
-    var older = sundays.slice(4);
-    if (older.length) {
-      var folder = el('div', 'folder');
-      var tab = el('button', 'folder-tab'); tab.type = 'button'; tab.setAttribute('aria-expanded', 'false');
-      tab.appendChild(el('span', 'folder-theme', 'Older weeks'));
-      tab.appendChild(el('span', 'folder-range', older.length + (older.length === 1 ? ' week' : ' weeks')));
-      var body = el('div', 'folder-days'); body.hidden = true;
-      older.forEach(function (s) {
-        var theme = themeFor(data.weeks, s, data.schedule, days);
-        body.appendChild(el('p', 'folder-sub', (theme ? theme + ' · ' : '') + siteWeekRange(s)));
-        var ol = el('ol', 'week-list');
-        for (var i = 0; i < 7; i++) ol.appendChild(siteDayItem(days, addDays(s, i), done));
-        body.appendChild(ol);
-      });
-      tab.addEventListener('click', function () {
-        var willOpen = body.hidden;
-        document.querySelectorAll('.folder-days').forEach(function (d) { d.hidden = true; });
-        document.querySelectorAll('.folder-tab').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
-        body.hidden = !willOpen; tab.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      });
+    var seen = {};
+    Object.keys(days).forEach(function (k) { seen[sundayOf(k)] = 1; });
+    var sundays = Object.keys(seen).filter(function (s) { return s < current; }).sort().reverse();
+    var thisMonth = P.monthKey(current), curYear = +thisMonth.slice(0, 4), months = {}, order = [];
+    sundays.forEach(function (s) {
+      var mk = P.monthKey(s);
+      if (mk === thisMonth) { box.appendChild(siteFolder(data, s, '', done)); return; }
+      if (!months[mk]) { months[mk] = []; order.push(mk); }
+      months[mk].push(s);
+    });
+    order.forEach(function (mk) {
+      var list = months[mk];
+      var full = list.filter(function (s) { return siteWeekState(days, s, done).full; }).length;
+      var folder = el('div', 'folder month-folder');
+      var tab = el('button', 'folder-tab month-tab'); tab.type = 'button'; tab.setAttribute('aria-expanded', 'false');
+      var name = P.monthLabel(mk, curYear), summary = P.monthSummary(full, list.length);
+      tab.setAttribute('aria-label', name + ' · ' + summary);
+      tab.appendChild(el('span', 'folder-theme', name));
+      tab.appendChild(el('span', 'folder-range', summary));
+      var poms = el('span', 'month-poms'); poms.setAttribute('aria-hidden', 'true');
+      list.slice().reverse().forEach(function (s) { poms.appendChild(el('span', 'mini-pom' + (siteWeekState(days, s, done).full ? ' full' : ''))); });
+      tab.appendChild(poms);
+      var body = el('div', 'folder-days month-weeks'); body.hidden = true;
+      list.forEach(function (s) { body.appendChild(siteFolder(data, s, '', done)); });
+      tab.addEventListener('click', function () { P.toggleFolder(tab, body); });
       folder.appendChild(tab); folder.appendChild(body); box.appendChild(folder);
-    }
+    });
   }
   function setupSiteFamily(data) {
     var box = $('family-card'); if (!box) return;
@@ -809,6 +809,7 @@
             f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture';
             f.allowFullscreen = true;
             wrapV.textContent = ''; wrapV.appendChild(f);
+            var cardV = wrapV.closest('.bread'); if (cardV) cardV.classList.add('is-playing');
           };
           if (vid && fallbackV && !window.matchMedia('(min-width:700px)').matches) {
             // Fallback on phones: tap opens the video in YouTube (the app

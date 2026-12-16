@@ -13,6 +13,11 @@
     { id:'armenian',  label:'Armenian' },
     { id:'malankara', label:'Indian (Malankara)' }
   ];
+  // Welcome back verse (KJV). One constant so it is easy to change after verification.
+  var WELCOME_VERSE={ref:'Matthew 11:28',text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'};
+  var WELCOME_LINE='Welcome home, your daily bread is ready';
+  // Bump with every release, together with app/version.json, so open apps refresh themselves.
+  var APP_VERSION='2026-12-15.1';
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function isStandalone(){
@@ -127,50 +132,51 @@
     et.setAttribute('lang','ti');box.appendChild(et);
   })();
 
-  // ---- Streak: pomegranate seeds, one per consecutive day read (localStorage)
+  // ---- Streak: one pomegranate per theme week (Sun–Sat), 7 seeds bottom-up.
+  // A seed fills when that day's quiz is completed. One missed day a week is a
+  // gold grace seed (assets/js/pom.js). Seeds are backed up twice (a second
+  // localStorage key and Cache Storage) so they are kept more permanently.
   var streak=(function(){
     // v2: a day only counts when its quiz is completed (reaching the share card).
-    // v1 recorded days merely for opening the app, so it is discarded on purpose:
-    // seeds earned just by opening do not carry over.
-    var KEY='hritey.streak.v2',store={dates:[]};
+    var KEY='hritey.streak.v2',BACKUP='hritey.streak.backup',UCACHE='hritey-user-backup',store={dates:[]};
     try{localStorage.removeItem('hritey.streak.v1');}catch(e){}
-    try{var raw=localStorage.getItem(KEY);if(raw)store=JSON.parse(raw)||store;}catch(e){}
+    try{var raw=localStorage.getItem(KEY)||localStorage.getItem(BACKUP);if(raw)store=JSON.parse(raw)||store;}catch(e){}
     if(!store.dates)store.dates=[];
-    function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
-    function count(){
-      if(!store.dates.length)return 0;
-      var sorted=store.dates.slice().sort(),anchor=sorted[sorted.length-1],n=0,k=anchor;
-      while(store.dates.indexOf(k)>=0){n++;k=addDays(k,-1);}
-      return n;
-    }
+    try{var b2=JSON.parse(localStorage.getItem(BACKUP)||'null');
+      if(b2&&b2.dates)b2.dates.forEach(function(d){if(store.dates.indexOf(d)<0)store.dates.push(d);});}catch(e){}
+    var daysRef={};
+    function toCache(s){try{if(window.caches)caches.open(UCACHE).then(function(c){
+      return c.put('./__streak.json',new Response(s,{headers:{'Content-Type':'application/json'}}));}).catch(function(){});}catch(e){}}
+    function save(){var s=JSON.stringify(store);try{localStorage.setItem(KEY,s);localStorage.setItem(BACKUP,s);}catch(e){}toCache(s);}
+    if(!store.dates.length){
+      try{if(window.caches)caches.open(UCACHE).then(function(c){return c.match('./__streak.json');})
+        .then(function(r){return r?r.json():null;}).then(function(j){
+          if(j&&j.dates&&j.dates.length&&!store.dates.length){store.dates=j.dates;save();render();
+            try{refreshWeekSeeds();}catch(e){}}}).catch(function(){});}catch(e){}
+    }else save();
+    function has(k){return store.dates.indexOf(k)>=0;}
     function recordQuiz(key){
-      if(store.dates.indexOf(key)<0)store.dates.push(key);
-      save();render();
+      var isNew=!has(key);if(isNew)store.dates.push(key);
+      save();render(isNew?key:null);
+      try{if(window.HRITEY_PUSH&&window.HRITEY_PUSH.reportProgress)window.HRITEY_PUSH.reportProgress();}catch(e){}
     }
-    function render(){
-      var svg=$('streak-pom');var NS='http://www.w3.org/2000/svg';svg.textContent='';
-      var outline=document.createElementNS(NS,'path');
-      outline.setAttribute('d','M60 14 C70 28 102 40 102 68 C102 94 84 108 60 110 C36 108 18 94 18 68 C18 40 50 28 60 14 Z');
-      outline.setAttribute('fill','#f3dfba');outline.setAttribute('stroke','#c99e46');outline.setAttribute('stroke-width','3');
-      svg.appendChild(outline);
-      var current=count();
-      var filled=Math.min(current,24),n=0;
-      var POM='M12 1.8l1.9 3.4L17.2 3l-.9 4.4c3 1.2 5 4 5 7.2 0 4.8-4.2 8.6-9.3 8.6S2.7 19.4 2.7 14.6c0-3.2 2-6 5-7.2L6.8 3l3.3 2.2z';
-      for(var r=0;r<4;r++)for(var c=0;c<6;c++){
-        var seed=document.createElementNS(NS,'path');
-        var x=32+c*11.5,y=48+r*14;
-        seed.setAttribute('d',POM);
-        seed.setAttribute('transform','translate('+(x-5.5)+' '+(y-5.5)+') scale(0.46)');
-        if(n<filled){seed.setAttribute('fill','#881422');seed.setAttribute('stroke','#5e0a16');seed.setAttribute('stroke-width','1');}
-        else{seed.setAttribute('fill','rgba(201,158,70,0.15)');seed.setAttribute('stroke','#c99e46');seed.setAttribute('stroke-width','2');}
-        svg.appendChild(seed);n++;
-      }
-      $('streak-count').textContent=current;
-      $('streak-label').textContent=current===1?'day in a row':'days in a row';
+    function render(freshKey){
+      var P=window.HriteyPom,svg=$('streak-pom');if(!P||!svg)return;
+      var sunday=P.sundayOf(realTodayKey);
+      var st=P.weekState(daysRef,sunday,has,realTodayKey);
+      var fresh=(freshKey&&P.sundayOf(freshKey)===sunday)?st.done-1:null;
+      P.drawPomegranate(svg,st,{fresh:fresh});
+      var n=P.streakCount(daysRef,has,realTodayKey);
+      $('streak-count').textContent=n;
+      $('streak-label').textContent=n===1?'day in a row':'days in a row';
+      var wk=$('streak-week');
+      if(wk){wk.textContent=st.full?'Your pomegranate is full this week. Glory to God.':(st.filled+' of 7 seeds this week');
+        if(st.grace)wk.appendChild(el('span','streak-grace','including 1 gold grace seed'));}
     }
-    render();
-    return {recordQuiz:recordQuiz,hasRead:function(k){return store.dates.indexOf(k)>=0;},render:render};
+    function setDays(d){daysRef=d||{};render();}
+    return {recordQuiz:recordQuiz,hasRead:has,render:render,setDays:setDays,dates:function(){return store.dates.slice();}};
   })();
+  try{var bk0=JSON.parse(localStorage.getItem('hritey.days.backup')||'null');if(bk0&&bk0.days)streak.setDays(bk0.days);}catch(e){}
 
   // ---- Listen: audio URL from data if provided, else device voice ----------
   var listen=(function(){
@@ -493,10 +499,12 @@
     var st=a.querySelector('.wl-state');
     if(!st){st=el('span','wl-state');a.appendChild(st);}
     var planted=streak.hasRead(k),isToday=k===realTodayKey;
+    var isGrace=!planted&&!isToday&&graceKeyFor(k)===k;
     a.classList.toggle('today-row',isToday);
-    st.className='wl-state'+(isToday?' today':(planted?' planted':' to-plant'));
+    st.className='wl-state'+(isToday?' today':(planted?' planted':(isGrace?' grace':' to-plant')));
     if(isToday){st.textContent='Today';st.setAttribute('aria-label','Today');}
     else if(planted){st.textContent='🌳';st.setAttribute('aria-label','Planted');}
+    else if(isGrace){st.textContent='';st.appendChild(el('span','seed grace'));st.setAttribute('aria-label','Grace seed');}
     else{st.textContent='🌱';st.setAttribute('aria-label','To plant');}
   }
   function dayItem(days,k){
@@ -526,27 +534,17 @@
   // so missed days do not leave gaps. localStorage dates are unchanged.
   // refreshWeekSeeds updates the already-drawn week rows after a quiz,
   // so the next seed fills immediately without rebuilding the folders.
-  function weekCompletedCount(days,sunday){
-    var n=0;
-    for(var i=0;i<7;i++){
-      var k=addDays(sunday,i);
-      if(days[k]&&streak.hasRead(k))n++;
-    }
-    return n;
-  }
+  function weekStateFor(days,sunday){return window.HriteyPom.weekState(days||{},sunday,streak.hasRead,realTodayKey);}
+  function graceKeyFor(k){if(!window.HriteyPom||!daysCache)return null;return weekStateFor(daysCache,sundayOf(k)).graceKey;}
   function seedsFor(days,sunday){
-    var wrap=el('span','seeds');wrap.setAttribute('aria-hidden','true');
+    var wrap=window.HriteyPom.seedRow(weekStateFor(days,sunday));
     wrap.setAttribute('data-sunday',sunday);
-    var filled=weekCompletedCount(days,sunday);
-    for(var i=0;i<7;i++)wrap.appendChild(el('span','seed'+(i<filled?'':' off')));
     return wrap;
   }
   function refreshWeekSeeds(){
     var days=daysCache||{};
     document.querySelectorAll('#week-folders .seeds[data-sunday]').forEach(function(wrap){
-      var filled=weekCompletedCount(days,wrap.getAttribute('data-sunday'));
-      var seeds=wrap.querySelectorAll('.seed');
-      for(var i=0;i<seeds.length;i++)seeds[i].className=i<filled?'seed':'seed off';
+      window.HriteyPom.fillSeedRow(wrap,weekStateFor(days,wrap.getAttribute('data-sunday')));
     });
     document.querySelectorAll('#week-folders .week-list a[href]').forEach(function(a){
       var m=(a.getAttribute('href')||'').match(/date=(\d{4}-\d{2}-\d{2})/);
@@ -571,50 +569,47 @@
     tab.appendChild(seedsFor(days,sunday));
     var body=el('ol','week-list folder-days');body.hidden=true;
     daysKeys.forEach(function(k){body.appendChild(dayItem(days,k));});
-    tab.addEventListener('click',function(){
-      var willOpen=body.hidden;
-      document.querySelectorAll('.folder-days').forEach(function(d){d.hidden=true;});
-      document.querySelectorAll('.folder-tab').forEach(function(t){t.setAttribute('aria-expanded','false');});
-      body.hidden=!willOpen;tab.setAttribute('aria-expanded',willOpen?'true':'false');
-    });
+    tab.addEventListener('click',function(){window.HriteyPom.toggleFolder(tab,body);});
     folder.appendChild(tab);folder.appendChild(body);
     return folder;
   }
+  // Weeks by month (Dec 15): this month's weeks stay as cards; each past month
+  // folds into one folder ("November · 2 of 3 full pomegranates") that opens
+  // to that month's weeks. A week belongs to the month its Sunday falls in.
+  function sevenKeys(s){var a=[];for(var i=0;i<7;i++)a.push(addDays(s,i));return a;}
   function renderPastWeeks(data,currentSunday,box){
     if(!box)return;
-    var days=data.days||{};
-    var bySunday={};
-    Object.keys(days).sort().forEach(function(k){
-      var s=sundayOf(k);(bySunday[s]=bySunday[s]||[]).push(k);
+    var P=window.HriteyPom,days=data.days||{},seen={};
+    Object.keys(days).forEach(function(k){seen[sundayOf(k)]=1;});
+    var sundays=Object.keys(seen).filter(function(s){return s<currentSunday;}).sort().reverse();
+    var thisMonth=P.monthKey(currentSunday),curYear=+thisMonth.slice(0,4),months={},order=[];
+    sundays.forEach(function(s){
+      var mk=P.monthKey(s);
+      if(mk===thisMonth){box.appendChild(makeFolder(data,s,sevenKeys(s)));return;}
+      if(!months[mk]){months[mk]=[];order.push(mk);}
+      months[mk].push(s);
     });
-    var sundays=Object.keys(bySunday).filter(function(s){return s<currentSunday;}).sort().reverse();
-    // Every folder contains exactly its own seven days, Sunday to Saturday.
-    function sevenKeys(s){var a=[];for(var i=0;i<7;i++)a.push(addDays(s,i));return a;}
-    sundays.slice(0,4).forEach(function(s){box.appendChild(makeFolder(data,s,sevenKeys(s)));});
-    var older=sundays.slice(4);
-    if(older.length){
-      var folder=el('div','folder');
-      var tab=el('button','folder-tab');tab.type='button';tab.setAttribute('aria-expanded','false');
-      var lab=el('span','folder-label');
-      lab.appendChild(el('span','folder-theme','Older weeks'));
-      lab.appendChild(el('span','folder-range',older.length+(older.length===1?' week':' weeks')));
-      tab.appendChild(lab);
-      var body=el('div','folder-days');body.hidden=true;
-      older.forEach(function(s){
-        var theme=themeFor(data.weeks,s,data.schedule,days);
-        var sub=el('p','folder-sub',(theme?theme+' · ':'')+weekRange(s));
-        body.appendChild(sub);
-        var ol=el('ol','week-list');sevenKeys(s).forEach(function(k){ol.appendChild(dayItem(days,k));});
-        body.appendChild(ol);
-      });
-      tab.addEventListener('click',function(){
-        var willOpen=body.hidden;
-        document.querySelectorAll('.folder-days').forEach(function(d){d.hidden=true;});
-        document.querySelectorAll('.folder-tab').forEach(function(t){t.setAttribute('aria-expanded','false');});
-        body.hidden=!willOpen;tab.setAttribute('aria-expanded',willOpen?'true':'false');
-      });
-      folder.appendChild(tab);folder.appendChild(body);box.appendChild(folder);
-    }
+    order.forEach(function(mk){box.appendChild(monthFolder(data,mk,months[mk],curYear));});
+  }
+  function monthFolder(data,mk,sundays,curYear){
+    var P=window.HriteyPom,days=data.days||{};
+    var full=sundays.filter(function(s){return weekStateFor(days,s).full;}).length;
+    var folder=el('div','folder month-folder');folder.setAttribute('data-month',mk);
+    var tab=el('button','folder-tab month-tab');tab.type='button';tab.setAttribute('aria-expanded','false');
+    var name=P.monthLabel(mk,curYear),summary=P.monthSummary(full,sundays.length);
+    tab.setAttribute('aria-label',name+' · '+summary);
+    var lab=el('span','folder-label');
+    lab.appendChild(el('span','folder-theme',name));
+    lab.appendChild(el('span','folder-range',summary));
+    tab.appendChild(lab);
+    var poms=el('span','month-poms');poms.setAttribute('aria-hidden','true');
+    sundays.slice().reverse().forEach(function(s){poms.appendChild(el('span','mini-pom'+(weekStateFor(days,s).full?' full':'')));});
+    tab.appendChild(poms);
+    var body=el('div','folder-days month-weeks');body.hidden=true;
+    sundays.forEach(function(s){body.appendChild(makeFolder(data,s,sevenKeys(s)));});
+    tab.addEventListener('click',function(){P.toggleFolder(tab,body);});
+    folder.appendChild(tab);folder.appendChild(body);
+    return folder;
   }
   // One failing section must never blank the others.
   function safe(label,fn){try{fn();}catch(e){if(window.console)console.warn('HRITEY section failed: '+label,e);}}
@@ -661,8 +656,10 @@
       };
       posterImg.src=thumb;
     }
+    var breadCard=wrap.closest('.bread-card');
     function showFacade(){
       wrap.classList.remove('playing');
+      if(breadCard)breadCard.classList.remove('is-playing');
       var iframe=wrap.querySelector('iframe');
       var closer=wrap.querySelector('.video-close');
       if(iframe)iframe.remove();
@@ -680,6 +677,7 @@
       var playBtn=$('play-overlay');
       if(playBtn)playBtn.hidden=true;
       wrap.classList.add('playing');
+      if(breadCard)breadCard.classList.add('is-playing');
       var f=document.createElement('iframe');
       f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
       f.title=(vsrc&&vsrc.title)||"Today's Daily Bread video";
@@ -706,6 +704,13 @@
         window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
       }
       sizeFrame();
+      // Phone turned sideways (or back) while playing: refit the frame so no strip is left.
+      if(!wrap.getAttribute('data-resize')){wrap.setAttribute('data-resize','1');
+        var refit=function(){var fr=wrap.querySelector('iframe');if(!fr)return;
+          var w2=Math.round(wrap.clientWidth),h2=Math.round(wrap.clientHeight);
+          if(w2>0&&h2>0){fr.width=String(w2);fr.height=String(h2);fr.style.width=w2+'px';fr.style.height=h2+'px';}};
+        window.addEventListener('resize',function(){requestAnimationFrame(refit);});
+        window.addEventListener('orientationchange',function(){setTimeout(refit,250);});}
       requestAnimationFrame(function(){sizeFrame();requestAnimationFrame(function(){sizeFrame();scrollVideoIntoView();});});
       f.addEventListener('load',function(){sizeFrame();setTimeout(function(){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}},400);});
     }
@@ -827,13 +832,59 @@
     box.appendChild(card);
   }
 
-  fetch('../data/days.json',{cache:'no-cache'})
-    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  // ---- Daily content with a backup copy -----------------------------------
+  // Network first; every good copy is saved (full JSON in Cache Storage, a
+  // slim copy of the next weeks in localStorage). If the network fails the app
+  // still opens with the saved copy, and the crash screen reads the slim copy.
+  var CONTENT_CACHE='hritey-content-backup',BACKUP_KEY='hritey.days.backup';
+  function saveBackup(data){
+    try{if(window.caches)caches.open(CONTENT_CACHE).then(function(c){
+      return c.put('./__days.json',new Response(JSON.stringify(data),{headers:{'Content-Type':'application/json'}}));}).catch(function(){});}catch(e){}
+    try{var from=addDays(realTodayKey,-7),to=addDays(realTodayKey,21),slim={};
+      Object.keys(data.days||{}).forEach(function(k){if(k>=from&&k<=to)slim[k]=data.days[k];});
+      localStorage.setItem(BACKUP_KEY,JSON.stringify({savedAt:new Date().toISOString(),weeks:data.weeks,schedule:data.schedule,app:data.app,glossary:data.glossary,days:slim}));
+    }catch(e){}
+  }
+  function readBackup(){
+    var p=window.caches?caches.open(CONTENT_CACHE).then(function(c){return c.match('./__days.json');})
+      .then(function(r){return r?r.json():null;}):Promise.resolve(null);
+    return p.catch(function(){return null;}).then(function(d){
+      if(d&&d.days)return d;
+      var b=null;try{b=JSON.parse(localStorage.getItem(BACKUP_KEY)||'null');}catch(e){}
+      if(b&&b.days&&Object.keys(b.days).length)return b;
+      throw new Error('no backup');
+    });
+  }
+  function loadDays(){
+    return fetch('../data/days.json',{cache:'no-cache'})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+      .then(function(data){if(!data||!data.days)throw new Error('bad data');saveBackup(data);return data;})
+      .catch(function(err){return readBackup().catch(function(){throw err;});});
+  }
+  // ---- Welcome back (2+ missed days in a row): Matthew 11:28, never "lost streak".
+  function maybeWelcome(){
+    var P=window.HriteyPom,box=$('welcome');if(!P||!box||requestedDate)return;
+    if(!P.needsWelcome(streak.dates(),realTodayKey))return;
+    try{if(localStorage.getItem('hritey.welcome.shown')===realTodayKey)return;}catch(e){}
+    $('welcome-verse').textContent=WELCOME_VERSE.text;
+    $('welcome-ref').textContent=WELCOME_VERSE.ref;
+    $('welcome-title').textContent=WELCOME_LINE;
+    box.hidden=false;document.body.classList.add('welcome-open');
+    try{localStorage.setItem('hritey.welcome.shown',realTodayKey);}catch(e){}
+    function close(){box.hidden=true;document.body.classList.remove('welcome-open');}
+    $('welcome-go').onclick=function(){close();showView('view-bread');};
+    box.onclick=function(ev){if(ev.target===box)close();};
+    setTimeout(function(){try{$('welcome-go').focus();}catch(e){}},50);
+  }
+
+  loadDays()
     .then(function(data){
+      streak.setDays(data.days||{});
       var key=pickDay(data.days||{},todayKey);
       if(!key)throw new Error('no days');
       safe('day',function(){renderDay(data,key);});
       safe('family',function(){renderFamily(data);});
+      safe('welcome',function(){maybeWelcome();});
       // A tapped day (Catch up / Read, or any explicit ?date= for another day)
       // opens in the Daily Bread view and stays there — not back on Home.
       if(window.location.hash==='#bread'||(requestedDate&&key!==realTodayKey))showView('view-bread');
@@ -853,10 +904,53 @@
   var footerYt=document.querySelector('.social-row a[href*="youtube"]');
   bindYouTubeLink(footerYt);
 
+  // ---- Auto-update ----------------------------------------------------------
+  // On open and whenever the app comes back on screen: ask the service worker
+  // to update and compare version.json with APP_VERSION. A new version reloads
+  // the app by itself (with ?v= so no cached page is reused), but never in the
+  // middle of the quiz, a video, Listen, or the share card; then it waits for
+  // the next return to the screen. One automatic try per version, so no loops.
+  // A new calendar day also refreshes so Today's Bread is never yesterday's.
+  (function autoUpdate(){
+    var lastCheck=0,pending=null;
+    function busy(){
+      var qb=$('quiz-body'),sc=$('share-card'),wl=$('welcome');
+      return !!((qb&&qb.childNodes.length)||(sc&&!sc.hidden)||document.querySelector('.video-wrap.playing')||
+        document.querySelector('.listen.on')||(wl&&!wl.hidden)||document.querySelector('.safe-mode'));
+    }
+    function go(ver){
+      if(busy()){pending=ver;return;}
+      try{localStorage.setItem('hritey.update.tried',ver);}catch(e){}
+      try{var u=new URL(location.href);u.searchParams.set('v',ver);location.replace(u.toString());}catch(e){location.reload();}
+    }
+    function check(force){
+      var now=Date.now();if(!force&&now-lastCheck<60000)return;lastCheck=now;
+      try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration()
+        .then(function(r){if(r&&r.update)return r.update();}).catch(function(){});}catch(e){}
+      fetch('version.json?t='+now,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(v){
+        if(!v||!v.version||v.version===APP_VERSION)return;
+        var tried=null;try{tried=localStorage.getItem('hritey.update.tried');}catch(e){}
+        if(tried===v.version)return;
+        go(v.version);
+      }).catch(function(){});
+    }
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState!=='visible')return;
+      if(!requestedDate&&isoDate(new Date())!==realTodayKey&&!busy()){location.reload();return;}
+      if(pending&&!busy()){go(pending);return;}
+      check();
+    });
+    window.addEventListener('pageshow',function(e){if(e&&e.persisted)check(true);});
+    setTimeout(function(){check(true);},1200);
+    window.HRITEY_UPDATE={check:check,version:APP_VERSION};
+  })();
+
   // ---- PWA: service worker (offline shell) + iOS hint -----------------------
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
+      navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
     });
   }
+  // Reached the end without throwing: tell the crash guard the app started.
+  if(window.HriteyGuard)window.HriteyGuard.ready();
 })();

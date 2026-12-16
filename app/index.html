@@ -34,7 +34,8 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1206x2622.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1320x2868.png">
 <link rel="stylesheet" href="../assets/css/manuscript.css?v=b25">
-<link rel="stylesheet" href="css/app.css?v=b50">
+<link rel="stylesheet" href="css/app.css?v=b51">
+<script src="js/guard.js?v=c1"></script>
 </head>
 <body>
 <div class="hritey-lnum-preload" aria-hidden="true">0123456789 26 2019 3 of 3</div>
@@ -101,15 +102,18 @@
       <section class="card streak-card" aria-labelledby="streak-title">
         <h2 id="streak-title">Your pomegranate</h2>
         <div class="streak-body">
-          <svg id="streak-pom" viewBox="0 0 120 120" role="img" aria-label="Pomegranate streak"></svg>
-          <p><strong id="streak-count">0</strong> <span id="streak-label">days in a row</span><br>
-          <span class="streak-sub">One seed fills for each day you finish today's quiz.</span></p>
+          <svg id="streak-pom" viewBox="0 0 120 132" role="img" aria-label="Pomegranate streak"></svg>
+          <div class="streak-text">
+            <p class="streak-line"><strong id="streak-count">0</strong> <span id="streak-label">days in a row</span></p>
+            <p class="streak-week" id="streak-week">0 of 7 seeds this week</p>
+            <p class="streak-sub">A seed fills each day you finish the quiz. Miss one day? A gold grace seed keeps your week whole.</p>
+          </div>
         </div>
       </section>
 
       <section class="card push-card" id="push-card" aria-labelledby="push-title" hidden>
         <h2 id="push-title">Daily Bread notifications</h2>
-        <p class="push-sub">One gentle notification with today’s verse.</p>
+        <p class="push-sub">Today’s verse at 7 AM, and a gentle evening reminder only on days you haven’t read yet.</p>
         <button class="push-btn" type="button" id="push-btn">Allow daily bread notifications</button>
         <button class="push-off" type="button" id="push-off" hidden>Turn off notifications</button>
         <p class="push-status" id="push-status" role="status"></p>
@@ -173,7 +177,9 @@
     </ul>
     <p class="handle">@hriteyofficial</p>
     <p><button class="install-link" type="button" id="install-open">Install app</button></p>
+    <p class="fix-line"><button class="fix-link" type="button" id="fix-open">Trouble loading? Fix the app</button></p>
   </footer>
+  <img class="bottom-band" src="../assets/img/manuscript-band.jpg" alt="" aria-hidden="true" width="1440" height="84">
 
   <div class="sheet-backdrop" id="install-backdrop" hidden></div>
   <section class="install-sheet" id="install-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="install-title">
@@ -222,7 +228,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M11.25 1h1.5v1.6h1.6v1.5h-1.6V6h-1.5V4.1H9.65V2.6h1.6V1ZM12 6.4 22 13.6h-2.5v6.9h-5.2v-4.4a2.3 2.3 0 0 0-4.6 0v4.4H4.5v-6.9H2L12 6.4Z"/></svg><span>Home</span>
     </button>
     <button type="button" class="tab" data-view="view-bread">
-      <img class="tab-thumb" src="img/bread-thumb.webp" alt="" width="240" height="240"><span>Daily Bread</span>
+      <img class="tab-thumb" src="img/bread-thumb-v2.webp" alt="" width="240" height="240"><span>Daily Bread</span>
     </button>
     <button type="button" class="tab" data-view="view-family">
       <img class="tab-thumb" src="img/family-thumb.webp" alt="" width="240" height="240"><span>Hritey Family</span>
@@ -235,8 +241,30 @@
   <p class="co-hint">Press and hold the picture to save or share</p>
   <button class="co-btn" id="co-share-file" type="button">Share file</button>
 </div>
-<script src="js/push.js?v=b24" defer></script>
+<div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div class="welcome-card">
+    <img class="welcome-logo" src="../assets/img/logo-pomegranate-512.jpg" alt="" width="64" height="64">
+    <blockquote class="welcome-verse" id="welcome-verse"></blockquote>
+    <p class="welcome-ref" id="welcome-ref"></p>
+    <h2 class="welcome-title" id="welcome-title"></h2>
+    <button class="btn-start welcome-go" type="button" id="welcome-go">Open today’s bread</button>
+  </div>
+</div>
+<div class="safe-screen" id="safe-screen" hidden role="alertdialog" aria-labelledby="safe-title">
+  <div class="safe-card">
+    <img class="welcome-logo" src="../assets/img/logo-pomegranate-512.jpg" alt="" width="64" height="64">
+    <h2 id="safe-title">HRITEY needs a fresh start</h2>
+    <p class="safe-lead">Here is today’s bread while the app reloads.</p>
+    <blockquote class="welcome-verse" id="safe-verse"></blockquote>
+    <p class="welcome-ref" id="safe-ref"></p>
+    <button class="btn-start" type="button" id="safe-reload">Reload</button>
+    <button class="btn-ghost safe-fix" type="button" id="safe-fix">Fix the app</button>
+    <p class="safe-note">Fix the app clears the saved copy of HRITEY and downloads it fresh. Your seeds stay.</p>
+  </div>
+</div>
+<script src="js/push.js?v=b25" defer></script>
 <script src="js/install.js?v=b23" defer></script>
-<script src="js/app.js?v=b31" defer></script>
+<script src="../assets/js/pom.js?v=c1" defer></script>
+<script src="js/app.js?v=b32" defer></script>
 </body>
 </html>

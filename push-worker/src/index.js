@@ -6,9 +6,19 @@
  *   DELETE /subscribe-> removes one by endpoint
  * Cron (see wrangler.toml): runs every 15 minutes. Each subscription stores
  * its device time zone (IANA name, default America/Los_Angeles); a run sends to
- * every subscription whose LOCAL hour is 9 and that has not been sent today
- * (its local date), so everyone gets Today's Bread at about 9 AM their own
- * time. Free-plan friendly: one KV list per run (tz + last-sent local date
+ * every subscription whose LOCAL hour is 7 and that has not been sent today
+ * (its local date), so everyone gets Today's Bread at about 7 AM their own
+ * time (Dec 15 2026: moved from 9 AM to 7 AM).
+ *
+ * The app also reports "done", the last local date the person finished the
+ * quiz (sent with the subscription on open and after each quiz). With it:
+ *   - Evening nudge (local 7 PM): the day's verse, ONLY if today is not done
+ *     yet and the person was active in the last two days (no nagging).
+ *   - Lapse note: after 2+ missed days in a row, the 7 AM push is replaced
+ *     once per gap by Matthew 11:28 ("Come unto me... and I will give you rest.
+ *     Your daily bread is waiting."). Following mornings return to the verse.
+ * Subscriptions that never report "done" (older app versions) only get the
+ * 7 AM verse. Free-plan friendly: one KV list per run (tz + last-sent local date
  * live in the key metadata), reads/sends only for due subscriptions, and at
  * most MAX_SENDS_PER_RUN sends per run (leftovers go out on the next run,
  * still inside the local 9 o'clock hour).
@@ -122,7 +132,11 @@ async function sendPush(env, subscription, payloadObject) {
 
 // ---- Time zones ---------------------------------------------------------------
 const DEFAULT_TZ = 'America/Los_Angeles';
-const SEND_HOUR = 9;            // local hour at which Today's Bread is sent
+const SEND_HOUR = 7;            // local hour at which Today's Bread is sent (was 9 until Dec 15 2026)
+const EVENING_HOUR = 19;        // local hour for the gentle evening nudge (only if today isn't done)
+// Lapse text (Matthew 11:28 KJV, shortened with an ellipsis). Keep in one place.
+const LAPSE_TITLE = 'Come unto me';
+const LAPSE_BODY = 'Come unto me\u2026 and I will give you rest. Your daily bread is waiting.';
 const MAX_SENDS_PER_RUN = 15;   // keeps one run inside free-plan subrequest/CPU limits
 
 function validTimeZone(tz) {
@@ -145,6 +159,26 @@ function localParts(now, tz) {
 }
 function pacificDateKey(now) { return localParts(now, DEFAULT_TZ).date; }
 function pacificHour(now) { return localParts(now, DEFAULT_TZ).hour; }
+function validDateKey(v) { return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null; }
+function daysBetween(a, b) {
+  const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+  return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+}
+// Everything the cron needs rides in KV key metadata (one list per run).
+function metaOf(sub) {
+  return { tz: sub.tz, last: sub.lastSent || '', done: sub.done || '', eve: sub.eveSent || '', lapse: sub.lapseFor || '' };
+}
+// What (if anything) is due for one subscription right now.
+function dueKind(meta, local) {
+  const done = validDateKey(meta.done);
+  const gap = done ? daysBetween(done, local.date) : null;
+  if (local.hour === SEND_HOUR && meta.last !== local.date) {
+    if (done && gap >= 3 && meta.lapse !== done) return 'lapse';
+    return 'daily';
+  }
+  if (local.hour === EVENING_HOUR && meta.eve !== local.date && done && gap >= 1 && gap <= 2) return 'evening';
+  return null;
+}
 
 // ---- Daily payload from the shared data file --------------------------------
 async function loadDays(env) {
@@ -158,7 +192,7 @@ async function loadDays(env) {
 
 // `today` is the subscriber's LOCAL date (YYYY-MM-DD); if days.json has no entry
 // for it yet, the most recent earlier day is used.
-function payloadForDate(env, days, today) {
+function payloadForDate(env, days, today, kind = 'daily') {
   const available = Object.keys(days).filter((k) => k <= today).sort();
   const key = days[today] ? today : available[available.length - 1];
   if (!key || !days[key] || !days[key].verses || !days[key].verses.length) return null;
@@ -166,17 +200,21 @@ function payloadForDate(env, days, today) {
   const site = (env.SITE_URL || 'https://hritey.com').replace(/\/$/, '');
   let body = verse.text || '';
   if (body.length > 140) body = body.slice(0, 137).trimEnd() + '…';
-  return {
+  const icon = `${site}/app/icons/icon-192.png`;
+  const url = `${site}/app/?date=${key}`;
+  if (kind === 'lapse') {
+    return { date: key, payload: { title: LAPSE_TITLE, ref: 'Matthew 11:28', body: LAPSE_BODY, icon, url, date: key, tag: 'hritey-lapse' } };
+  }
+  const payload = {
+    title: kind === 'evening' ? 'Your daily bread is waiting' : "Today's Bread",
+    ref: verse.ref,
+    body: verse.ref ? `${verse.ref} — ${body}` : body,
+    icon,
+    url,
     date: key,
-    payload: {
-      title: "Today's Bread",
-      ref: verse.ref,
-      body: verse.ref ? `${verse.ref} — ${body}` : body,
-      icon: `${site}/app/icons/icon-192.png`,
-      url: `${site}/app/?date=${key}`,
-      date: key,
-    },
   };
+  if (kind === 'evening') payload.tag = `hritey-evening-${key}`;
+  return { date: key, payload };
 }
 async function buildDailyPayload(env, now) {
   return payloadForDate(env, await loadDays(env), pacificDateKey(now));
@@ -197,9 +235,9 @@ async function runDailySend(env, now) {
       const meta = entry.metadata || {};
       const tz = validTimeZone(meta.tz) || DEFAULT_TZ;
       const local = localParts(now, tz);
-      if (local.hour !== SEND_HOUR) continue;
-      if (meta.last === local.date) continue;
-      due.push({ name: entry.name, tz, localDate: local.date });
+      const kind = dueKind(meta, local);
+      if (!kind) continue;
+      due.push({ name: entry.name, tz, localDate: local.date, kind });
     }
   } while (cursor);
   if (!due.length) return { subscriptions: total, due: 0 };
@@ -212,7 +250,7 @@ async function runDailySend(env, now) {
     if (!raw) continue;
     let subscription;
     try { subscription = JSON.parse(raw); } catch { continue; }
-    const built = payloadForDate(env, days, item.localDate);
+    const built = payloadForDate(env, days, item.localDate, item.kind);
     if (!built) continue;
     try {
       const res = await sendPush(env, subscription, built.payload);
@@ -226,9 +264,11 @@ async function runDailySend(env, now) {
       // Remember the local date we sent for, so this subscription is not
       // sent again today (checked from the list metadata above).
       subscription.tz = item.tz;
-      subscription.lastSent = item.localDate;
+      if (item.kind === 'evening') subscription.eveSent = item.localDate;
+      else subscription.lastSent = item.localDate;
+      if (item.kind === 'lapse') subscription.lapseFor = subscription.done || '';
       await env.PUSH_SUBSCRIPTIONS.put(item.name, JSON.stringify(subscription),
-        { metadata: { tz: item.tz, last: item.localDate } });
+        { metadata: metaOf(subscription) });
     } catch { failed++; }
   }
   return { subscriptions: total, due: due.length, attempted: batch.length, sent, removed, failed,
@@ -281,12 +321,18 @@ async function handleSubscribe(env, request, remove) {
   if (prevRaw) { try { prev = JSON.parse(prevRaw); } catch { prev = null; } }
   const finalTz = tz || (prev && validTimeZone(prev.tz)) || DEFAULT_TZ;
   const keys = { p256dh: data.keys.p256dh, auth: data.keys.auth };
-  if (prev && prev.tz === finalTz && prev.keys && prev.keys.p256dh === keys.p256dh && prev.keys.auth === keys.auth) {
+  // Last local date the quiz was finished (reported by the app); keep the
+  // newer of the stored and reported values.
+  let done = validDateKey(data.done) || null;
+  const prevDone = prev && validDateKey(prev.done);
+  if (prevDone && (!done || prevDone > done)) done = prevDone;
+  if (prev && prev.tz === finalTz && prev.keys && prev.keys.p256dh === keys.p256dh && prev.keys.auth === keys.auth
+      && (prev.done || null) === done) {
     return json(env, request, 200, { ok: true, unchanged: true, tz: finalTz });
   }
   let lastSent = prev && prev.lastSent ? prev.lastSent : null;
   if (!prev) {
-    // Brand-new subscriber: if their local 9 o'clock hour has already begun
+    // Brand-new subscriber: if their local 7 o'clock hour has already begun
     // today, start tomorrow rather than sending a late first push.
     const local = localParts(new Date(), finalTz);
     if (local.hour >= SEND_HOUR) lastSent = local.date;
@@ -297,10 +343,13 @@ async function handleSubscribe(env, request, remove) {
     keys,
     tz: finalTz,
     lastSent,
+    done,
+    eveSent: (prev && prev.eveSent) || null,
+    lapseFor: (prev && prev.lapseFor) || null,
     createdAt: (prev && prev.createdAt) || new Date().toISOString(),
   };
   await env.PUSH_SUBSCRIPTIONS.put(key, JSON.stringify(subscription),
-    { metadata: { tz: finalTz, last: lastSent || '' } });
+    { metadata: metaOf(subscription) });
   return json(env, request, prev ? 200 : 201, { ok: true, tz: finalTz });
 }
 
@@ -326,4 +375,4 @@ export default {
 };
 
 // Exported for local verification only; not used by the Worker routes.
-export const __test = { encryptPayload, vapidAuthorization, buildDailyPayload, pacificHour, pacificDateKey, localParts, validTimeZone, runDailySend, handleSubscribe };
+export const __test = { dueKind, daysBetween, payloadForDate, encryptPayload, vapidAuthorization, buildDailyPayload, pacificHour, pacificDateKey, localParts, validTimeZone, runDailySend, handleSubscribe };

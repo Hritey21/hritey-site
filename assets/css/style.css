@@ -464,3 +464,45 @@ footer{padding-left:var(--page-pad-x);padding-right:var(--page-pad-x)}
 /* The week theme already shows under the date, so the header keeps only
    the Tigrinya and English "Today's Bread" (Dec 6). */
 .site-header .header-bread .hb-theme{display:none}
+
+/* ===== Dec 15 2026 update (branch dec15-update) ===================== */
+
+.seed,.folder-tab .seeds .seed{width:10px;height:15px;flex:0 0 10px;border-radius:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Cpath d='M8 1C13 8 15 12 15 15.5A7 7 0 0 1 1 15.5C1 12 3 8 8 1Z' fill='%238e1b24' stroke='%235e0a16' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat}
+.seed.grace,.folder-tab .seeds .seed.grace{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Cpath d='M8 1C13 8 15 12 15 15.5A7 7 0 0 1 1 15.5C1 12 3 8 8 1Z' fill='%23d6ad55' stroke='%239a7428' stroke-width='1.4'/%3E%3C/svg%3E")}
+.seed.off,.folder-tab .seeds .seed.off{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Cpath d='M8 1C13 8 15 12 15 15.5A7 7 0 0 1 1 15.5C1 12 3 8 8 1Z' fill='rgba(255,250,240,.6)' stroke='%23B08A3E' stroke-width='1.8'/%3E%3C/svg%3E")}
+.folder-tab .seeds{gap:3px}
+.mini-pom{display:inline-block;width:17px;height:19px;flex:0 0 17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 132'%3E%3Cpath d='M44 34 C20 40 14 62 16 80 C18 106 38 124 60 124 C82 124 102 106 104 80 C106 62 100 40 76 34 Z' fill='none' stroke='%23B08A3E' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M43 36 L45 18 L51 27 L53 13 L57 25 L60 9 L63 25 L67 13 L69 27 L75 18 L77 36 Z' fill='none' stroke='%23B08A3E' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.mini-pom.full{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 132'%3E%3Cpath d='M44 34 C20 40 14 62 16 80 C18 106 38 124 60 124 C82 124 102 106 104 80 C106 62 100 40 76 34 Z' fill='%238e1b24' stroke='%235e0a16' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M43 36 L45 18 L51 27 L53 13 L57 25 L60 9 L63 25 L67 13 L69 27 L75 18 L77 36 Z' fill='%238e1b24' stroke='%235e0a16' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.month-poms{margin-left:auto;display:flex;gap:4px;align-items:center;flex:0 0 auto}
+.month-weeks{display:flex;flex-direction:column;gap:10px;margin:10px 0 2px 8px;padding-left:10px;border-left:2px solid var(--gold-soft)}
+.month-tab{background:#efd7a9}
+.month-tab .folder-range{font-style:italic}
+
+/* Landing polish: balance, alignment and type (Dec 15) */
+/* Date: Gregorian on one line, Ethiopian centred on its own line (no orphan "ዓ.ም."). */
+.date .dot{display:none}
+.date .eth{display:block;margin-top:2px}
+/* Verses upright and a touch larger, like the app (slanted text was hard to read). */
+.verse blockquote{font-style:normal;font-size:18.5px;line-height:1.5}
+@media (min-width:768px){.verse blockquote{font-size:19.5px}}
+/* Even rhythm: no tall empty gap under Share, tagline sits closer to Weeks. */
+.share-status:empty{min-height:0;margin:0}
+.share .link-btn{margin-top:8px}
+.tagline{margin-top:calc(var(--section-gap, 32px) * .8)}
+.weeks-head{margin-top:calc(var(--section-gap, 32px) * .7)}
+.get-app a{text-align:center}
+/* Video play button: centred, larger, soft dark circle with a thin gold ring (same as the app). */
+.video-wrap .play{inset:auto;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);width:76px;height:76px;
+  background:rgba(28,16,12,.52);border:1.5px solid rgba(214,178,106,.95);color:#fdf3e7;font-size:28px;
+  display:flex;align-items:center;justify-content:center;padding:0 0 0 5px;
+  box-shadow:0 0 0 5px rgba(28,16,12,.14),0 8px 22px rgba(0,0,0,.28)}
+.video-wrap .play:hover,.video-wrap .play:focus-visible{background:rgba(28,16,12,.68)}
+.bread .video-title{transition:opacity .45s ease}
+.bread.is-playing .video-title{opacity:0}
+/* Bottom manuscript band: full viewport width, no plain gap in the middle. */
+.bottom-band{display:block;width:100vw;max-width:none;height:30px;object-fit:cover;object-position:center;
+  transform:scaleY(-1);margin:0 0 0 calc(50% - 50vw);position:relative;z-index:2}
+@media (min-width:768px){.bottom-band{height:36px}}
+body{overflow-x:hidden}
+
