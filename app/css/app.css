@@ -709,13 +709,26 @@ h3{margin:22px 0 10px;line-height:1.25}
 .streak-sub,.push-sub{line-height:1.45}
 
 /* 2+3. Landscape phones: ONE stacked column everywhere (same flow as
-   portrait). Home: wide video card on top, verses below, Listen under
-   them. Family: video full width across the card, details underneath. */
+   portrait). Home video card matches Hritey Family: full width side to
+   side (thin page margin, one gold frame). The stage fills that card.
+   A 16:9 frame at phone width is taller than a landscape screen, so the
+   height is capped to the viewport above the tab bar — a widened stage
+   that still shows the whole frame without scrolling a tall Short.
+   Portrait sizing is unchanged (this query does not apply). */
 @media (orientation: landscape) and (max-height: 540px){
   #view-home{display:flex;flex-direction:column;gap:12px;align-items:stretch}
   #view-home > *{grid-column:auto;width:100%;margin-top:0;margin-bottom:0}
-  #view-home > .bread-card{width:min(100%,392px);max-width:392px;margin:0 auto;padding:14px 10px 12px;align-self:center}
-  #view-home > .bread-card .video-wrap.portrait{width:100%;max-width:360px;margin:0 auto;align-self:center}
+  #view-home > .bread-card{width:100%;max-width:none;margin:0;padding:12px;align-self:stretch;box-sizing:border-box}
+  #view-home > .bread-card .video-wrap,
+  #view-home > .bread-card .video-wrap.portrait{
+    width:100%;max-width:none;min-width:0;height:auto;margin:0;align-self:stretch;
+    aspect-ratio:16/9;max-height:calc(100dvh - 76px)}
+  /* Shorts posters are 16:9 with the picture in the middle and darkened
+     side panels. Zoom to that middle so the stage fills edge to edge.
+     The player iframe is not scaled — it stays the full stage, so a
+     Short keeps its own ratio instead of stretching. */
+  #view-home > .bread-card .video-wrap.portrait .video-poster-img{
+    transform:scale(3.15);transform-origin:center center}
   #view-home > .bread-card .video-title{margin:8px 0 0}
   #view-home > [aria-labelledby="home-verses-title"]{width:100%;min-width:0}
   #view-home > .listen{width:min(64%,300px);max-width:300px;margin:14px auto 20px;justify-self:center;align-self:center}
