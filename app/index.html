@@ -34,7 +34,7 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1206x2622.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1320x2868.png">
 <link rel="stylesheet" href="../assets/css/manuscript.css?v=b25">
-<link rel="stylesheet" href="css/app.css?v=b51">
+<link rel="stylesheet" href="css/app.css?v=b52">
 <script src="js/guard.js?v=c1"></script>
 </head>
 <body>
@@ -87,11 +87,20 @@
       </section>
 
       <section aria-labelledby="home-verses-title">
-        <h3 id="home-verses-title">Today's verses</h3>
+        <div class="verses-head">
+          <h3 id="home-verses-title">Today's verses</h3>
+          <div class="tsize" role="group" aria-label="Verse text size">
+            <button class="tsize-btn tsize-down" type="button" data-tsize="-1" aria-label="Smaller verse text">A−</button>
+            <button class="tsize-btn tsize-up" type="button" data-tsize="1" aria-label="Larger verse text">A+</button>
+          </div>
+        </div>
         <ol class="verses" id="home-verses" aria-live="polite"><li class="loading">Loading today's bread…</li></ol>
       </section>
 
-      <button class="listen" type="button" id="listen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span class="lbl">Listen</span></button>
+      <div class="listen-row">
+        <button class="listen" type="button" id="listen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span class="lbl">Listen</span></button>
+        <button class="btn-share share-today" type="button" aria-label="Share today's verse"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M7.5 6.5 12 2l4.5 4.5"/><path d="M5 12v8h14v-8"/></g></svg> <span>Share</span></button>
+      </div>
       <section class="scroll saint" id="saint" aria-label="Saint's saying" hidden>
         <span class="syriac tl" aria-hidden="true">✙</span><span class="syriac tr" aria-hidden="true">✙</span>
         <span class="syriac bl" aria-hidden="true">✙</span><span class="syriac br" aria-hidden="true">✙</span>
@@ -113,7 +122,7 @@
 
       <section class="card push-card" id="push-card" aria-labelledby="push-title" hidden>
         <h2 id="push-title">Daily Bread notifications</h2>
-        <p class="push-sub">Today’s verse at 7 AM, and a gentle evening reminder only on days you haven’t read yet.</p>
+        <p class="push-sub">Today’s verse each morning at 7 AM. That’s the only notification — no evening reminders.</p>
         <button class="push-btn" type="button" id="push-btn">Allow daily bread notifications</button>
         <button class="push-off" type="button" id="push-off" hidden>Turn off notifications</button>
         <p class="push-status" id="push-status" role="status"></p>
@@ -130,9 +139,18 @@
       <p class="viewing-date" id="viewing-date" hidden></p>
       <a class="back-today" id="back-today" href="./" hidden>← Back to today</a>
       <section aria-labelledby="verses-title">
-        <h3 id="verses-title">Today's verses</h3>
+        <div class="verses-head">
+          <h3 id="verses-title">Today's verses</h3>
+          <div class="tsize" role="group" aria-label="Verse text size">
+            <button class="tsize-btn tsize-down" type="button" data-tsize="-1" aria-label="Smaller verse text">A−</button>
+            <button class="tsize-btn tsize-up" type="button" data-tsize="1" aria-label="Larger verse text">A+</button>
+          </div>
+        </div>
         <ol class="verses" id="verses"></ol>
-        <button class="listen" type="button" id="listen-bread" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span class="lbl">Listen</span></button>
+        <div class="listen-row">
+          <button class="listen" type="button" id="listen-bread" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> <span class="lbl">Listen</span></button>
+          <button class="btn-share share-today" type="button" aria-label="Share today's verse"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M7.5 6.5 12 2l4.5 4.5"/><path d="M5 12v8h14v-8"/></g></svg> <span>Share</span></button>
+        </div>
         <p class="listen-status" id="listen-status" role="status"></p>
       </section>
 
@@ -262,9 +280,10 @@
     <p class="safe-note">Fix the app clears the saved copy of HRITEY and downloads it fresh. Your seeds stay.</p>
   </div>
 </div>
-<script src="js/push.js?v=b25" defer></script>
+<p class="toast" id="app-toast" role="status" hidden></p>
+<script src="js/push.js?v=b26" defer></script>
 <script src="js/install.js?v=b23" defer></script>
 <script src="../assets/js/pom.js?v=c1" defer></script>
-<script src="js/app.js?v=b32" defer></script>
+<script src="js/app.js?v=b33" defer></script>
 </body>
 </html>

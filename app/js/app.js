@@ -17,7 +17,7 @@
   var WELCOME_VERSE={ref:'Matthew 11:28',text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'};
   var WELCOME_LINE='Welcome home, your daily bread is ready';
   // Bump with every release, together with app/version.json, so open apps refresh themselves.
-  var APP_VERSION='2026-12-15.1';
+  var APP_VERSION='2026-12-17.1';
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function isStandalone(){
@@ -108,6 +108,57 @@
     $('quiz').scrollIntoView({behavior:'smooth',block:'center'});});
   var gb=$('go-bread'); if(gb)gb.addEventListener('click',function(){showView('view-bread');});
 
+  // ---- Verse text size (A- / A+): 4 steps, remembered on this device -----
+  var VSIZE_KEY='hritey.textSize',vsize=1;
+  try{var vsSaved=parseInt(localStorage.getItem(VSIZE_KEY),10);if(vsSaved>=0&&vsSaved<=3)vsize=vsSaved;}catch(e){}
+  function applyVSize(){
+    document.documentElement.setAttribute('data-vsize',String(vsize));
+    document.querySelectorAll('.tsize-btn').forEach(function(b){
+      var d=Number(b.getAttribute('data-tsize'));
+      var atEnd=(d<0&&vsize===0)||(d>0&&vsize===3);
+      b.disabled=atEnd;b.classList.toggle('at-end',atEnd);
+    });
+  }
+  document.querySelectorAll('.tsize-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      vsize=Math.min(3,Math.max(0,vsize+Number(b.getAttribute('data-tsize'))));
+      try{localStorage.setItem(VSIZE_KEY,String(vsize));}catch(e){}
+      applyVSize();
+    });
+  });
+  applyVSize();
+
+  // ---- Share today's verse (Web Share API, clipboard + toast fallback) ---
+  var shareVerse=null,toastTimer=null;
+  function toast(msg){
+    var t=$('app-toast');if(!t)return;
+    t.textContent=msg;t.hidden=false;
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){t.hidden=true;},2600);
+  }
+  function copyShareText(text){
+    function done(){toast('Copied — today\u2019s verse is ready to share.');}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){toast(text);});}
+    else{
+      var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+      ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+      var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+      ta.remove();if(ok)done();else toast(text);
+    }
+  }
+  function shareToday(){
+    var v=shareVerse||{ref:'',text:'Today\u2019s Bread'};
+    var url=SITE+'/app/';
+    var text=(v.ref?v.ref+' \u2014 ':'')+v.text;
+    if(navigator.share){
+      try{
+        var p=navigator.share({title:'HRITEY \u00B7 Today\u2019s Bread',text:text,url:url});
+        if(p&&p.catch)p.catch(function(err){if(err&&err.name!=='AbortError')copyShareText(text+'\n'+url);});
+      }catch(e){copyShareText(text+'\n'+url);}
+    }else copyShareText(text+'\n'+url);
+  }
+  document.querySelectorAll('.share-today').forEach(function(b){b.addEventListener('click',shareToday);});
+
   // ---- Daily style rotation: one of the six churches per day, in turn -----
   var today=new Date();
   var realTodayKey=isoDate(today);
@@ -127,7 +178,7 @@
     box.appendChild(document.createTextNode(WEEKDAYS[today.getDay()]+', '+GREG_LONG[today.getMonth()]+' '+today.getDate()+', '+today.getFullYear()));
     var et=el('span','eth eth-line');
     et.appendChild(document.createTextNode(ETH_MONTHS_ET[e.month-1]+' '));
-    et.appendChild(el('span','eth-nums',e.day+' '+e.year));
+    et.appendChild(el('span','eth-nums',e.day+', '+e.year));
     et.appendChild(document.createTextNode(' ዓ.ም.'));
     et.setAttribute('lang','ti');box.appendChild(et);
   })();
@@ -615,6 +666,7 @@
   function safe(label,fn){try{fn();}catch(e){if(window.console)console.warn('HRITEY section failed: '+label,e);}}
   function renderDay(data,key){
     var day=data.days[key],theme=themeFor(data.weeks,key,data.schedule,data.days);
+    shareVerse=(day.verses&&day.verses[0])||null;
     safe('week',function(){renderWeek(data.days,key,theme,data);});
     $('notice').hidden=key>=todayKey;
     if(key<todayKey)$('notice').textContent='Showing the bread for '+GREG_LONG[parseKey(key).getMonth()]+' '+parseKey(key).getDate()+'.';
@@ -690,29 +742,19 @@
       closer.addEventListener('click',showFacade);
       wrap.appendChild(f);
       wrap.appendChild(closer);
-      function sizeFrame(){
-        var w=Math.round(wrap.clientWidth),h=Math.round(wrap.clientHeight);
-        if(w>0&&h>0){f.width=String(w);f.height=String(h);f.style.width=w+'px';f.style.height=h+'px';}
-      }
+      // The iframe is sized purely by CSS (position:absolute; inset:0;
+      // width/height:100% on .video-wrap.playing iframe). Deliberately no
+      // pixel width/height is written here: a stale pixel size measured
+      // before rotation/layout left the player narrower than its 9:16
+      // frame, and YouTube pillarboxed the Short with a thick black bar.
       function scrollVideoIntoView(){
         if(!window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches)return;
-        var nav=document.querySelector('.tabbar');
-        var fixed=nav&&getComputedStyle(nav).position==='fixed';
-        var navTop=fixed?nav.getBoundingClientRect().top:window.innerHeight;
         var r=wrap.getBoundingClientRect();
         var y=window.scrollY+r.top-8;
         window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
       }
-      sizeFrame();
-      // Phone turned sideways (or back) while playing: refit the frame so no strip is left.
-      if(!wrap.getAttribute('data-resize')){wrap.setAttribute('data-resize','1');
-        var refit=function(){var fr=wrap.querySelector('iframe');if(!fr)return;
-          var w2=Math.round(wrap.clientWidth),h2=Math.round(wrap.clientHeight);
-          if(w2>0&&h2>0){fr.width=String(w2);fr.height=String(h2);fr.style.width=w2+'px';fr.style.height=h2+'px';}};
-        window.addEventListener('resize',function(){requestAnimationFrame(refit);});
-        window.addEventListener('orientationchange',function(){setTimeout(refit,250);});}
-      requestAnimationFrame(function(){sizeFrame();requestAnimationFrame(function(){sizeFrame();scrollVideoIntoView();});});
-      f.addEventListener('load',function(){sizeFrame();setTimeout(function(){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}},400);});
+      requestAnimationFrame(function(){requestAnimationFrame(scrollVideoIntoView);});
+      f.addEventListener('load',function(){setTimeout(function(){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}},400);});
     }
     showFacade();
     var playBtn=$('play-overlay');
@@ -797,38 +839,55 @@
       var line=document.querySelector('.channel-line');if(line)line.hidden=true;
       return;
     }
-    var card=el('a','ep-card');card.href=ep.url||'#';card.target='_blank';card.rel='noopener noreferrer';
-    var media=el('span','ep-media');
+    // Tapping the thumbnail, play button, or Watch plays the episode inline
+    // inside this card (like the Daily Bread video) on every screen size —
+    // the app never forces the user out to YouTube. A separate, explicit
+    // "Watch on YouTube" link underneath is kept for anyone who prefers it.
+    var card=el('article','ep-card');
+    var media=el('div','ep-media');
     var thumb=ep.thumbnail_url||(youtubeId(ep.url)?'https://i.ytimg.com/vi/'+youtubeId(ep.url)+'/hqdefault.jpg':'');
-    if(thumb){var img=document.createElement('img');img.src=thumb;img.alt='';img.loading='lazy';media.appendChild(img);}
-    media.appendChild(el('span','ep-play','▶'));
+    var thumbImg=null;
+    if(thumb){thumbImg=document.createElement('img');thumbImg.src=thumb;thumbImg.alt='';thumbImg.loading='lazy';}
+    var playBtn=el('button','ep-play','▶');playBtn.type='button';
+    playBtn.setAttribute('aria-label','Play '+(ep.title||'the latest episode')+' in the app');
+    function showFamilyFacade(){
+      media.classList.remove('playing');media.textContent='';
+      if(thumbImg)media.appendChild(thumbImg);
+      media.appendChild(playBtn);
+    }
+    function playFamilyInline(){
+      var vid=youtubeId(ep.url);
+      if(!vid){openYouTube(ep.url||'https://www.youtube.com/@hriteyofficial');return;}
+      if(media.classList.contains('playing'))return;
+      media.classList.add('playing');media.textContent='';
+      var f=document.createElement('iframe');
+      f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+      f.title=ep.title||'Hritey Family episode';
+      f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+      f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';f.allowFullscreen=true;
+      var closer=el('button','video-close ep-close','Close');closer.type='button';
+      closer.setAttribute('aria-label','Close video');
+      closer.addEventListener('click',function(ev){ev.stopPropagation();showFamilyFacade();});
+      media.appendChild(f);media.appendChild(closer);
+    }
+    showFamilyFacade();
+    media.addEventListener('click',function(){if(!media.classList.contains('playing'))playFamilyInline();});
     card.appendChild(media);
-    var bodyTxt=el('span','ep-body');
+    var bodyTxt=el('div','ep-body');
     bodyTxt.appendChild(el('span','ep-latest','Latest episode'));
     bodyTxt.appendChild(el('span','ep-title',ep.title||''));
     if(ep.note)bodyTxt.appendChild(el('span','ep-note',ep.note));
-    bodyTxt.appendChild(el('span','ep-watch','Watch'));
-    card.appendChild(bodyTxt);
-    var vid=youtubeId(ep.url);
-    if(vid){
-      card.addEventListener('click',function(ev){
-        // Phones: open the YouTube app without target=_blank / window.open,
-        // which left a blank in-app Safari sheet on the way back. Inline
-        // embed only on wider screens (iPad/desktop).
-        if(!window.matchMedia('(min-width:700px)').matches){
-          ev.preventDefault();
-          openYouTube(card.href);
-          return;
-        }
-        ev.preventDefault();
-        var f=document.createElement('iframe');
-        f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&rel=0';
-        f.title=ep.title||'Hritey Family episode';
-        f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
-        f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
-        media.textContent='';media.appendChild(f);media.classList.add('playing');
-      });
+    var watchBtn=el('button','ep-watch','Watch');watchBtn.type='button';
+    watchBtn.setAttribute('aria-label','Watch '+(ep.title||'the latest episode')+' in the app');
+    watchBtn.addEventListener('click',playFamilyInline);
+    bodyTxt.appendChild(watchBtn);
+    if(ep.url){
+      var ytLink=el('a','ep-youtube','Watch on YouTube');
+      ytLink.href=ep.url;ytLink.target='_blank';ytLink.rel='noopener noreferrer';
+      bindYouTubeLink(ytLink);
+      bodyTxt.appendChild(ytLink);
     }
+    card.appendChild(bodyTxt);
     box.appendChild(card);
   }
 
@@ -915,7 +974,7 @@
     var lastCheck=0,pending=null;
     function busy(){
       var qb=$('quiz-body'),sc=$('share-card'),wl=$('welcome');
-      return !!((qb&&qb.childNodes.length)||(sc&&!sc.hidden)||document.querySelector('.video-wrap.playing')||
+      return !!((qb&&qb.childNodes.length)||(sc&&!sc.hidden)||document.querySelector('.video-wrap.playing,.ep-media.playing')||
         document.querySelector('.listen.on')||(wl&&!wl.hidden)||document.querySelector('.safe-mode'));
     }
     function go(ver){

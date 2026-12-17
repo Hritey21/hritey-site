@@ -11,17 +11,18 @@
  * time (Dec 15 2026: moved from 9 AM to 7 AM).
  *
  * The app also reports "done", the last local date the person finished the
- * quiz (sent with the subscription on open and after each quiz). With it:
- *   - Evening nudge (local 7 PM): the day's verse, ONLY if today is not done
- *     yet and the person was active in the last two days (no nagging).
+ * quiz (sent with the subscription on open and after each quiz). It is used
+ * ONLY for the lapse note below — never for an evening reminder:
  *   - Lapse note: after 2+ missed days in a row, the 7 AM push is replaced
  *     once per gap by Matthew 11:28 ("Come unto me... and I will give you rest.
  *     Your daily bread is waiting."). Following mornings return to the verse.
- * Subscriptions that never report "done" (older app versions) only get the
- * 7 AM verse. Free-plan friendly: one KV list per run (tz + last-sent local date
+ * There is deliberately NO evening / 7 PM send of any kind: the only local
+ * hour that can ever send is SEND_HOUR (7 AM). Subscriptions that never
+ * report "done" (older app versions) only get the 7 AM verse.
+ * Free-plan friendly: one KV list per run (tz + last-sent local date
  * live in the key metadata), reads/sends only for due subscriptions, and at
  * most MAX_SENDS_PER_RUN sends per run (leftovers go out on the next run,
- * still inside the local 9 o'clock hour).
+ * still inside the local 7 o'clock hour).
  *
  * Secrets (never in this repo): VAPID_PRIVATE_KEY via `wrangler secret put`.
  * The matching VAPID public key is a plain var in wrangler.toml and is also
@@ -132,8 +133,7 @@ async function sendPush(env, subscription, payloadObject) {
 
 // ---- Time zones ---------------------------------------------------------------
 const DEFAULT_TZ = 'America/Los_Angeles';
-const SEND_HOUR = 7;            // local hour at which Today's Bread is sent (was 9 until Dec 15 2026)
-const EVENING_HOUR = 19;        // local hour for the gentle evening nudge (only if today isn't done)
+const SEND_HOUR = 7;            // the ONLY local hour that sends (7 AM; was 9 until Dec 15 2026). No evening send exists.
 // Lapse text (Matthew 11:28 KJV, shortened with an ellipsis). Keep in one place.
 const LAPSE_TITLE = 'Come unto me';
 const LAPSE_BODY = 'Come unto me\u2026 and I will give you rest. Your daily bread is waiting.';
@@ -165,10 +165,13 @@ function daysBetween(a, b) {
   return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
 }
 // Everything the cron needs rides in KV key metadata (one list per run).
+// (Legacy records may still carry an eveSent field; it is ignored and is
+// dropped the next time the record is written.)
 function metaOf(sub) {
-  return { tz: sub.tz, last: sub.lastSent || '', done: sub.done || '', eve: sub.eveSent || '', lapse: sub.lapseFor || '' };
+  return { tz: sub.tz, last: sub.lastSent || '', done: sub.done || '', lapse: sub.lapseFor || '' };
 }
-// What (if anything) is due for one subscription right now.
+// What (if anything) is due for one subscription right now. Only the 7 AM
+// local hour can be due — there is no evening branch by design.
 function dueKind(meta, local) {
   const done = validDateKey(meta.done);
   const gap = done ? daysBetween(done, local.date) : null;
@@ -176,7 +179,6 @@ function dueKind(meta, local) {
     if (done && gap >= 3 && meta.lapse !== done) return 'lapse';
     return 'daily';
   }
-  if (local.hour === EVENING_HOUR && meta.eve !== local.date && done && gap >= 1 && gap <= 2) return 'evening';
   return null;
 }
 
@@ -206,14 +208,13 @@ function payloadForDate(env, days, today, kind = 'daily') {
     return { date: key, payload: { title: LAPSE_TITLE, ref: 'Matthew 11:28', body: LAPSE_BODY, icon, url, date: key, tag: 'hritey-lapse' } };
   }
   const payload = {
-    title: kind === 'evening' ? 'Your daily bread is waiting' : "Today's Bread",
+    title: "Today's Bread",
     ref: verse.ref,
     body: verse.ref ? `${verse.ref} — ${body}` : body,
     icon,
     url,
     date: key,
   };
-  if (kind === 'evening') payload.tag = `hritey-evening-${key}`;
   return { date: key, payload };
 }
 async function buildDailyPayload(env, now) {
@@ -264,8 +265,8 @@ async function runDailySend(env, now) {
       // Remember the local date we sent for, so this subscription is not
       // sent again today (checked from the list metadata above).
       subscription.tz = item.tz;
-      if (item.kind === 'evening') subscription.eveSent = item.localDate;
-      else subscription.lastSent = item.localDate;
+      subscription.lastSent = item.localDate;
+      delete subscription.eveSent;
       if (item.kind === 'lapse') subscription.lapseFor = subscription.done || '';
       await env.PUSH_SUBSCRIPTIONS.put(item.name, JSON.stringify(subscription),
         { metadata: metaOf(subscription) });
@@ -344,7 +345,6 @@ async function handleSubscribe(env, request, remove) {
     tz: finalTz,
     lastSent,
     done,
-    eveSent: (prev && prev.eveSent) || null,
     lapseFor: (prev && prev.lapseFor) || null,
     createdAt: (prev && prev.createdAt) || new Date().toISOString(),
   };

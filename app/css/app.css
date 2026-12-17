@@ -314,7 +314,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .ep-media{width:100%;margin:0 auto;border:1.5px solid var(--gold);border-radius:12px;overflow:hidden}
 .ep-body{display:block;padding-top:10px}
 .ep-watch{display:inline-flex;align-items:center;justify-content:center;margin:9px auto 2px;background:rgb(124,27,11);color:#fdf3e7;border-radius:999px;padding:7px 24px;font-weight:600;font-size:16.5px;min-height:48px}
-@media(min-width:700px){
+@media(min-width:700px) and (orientation:portrait){
   .ep-card{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:center;text-align:left}
   .ep-media{width:100%}
   .ep-body{padding-top:0}
@@ -645,3 +645,122 @@ html,body{background:var(--cream)}
   text-decoration:underline;text-underline-offset:3px;min-height:40px}
 
 .streak-week .streak-grace{display:block;font-weight:600;font-size:15px;color:#7a5a12;margin-top:1px}
+
+/* ===== Dec 17 2026: iPhone fixes (issues 1-9) ========================= */
+/* 6. Date block: both lines larger and bold, comfortable line-height.
+   Ethiopic digits sit in .eth-nums (Cormorant Lining, already 700) at a
+   slightly larger size so they match the weight of the Ge'ez letters. */
+.date{font-size:21px;font-weight:700;line-height:1.35;margin:14px 0 14px}
+.date .eth-line{font-size:19.5px;font-weight:700;line-height:1.45;margin-top:3px;letter-spacing:0}
+.date .eth-nums{font-size:1.07em;font-weight:700;letter-spacing:.01em}
+.header-bread .eth,.view-title .eth{letter-spacing:0}
+
+/* 5. Home video card: the Short is no longer locked in a padded inner box.
+   Small even padding, video fills the card width (true 9:16), and the
+   Watch / TikTok rows sit close under it and close to the card edge. */
+.bread-card{padding:16px 10px 12px}
+.video-wrap.portrait{width:100%;max-width:360px}
+.bread-card .video-title{margin:8px 0 0;font-size:19px;line-height:1.3}
+.bread-card .btn-watch{margin-top:10px}
+.bread-card .tiktok-watch{margin:2px 0 0;padding:2px 8px;min-height:34px}
+
+/* 7. Player fills its frame edge-to-edge (no black pillar bar), and Close
+   sits below YouTube's top bar (avatar/title left, gear right, volume/CC
+   centre) instead of on top of the settings gear. */
+.video-wrap.playing iframe,.ep-media.playing iframe{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;border:0;display:block;background:#000}
+.ep-media{position:relative;background:#1a100c}
+.ep-media.playing{background:#000}
+.video-close{top:54px;right:auto;left:8px;font-size:14.5px;padding:5px 12px;min-height:36px;background:rgba(43,26,20,.78)}
+
+/* 4. Listen: tucked under the verses, never clipped by the fixed tab bar. */
+.listen{margin:16px auto 20px;scroll-margin-bottom:calc(108px + env(safe-area-inset-bottom, 0px))}
+#view-home > .listen{margin-top:14px}
+
+/* 9. Family: play is a real button; "Watch on YouTube" is its own clean
+   link under the in-app Watch button. */
+.ep-play{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.ep-card{padding:12px}
+.ep-body{display:block;padding-top:10px;text-align:center}
+.ep-youtube{display:flex;align-items:center;justify-content:center;width:fit-content;min-height:40px;margin:6px auto 2px;padding:4px 10px;
+  color:var(--pom);font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+.ep-youtube:hover,.ep-youtube:focus-visible{color:var(--ink)}
+
+/* 8. Whole-app spacing/typography audit: even section rhythm, verse cards
+   breathe, folder/week rows line up, modal and small text get line-height. */
+h3{margin:22px 0 10px;line-height:1.25}
+.view-title{line-height:1.2;margin:16px 0 6px}
+.theme-line{line-height:1.3;margin-bottom:10px}
+.family-intro{line-height:1.45;margin:6px 0 14px}
+.header-bread p{line-height:1.3}
+.notice{line-height:1.4;padding:8px 12px}
+.verses{gap:12px}
+.verses .verse{padding:15px 17px}
+.verses .ref{margin:0 0 4px;line-height:1.3}
+.verses blockquote,.app .scroll blockquote{line-height:1.5}
+.verses .words{margin-top:6px;line-height:1.4}
+.folder-tab{padding:13px 16px;line-height:1.3}
+.folder-tab .folder-range{margin-top:2px}
+.week-list{gap:10px}
+.week-list a{padding:12px 14px;line-height:1.3}
+.ep-card .ep-title{line-height:1.3}
+.ep-card .ep-note{line-height:1.45}
+.install-sheet h2{line-height:1.25}
+.steps p,.sheet-note,.sheet-lead{line-height:1.45}
+.streak-sub,.push-sub{line-height:1.45}
+
+/* 2+3. Landscape phones: ONE stacked column everywhere (same flow as
+   portrait). Home: wide video card on top, verses below, Listen under
+   them. Family: video full width across the card, details underneath. */
+@media (orientation: landscape) and (max-height: 540px){
+  #view-home{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+  #view-home > *{grid-column:auto;width:100%;margin-top:0;margin-bottom:0}
+  #view-home > .bread-card{width:min(100%,392px);max-width:392px;margin:0 auto;padding:14px 10px 12px;align-self:center}
+  #view-home > .bread-card .video-wrap.portrait{width:100%;max-width:360px;margin:0 auto;align-self:center}
+  #view-home > .bread-card .video-title{margin:8px 0 0}
+  #view-home > [aria-labelledby="home-verses-title"]{width:100%;min-width:0}
+  #view-home > .listen{width:min(64%,300px);max-width:300px;margin:14px auto 20px;justify-self:center;align-self:center}
+  #view-family .ep-card{display:block;width:100%;text-align:center}
+  #view-family .ep-media{width:100%;max-width:100%;margin:0 auto}
+  #view-family .ep-body{padding-top:10px;text-align:center}
+  .date{font-size:20px}
+  .date .eth-line{font-size:19px}
+}
+
+/* ===== Dec 17 additions: Share + verse text size (issues 10-11) ===== */
+.verses-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}
+.verses-head h3{margin:0}
+.tsize{display:flex;gap:6px;flex:0 0 auto}
+.tsize-btn{min-width:46px;min-height:38px;padding:4px 10px;font:inherit;font-weight:700;color:var(--pom);
+  background:var(--cream-2);border:1.5px solid var(--gold);border-radius:999px;cursor:pointer;line-height:1}
+.tsize-down{font-size:14px}
+.tsize-up{font-size:18px}
+.tsize-btn.at-end{opacity:.38;cursor:default}
+.listen-row{display:flex;gap:10px;align-items:stretch;justify-content:center;width:min(100%,430px);margin:14px auto 20px;
+  scroll-margin-bottom:calc(108px + env(safe-area-inset-bottom, 0px))}
+.listen-row .listen{margin:0;flex:1 1 190px;width:auto;max-width:280px}
+.btn-share{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;
+  font:inherit;font-size:17px;font-weight:700;color:var(--pom);background:var(--cream-2);
+  border:1.5px solid var(--pom);border-radius:999px;padding:10px 18px;cursor:pointer;min-height:48px}
+.btn-share svg{width:19px;height:19px;flex:0 0 auto}
+.btn-share:hover,.btn-share:focus-visible{background:#f7ead8}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom, 0px));z-index:90;
+  max-width:min(92vw,430px);margin:0;padding:10px 18px;text-align:center;font-size:16px;font-weight:600;line-height:1.35;
+  color:#fdf3e7;background:rgb(56,30,20);border:1.5px solid var(--gold-soft);border-radius:999px;
+  box-shadow:0 8px 26px rgba(43,26,20,.35)}
+html[data-vsize="0"] .verses blockquote{font-size:19px}
+html[data-vsize="1"] .verses blockquote{font-size:21px}
+html[data-vsize="2"] .verses blockquote{font-size:24px}
+html[data-vsize="3"] .verses blockquote{font-size:27px}
+html[data-vsize="0"] .verses .words{font-size:15px}
+html[data-vsize="1"] .verses .words{font-size:16.5px}
+html[data-vsize="2"] .verses .words{font-size:18px}
+html[data-vsize="3"] .verses .words{font-size:19.5px}
+html[data-vsize="2"] .verses .ref{font-size:18.5px}
+html[data-vsize="3"] .verses .ref{font-size:20px}
+@media (orientation: landscape) and (max-height: 540px){
+  #view-home > .listen-row{width:min(100%,430px);margin:14px auto 20px;align-self:center}
+  html[data-vsize="0"] .verses blockquote{font-size:22px}
+  html[data-vsize="1"] .verses blockquote{font-size:25px}
+  html[data-vsize="2"] .verses blockquote{font-size:28px}
+  html[data-vsize="3"] .verses blockquote{font-size:31px;line-height:1.4}
+}

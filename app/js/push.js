@@ -83,9 +83,10 @@
       return json;
     },
     // Last local date today's quiz was finished (from the pomegranate streak),
-    // so the sender can skip the evening nudge on days already done and send
-    // the gentle Matthew 11:28 note after 2+ missed days. Only a date leaves
-    // the device; nothing else about the person.
+    // so the sender can swap the 7 AM verse for the gentle Matthew 11:28
+    // welcome-back note after 2+ missed days. It never triggers an evening
+    // reminder — 7 AM is the only send. Only a date leaves the device;
+    // nothing else about the person.
     _lastDone: function () {
       try {
         var s = JSON.parse(localStorage.getItem('hritey.streak.v2') || '{}');
