@@ -1,6 +1,6 @@
 # HRITEY push sender (Cloudflare Worker)
 
-Sends one "Today's Bread" Web Push per day at **9 AM in each subscriber's own time zone**
+Sends one "Today's Bread" Web Push per day at **7 AM in each subscriber's own time zone — and only at 7 AM (there is no evening reminder)**
 to everyone who tapped **Allow daily bread notifications** in the HRITEY app.
 GitHub Pages cannot send pushes, so this tiny Worker does it. Nothing here
 is deployed yet — follow the steps below when ready. **Do not put the VAPID
@@ -62,7 +62,7 @@ You need: a free Cloudflare account and Node.js on your computer.
    on the device but nothing is delivered.
 7. **Test**: install HRITEY on the iPhone (Add to Home Screen), open it
    from the Home Screen, tap **Allow daily bread notifications**, and
-   confirm. The first delivery arrives at the next 9 AM in your own time zone. (To see
+   confirm. The first delivery arrives at the next 7 AM in your own time zone. (To see
    a subscription land immediately, open Cloudflare → Workers & Pages →
    your KV namespace after tapping Allow.)
 
@@ -72,16 +72,19 @@ You need: a free Cloudflare account and Node.js on your computer.
   (iOS 16.4+). In a Safari tab the app shows a gentle "Add to Home Screen
   first" hint instead of asking. Android/Chrome and desktop browsers can
   subscribe right away.
-- **Timing**: the Cron trigger runs every 15 minutes (`*/15 * * * *`). The
+- **Timing (7 AM only)**: the Cron trigger runs every 15 minutes (`*/15 * * * *`). The
   app sends the device's IANA time zone with each subscription (and again
   whenever the app opens); the Worker keeps it with the subscription
   (default `America/Los_Angeles` when unknown) and sends when the
-  subscriber's local hour is 9, once per local date (`lastSent`), so it
-  survives daylight-saving changes and :30/:45 zones. Time zone and last-sent
+  subscriber's local hour is 7, once per local date (`lastSent`), so it
+  survives daylight-saving changes and :30/:45 zones. The local hour is
+  computed with `hourCycle: 'h23'`, so 7 AM can never be mistaken for 7 PM.
+  There is no evening send in the code at all. (An earlier 7 PM nudge was
+  removed in Dec 2026 after a tester received it at ~7:30 PM.) Time zone and last-sent
   date are also stored as KV key metadata so one `list` per run finds who is due.
-  A new subscriber who joins after their local 9 AM starts tomorrow.
+  A new subscriber who joins after their local 7 AM starts tomorrow.
   Free-plan guard: at most 15 sends per run; any extras go out on the next
-  15-minute run (still within the local 9 o'clock hour).
+  15-minute run (still within the local 7 o'clock hour).
 - **Content**: title is always "Today's Bread"; the body is the day's
   first verse as `Reference — text…`, for the subscriber's **local** date. If
   `days.json` has no entry for that date yet, the most recent earlier day is used.
