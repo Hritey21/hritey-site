@@ -115,7 +115,8 @@
     "2026-12-06": {
       "theme": "Light in the Waiting"
     },
-    "2026-12-13": {"theme": "Trust"}
+    "2026-12-13": {"theme": "Trust"},
+    "2026-12-20": {"theme": "Gratitude"}
   },
   "days": {
     "2026-11-15": {
@@ -2062,6 +2063,398 @@
         "father": "Saint Basil the Great",
         "work": "Letter CCXL (To the Presbyters of Nicopolis) §1",
         "source_url": "https://ccel.org/ccel/s/schaff/npnf208"
+      }
+    },
+    "2026-12-20": {
+      "side": "Enter into his gates with thanksgiving",
+      "audio_url": "/audio/2026-12-20.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 100:4",
+          "text": "Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name."
+        },
+        {
+          "ref": "1 Thessalonians 5:18",
+          "text": "In every thing give thanks: for this is the will of God in Christ Jesus concerning you."
+        },
+        {
+          "ref": "Hebrews 13:15",
+          "text": "By him therefore let us offer the sacrifice of praise to God continually, that is, the fruit of our lips giving thanks to his name."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 100:4, enter into his gates with what?",
+          "choices": [
+            "With thanksgiving",
+            "With fear",
+            "With gold"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In 1 Thessalonians 5:18, in every thing give thanks, for this is the will of God in whom concerning you?",
+          "choices": [
+            "In Christ Jesus",
+            "In Moses",
+            "In the angels"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Hebrews 13:15, let us offer the sacrifice of praise to God continually, the fruit of our lips giving thanks to what?",
+          "choices": [
+            "His name",
+            "His temple",
+            "His law"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "For nothing is so acceptable to God as that men should be thankful, both for themselves and for others: wherefore also he prefaces almost every Epistle with this.",
+        "father": "Saint John Chrysostom",
+        "work": "Homily II on 1 Corinthians",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf112"
+      }
+    },
+    "2026-12-21": {
+      "side": "Forget not all his benefits",
+      "audio_url": "/audio/2026-12-21.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 103:2",
+          "text": "Bless the LORD, O my soul, and forget not all his benefits:"
+        },
+        {
+          "ref": "James 1:17",
+          "text": "Every good gift and every perfect gift is from above, and cometh down from the Father of lights, with whom is no variableness, neither shadow of turning."
+        },
+        {
+          "ref": "Ephesians 5:20",
+          "text": "Giving thanks always for all things unto God and the Father in the name of our Lord Jesus Christ;"
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 103:2, bless the LORD, O my soul, and forget not what?",
+          "choices": [
+            "All his benefits",
+            "All thy troubles",
+            "All thy works"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In James 1:17, every good gift and every perfect gift is from where?",
+          "choices": [
+            "From above",
+            "From the earth",
+            "From kings"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Ephesians 5:20, giving thanks always for all things unto God and the Father in the name of whom?",
+          "choices": [
+            "Our Lord Jesus Christ",
+            "The prophets",
+            "The elders"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "Take heed, then, often to come together to give thanks to God, and show forth His praise.",
+        "father": "Saint Ignatius of Antioch",
+        "work": "Epistle to the Ephesians, Chapter 13",
+        "source_url": "https://www.newadvent.org/fathers/0104.htm"
+      }
+    },
+    "2026-12-22": {
+      "side": "What shall I render unto the LORD for all his benefits toward me?",
+      "audio_url": "/audio/2026-12-22.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 116:12",
+          "text": "What shall I render unto the LORD for all his benefits toward me?"
+        },
+        {
+          "ref": "2 Corinthians 9:15",
+          "text": "Thanks be unto God for his unspeakable gift."
+        },
+        {
+          "ref": "Colossians 3:17",
+          "text": "And whatsoever ye do in word or deed, do all in the name of the Lord Jesus, giving thanks to God and the Father by him."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 116:12, what shall I render unto the LORD for all his benefits toward whom?",
+          "choices": [
+            "Toward me",
+            "Toward the nations",
+            "Toward the rich"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In 2 Corinthians 9:15, thanks be unto God for his unspeakable what?",
+          "choices": [
+            "Gift",
+            "Riches",
+            "Wisdom"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Colossians 3:17, whatsoever ye do in word or deed, do all in the name of the Lord Jesus, giving thanks to whom?",
+          "choices": [
+            "God and the Father",
+            "The angels",
+            "The rulers"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "For life does not arise from us, nor from our own nature; but it is bestowed according to the grace of God. And therefore he who shall preserve the life bestowed upon him, and give thanks to Him who imparted it, shall receive also length of days for ever and ever.",
+        "father": "Saint Irenaeus of Lyons",
+        "work": "Against Heresies, Book 2, Chapter 34",
+        "source_url": "https://www.newadvent.org/fathers/0103234.htm"
+      }
+    },
+    "2026-12-23": {
+      "side": "It is a good thing to give thanks unto the LORD",
+      "audio_url": "/audio/2026-12-23.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 92:1",
+          "text": "It is a good thing to give thanks unto the LORD, and to sing praises unto thy name, O most High:"
+        },
+        {
+          "ref": "Philippians 4:6",
+          "text": "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God."
+        },
+        {
+          "ref": "Colossians 4:2",
+          "text": "Continue in prayer, and watch in the same with thanksgiving;"
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 92:1, it is a good thing to give thanks unto the LORD, and to sing praises unto thy name, O most what?",
+          "choices": [
+            "High",
+            "Holy One",
+            "Mighty"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In Philippians 4:6, in every thing by prayer and supplication with what let your requests be made known unto God?",
+          "choices": [
+            "Thanksgiving",
+            "Fasting",
+            "Silence"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Colossians 4:2, continue in prayer, and watch in the same with what?",
+          "choices": [
+            "Thanksgiving",
+            "Weeping",
+            "Labour"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "And so He wills that our prayers should not simply be requests, but thanksgivings too for what we have.",
+        "father": "Saint John Chrysostom",
+        "work": "Homily XIV on Philippians",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf113"
+      }
+    },
+    "2026-12-24": {
+      "side": "O give thanks unto the LORD; for he is good",
+      "audio_url": "/audio/2026-12-24.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 107:1",
+          "text": "O give thanks unto the LORD, for he is good: for his mercy endureth for ever."
+        },
+        {
+          "ref": "1 Corinthians 15:57",
+          "text": "But thanks be to God, which giveth us the victory through our Lord Jesus Christ."
+        },
+        {
+          "ref": "2 Corinthians 4:15",
+          "text": "For all things are for your sakes, that the abundant grace might through the thanksgiving of many redound to the glory of God."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 107:1, O give thanks unto the LORD, for he is good: for his mercy endureth for how long?",
+          "choices": [
+            "For ever",
+            "For a season",
+            "For a year"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In 1 Corinthians 15:57, thanks be to God, which giveth us the victory through whom?",
+          "choices": [
+            "Our Lord Jesus Christ",
+            "Our own strength",
+            "The law"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In 2 Corinthians 4:15, the abundant grace might through the thanksgiving of many redound to the glory of whom?",
+          "choices": [
+            "God",
+            "Man",
+            "The apostles"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "Under all circumstances, therefore, whether afflictive or otherwise, let us give thanks to God.",
+        "father": "Saint John Chrysostom",
+        "work": "Homily VIII on 2 Timothy",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf113"
+      }
+    },
+    "2026-12-25": {
+      "side": "The shepherds returned, glorifying and praising God",
+      "audio_url": "/audio/2026-12-25.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 95:2",
+          "text": "Let us come before his presence with thanksgiving, and make a joyful noise unto him with psalms."
+        },
+        {
+          "ref": "Luke 2:20",
+          "text": "And the shepherds returned, glorifying and praising God for all the things that they had heard and seen, as it was told unto them."
+        },
+        {
+          "ref": "1 Timothy 4:4",
+          "text": "For every creature of God is good, and nothing to be refused, if it be received with thanksgiving:"
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 95:2, let us come before his presence with what?",
+          "choices": [
+            "Thanksgiving",
+            "Offerings of silver",
+            "Trumpets only"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In Luke 2:20, the shepherds returned, glorifying and praising God for all the things that they had heard and what?",
+          "choices": [
+            "Seen",
+            "Written",
+            "Dreamed"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In 1 Timothy 4:4, every creature of God is good, and nothing to be refused, if it be received with what?",
+          "choices": [
+            "Thanksgiving",
+            "Fasting",
+            "Fear"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "Knowing all these things, let us send up our thanksgiving for all things to God, through Christ Jesus our Lord with whom to the Father, together with the Holy Ghost, be glory, might, and honor, now and forever and ever. Amen.",
+        "father": "Saint John Chrysostom",
+        "work": "Homily VIII on Ephesians",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf113"
+      }
+    },
+    "2026-12-26": {
+      "side": "I will praise the name of God with a song",
+      "audio_url": "/audio/2026-12-26.mp3",
+      "verses": [
+        {
+          "ref": "Psalm 69:30",
+          "text": "I will praise the name of God with a song, and will magnify him with thanksgiving."
+        },
+        {
+          "ref": "Colossians 2:7",
+          "text": "Rooted and built up in him, and stablished in the faith, as ye have been taught, abounding therein with thanksgiving."
+        },
+        {
+          "ref": "1 Timothy 2:1",
+          "text": "I exhort therefore, that, first of all, supplications, prayers, intercessions, and giving of thanks, be made for all men;"
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Psalm 69:30, I will praise the name of God with a song, and will magnify him with what?",
+          "choices": [
+            "Thanksgiving",
+            "Sacrifice of oxen",
+            "Silence"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In Colossians 2:7, rooted and built up in him, and stablished in the faith, abounding therein with what?",
+          "choices": [
+            "Thanksgiving",
+            "Knowledge",
+            "Riches"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In 1 Timothy 2:1, supplications, prayers, intercessions, and giving of thanks, be made for whom?",
+          "choices": [
+            "All men",
+            "Kings only",
+            "The saints only"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "For this is the genuine thanksgiving, when we do those things whereby God is sure to be glorified, and flee from those from which we have been set free.",
+        "father": "Saint John Chrysostom",
+        "work": "Homily XVIII on Romans",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf111"
       }
     }
   },
