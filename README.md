@@ -105,7 +105,7 @@ python3 -m http.server 8000
 
 ## Still to do
 
-- Footer links: YouTube, TikTok and X (@hriteyofficial) are linked. Instagram and Facebook show as "coming soon" (`#` placeholders marked `data-soon` in `index.html`; search for `TODO`).
+- Footer links: YouTube, TikTok and X (@hriteyofficial), Instagram (@hritey.official, https://www.instagram.com/hritey.official/) and the Facebook Page "Hritey" (https://facebook.com/1535945936263128) are linked in `index.html` and in the app footer (`app/index.html`).
 - Commentary is `null` for every day so far (verified Church Father quotes not added yet; the approved design has no commentary line).
 
 ## Updates, crash safety net and rollback (Dec 15 2026)
