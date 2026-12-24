@@ -17,7 +17,7 @@
   var WELCOME_VERSE={ref:'Matthew 11:28',text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'};
   var WELCOME_LINE='Welcome home, your daily bread is ready';
   // Bump with every release, together with app/version.json, so open apps refresh themselves.
-  var APP_VERSION='2026-12-23.1';
+  var APP_VERSION='2026-12-24.1';
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function isStandalone(){
@@ -709,8 +709,72 @@
       posterImg.src=thumb;
     }
     var breadCard=wrap.closest('.bread-card');
+    // Background pre-load: the player iframe is created (paused, no
+    // autoplay) as soon as the card is near the viewport, behind the
+    // poster. Once it has loaded, the poster cross-fades out and the
+    // already-booted player receives the user's tap directly — that
+    // direct cross-origin tap is what keeps single-tap, sound-on,
+    // inline playback reliable on iOS Safari and Android Chrome. No
+    // iframe_api script is loaded, so the CSP is untouched.
+    var playerF=null,playerCloser=null,playerReady=false;
+    function playerUrl(autoplay){
+      return 'https://www.youtube-nocookie.com/embed/'+vid+'?'+(autoplay?'autoplay=1&':'')+'playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+    }
+    function markEngaged(){
+      if(!playerF||!playerReady||playerF._hrAutoplay)return;
+      wrap.classList.add('playing');
+      if(breadCard)breadCard.classList.add('is-playing');
+      if(playerCloser)playerCloser.hidden=false;
+    }
+    window.addEventListener('blur',function(){
+      setTimeout(function(){if(playerF&&document.activeElement===playerF)markEngaged();},0);
+    });
+    function onPlayerLoad(f){
+      if(!wrap.contains(f))return;
+      playerReady=true;
+      wrap.classList.remove('loading');
+      wrap.classList.add('is-ready','player-ready');
+      if(f._hrAutoplay){
+        wrap.classList.add('playing');
+        if(breadCard)breadCard.classList.add('is-playing');
+        if(playerCloser)playerCloser.hidden=false;
+      }
+      setTimeout(function(){
+        if(!wrap.contains(f))return;
+        if(poster)poster.hidden=true;
+        var pb=$('play-overlay');if(pb)pb.hidden=true;
+      },300);
+      if(f._hrAutoplay)setTimeout(function(){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}},400);
+    }
+    function createPlayer(autoplay){
+      var f=document.createElement('iframe');
+      f._hrAutoplay=!!autoplay;
+      f.src=playerUrl(autoplay);
+      f.title=(vsrc&&vsrc.title)||"Today's Daily Bread video";
+      f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+      f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      f.allowFullscreen=true;
+      f.addEventListener('load',function(){onPlayerLoad(f);});
+      f.addEventListener('focus',markEngaged);
+      playerCloser=el('button','video-close','Close');
+      playerCloser.type='button';
+      playerCloser.hidden=true;
+      playerCloser.setAttribute('aria-label','Close video');
+      playerCloser.addEventListener('click',showFacade);
+      playerF=f;
+      // The iframe is sized purely by CSS (position:absolute; inset:0;
+      // width/height:100%). Deliberately no pixel width/height is written
+      // here: a stale pixel size measured before rotation/layout left the
+      // player narrower than its 9:16 frame, and YouTube pillarboxed the
+      // Short with a thick black bar.
+      wrap.appendChild(f);
+      wrap.appendChild(playerCloser);
+      return f;
+    }
     function showFacade(){
-      wrap.classList.remove('playing','loading','is-ready');
+      wrap._hrWarmGen=(wrap._hrWarmGen||0)+1;
+      playerF=null;playerCloser=null;playerReady=false;
+      wrap.classList.remove('playing','loading','is-ready','player-warming','player-ready');
       if(breadCard)breadCard.classList.remove('is-playing');
       var iframe=wrap.querySelector('iframe');
       var closer=wrap.querySelector('.video-close');
@@ -720,36 +784,54 @@
       var playBtn=$('play-overlay');
       if(playBtn)playBtn.hidden=false;
     }
+    function startPreload(){
+      if(!vid||playerF||wrap.querySelector('iframe'))return;
+      wrap.classList.add('player-warming');
+      createPlayer(false);
+    }
+    function schedulePreload(){
+      if(!vid)return;
+      var gen=wrap._hrWarmGen||0;
+      function warm(){if((wrap._hrWarmGen||0)===gen)startPreload();}
+      if('IntersectionObserver' in window){
+        var io=new IntersectionObserver(function(entries){
+          if(entries&&entries[0]&&entries[0].isIntersecting){io.disconnect();warm();}
+        },{rootMargin:'400px'});
+        io.observe(wrap);
+      }else if(window.requestIdleCallback){
+        window.requestIdleCallback(warm,{timeout:1500});
+      }else{
+        setTimeout(warm,800);
+      }
+    }
     function playInline(ev){
       if(ev)ev.preventDefault();
       if(!vid)return;
-      var cur=wrap.querySelector('iframe');
-      if(cur){try{cur.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}return;}
-      // Keep the poster (and a spinner) on screen while the player boots:
-      // hiding it here left a blank black frame until YouTube was ready.
-      // The iframe is created synchronously in this tap handler, exactly
-      // as before, so autoplay/playsinline keep their user-gesture chain.
+      if(playerF&&playerReady&&!playerF._hrAutoplay){
+        // Player is already booted and revealed: pointer users tap it
+        // directly (the poster no longer intercepts). This path only
+        // serves keyboard activation of the old Play button — hand
+        // focus to the player so the next keypress lands on it.
+        markEngaged();
+        try{playerF.focus();}catch(e){}
+        return;
+      }
       var playBtn=$('play-overlay');
       if(playBtn)playBtn.hidden=true;
       wrap.classList.add('playing','loading');
       if(breadCard)breadCard.classList.add('is-playing');
-      var f=document.createElement('iframe');
-      f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
-      f.title=(vsrc&&vsrc.title)||"Today's Daily Bread video";
-      f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
-      f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-      f.allowFullscreen=true;
-      var closer=el('button','video-close','Close');
-      closer.type='button';
-      closer.setAttribute('aria-label','Close video');
-      closer.addEventListener('click',showFacade);
-      wrap.appendChild(f);
-      wrap.appendChild(closer);
-      // The iframe is sized purely by CSS (position:absolute; inset:0;
-      // width/height:100% on .video-wrap.playing iframe). Deliberately no
-      // pixel width/height is written here: a stale pixel size measured
-      // before rotation/layout left the player narrower than its 9:16
-      // frame, and YouTube pillarboxed the Short with a thick black bar.
+      if(playerF){
+        // Tapped before warming finished: reload with autoplay inside
+        // this same tap — exactly the pre-preload behaviour, so the
+        // tap still starts playback with sound in one go. The poster
+        // (and spinner) stays up until the reloaded player fires load.
+        playerF._hrAutoplay=true;
+        if(playerCloser)playerCloser.hidden=false;
+        playerF.src=playerUrl(true);
+      }else{
+        createPlayer(true);
+        if(playerCloser)playerCloser.hidden=false;
+      }
       function scrollVideoIntoView(){
         if(!window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches)return;
         var r=wrap.getBoundingClientRect();
@@ -757,15 +839,9 @@
         window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
       }
       requestAnimationFrame(function(){requestAnimationFrame(scrollVideoIntoView);});
-      f.addEventListener('load',function(){
-        // Player document is in: cross-fade it over the poster, then retire
-        // the poster so it can never sit over the playing video.
-        wrap.classList.add('is-ready');wrap.classList.remove('loading');
-        setTimeout(function(){if(poster&&wrap.contains(f))poster.hidden=true;},300);
-        setTimeout(function(){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}},400);
-      });
     }
     showFacade();
+    schedulePreload();
     var playBtn=$('play-overlay');
     // Always play the daily verse video (today's or the stand-in) inside
     // the app — never window.open or target=_blank, which left a blank
@@ -859,39 +935,113 @@
     if(thumb){thumbImg=document.createElement('img');thumbImg.src=thumb;thumbImg.alt='';thumbImg.loading='lazy';}
     var playBtn=el('button','ep-play','▶');playBtn.type='button';
     playBtn.setAttribute('aria-label','Play '+(ep.title||'the latest episode')+' in the app');
+    // Background pre-load, same as the Daily Bread player: a paused
+    // iframe warms behind the thumbnail near the viewport, then the
+    // thumbnail fades out so the tap lands directly on the live player.
+    var famF=null,famCloser=null,famReady=false;
+    function famUrl(vid,autoplay){
+      return 'https://www.youtube-nocookie.com/embed/'+vid+'?'+(autoplay?'autoplay=1&':'')+'playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+    }
+    function markFamEngaged(){
+      if(!famF||!famReady||famF._hrAutoplay)return;
+      media.classList.add('playing');
+      if(famCloser)famCloser.hidden=false;
+    }
+    window.addEventListener('blur',function(){
+      setTimeout(function(){if(famF&&document.activeElement===famF)markFamEngaged();},0);
+    });
+    function onFamLoad(f){
+      if(!media.contains(f))return;
+      famReady=true;
+      media.classList.remove('loading');
+      media.classList.add('is-ready','player-ready');
+      if(f._hrAutoplay){
+        media.classList.add('playing');
+        if(famCloser)famCloser.hidden=false;
+      }else if(watchBtn){
+        watchBtn.hidden=true;
+      }
+      setTimeout(function(){
+        if(!media.contains(f))return;
+        if(thumbImg)thumbImg.hidden=true;
+        if(playBtn)playBtn.hidden=true;
+      },300);
+    }
+    function createFamPlayer(vid,autoplay){
+      var f=document.createElement('iframe');
+      f._hrAutoplay=!!autoplay;
+      f.src=famUrl(vid,autoplay);
+      f.title=ep.title||'Hritey Family episode';
+      f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+      f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';f.allowFullscreen=true;
+      f.addEventListener('load',function(){onFamLoad(f);});
+      f.addEventListener('focus',markFamEngaged);
+      famCloser=el('button','video-close ep-close','Close');famCloser.type='button';
+      famCloser.hidden=true;
+      famCloser.setAttribute('aria-label','Close video');
+      famCloser.addEventListener('click',function(ev){ev.stopPropagation();showFamilyFacade();});
+      famF=f;
+      media.appendChild(f);media.appendChild(famCloser);
+      return f;
+    }
     function showFamilyFacade(){
-      media.classList.remove('playing','loading','is-ready');media.textContent='';
-      if(thumbImg)media.appendChild(thumbImg);
+      media._hrWarmGen=(media._hrWarmGen||0)+1;
+      famF=null;famCloser=null;famReady=false;
+      media.classList.remove('playing','loading','is-ready','player-warming','player-ready');media.textContent='';
+      if(thumbImg){thumbImg.hidden=false;media.appendChild(thumbImg);}
       if(playBtn)playBtn.hidden=false;
       media.appendChild(playBtn);
+      if(watchBtn)watchBtn.hidden=false;
+    }
+    function startFamPreload(){
+      var vid=youtubeId(ep.url);
+      if(!vid||famF||media.querySelector('iframe'))return;
+      media.classList.add('player-warming');
+      createFamPlayer(vid,false);
+    }
+    function scheduleFamPreload(){
+      if(!youtubeId(ep.url))return;
+      var gen=media._hrWarmGen||0;
+      function warm(){if((media._hrWarmGen||0)===gen)startFamPreload();}
+      if('IntersectionObserver' in window){
+        var io=new IntersectionObserver(function(entries){
+          if(entries&&entries[0]&&entries[0].isIntersecting){io.disconnect();warm();}
+        },{rootMargin:'400px'});
+        io.observe(media);
+      }else if(window.requestIdleCallback){
+        window.requestIdleCallback(warm,{timeout:1500});
+      }else{
+        setTimeout(warm,800);
+      }
     }
     function playFamilyInline(){
       var vid=youtubeId(ep.url);
       if(!vid){openYouTube(ep.url||'https://www.youtube.com/@hriteyofficial');return;}
+      if(famF&&famReady&&!famF._hrAutoplay){
+        // Already booted and revealed: pointer users tap it directly;
+        // this only hands keyboard focus to the player.
+        markFamEngaged();
+        try{famF.focus();}catch(e){}
+        return;
+      }
       if(media.classList.contains('playing'))return;
       // Keep the thumbnail on screen (with a spinner) until the player
       // loads, instead of clearing to a black frame on tap.
       media.classList.add('playing','loading');
       if(playBtn)playBtn.hidden=true;
-      var f=document.createElement('iframe');
-      f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0&modestbranding=1';
-      f.title=ep.title||'Hritey Family episode';
-      f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
-      f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';f.allowFullscreen=true;
-      var closer=el('button','video-close ep-close','Close');closer.type='button';
-      closer.setAttribute('aria-label','Close video');
-      closer.addEventListener('click',function(ev){ev.stopPropagation();showFamilyFacade();});
-      f.addEventListener('load',function(){
-        media.classList.add('is-ready');media.classList.remove('loading');
-        setTimeout(function(){
-          if(!media.contains(f))return;
-          if(thumbImg)thumbImg.remove();
-          if(playBtn){playBtn.hidden=false;playBtn.remove();}
-        },300);
-      });
-      media.appendChild(f);media.appendChild(closer);
+      if(famF){
+        // Tapped before warming finished: reload with autoplay inside
+        // this same tap, as before pre-loading existed.
+        famF._hrAutoplay=true;
+        if(famCloser)famCloser.hidden=false;
+        famF.src=famUrl(vid,true);
+      }else{
+        createFamPlayer(vid,true);
+        if(famCloser)famCloser.hidden=false;
+      }
     }
     showFamilyFacade();
+    scheduleFamPreload();
     media.addEventListener('click',function(){if(!media.classList.contains('playing'))playFamilyInline();});
     card.appendChild(media);
     var bodyTxt=el('div','ep-body');

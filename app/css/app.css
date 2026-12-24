@@ -667,14 +667,19 @@ html,body{background:var(--cream)}
 /* 7. Player fills its frame edge-to-edge (no black pillar bar), and Close
    sits below YouTube's top bar (avatar/title left, gear right, volume/CC
    centre) instead of on top of the settings gear. */
-.video-wrap.playing iframe,.ep-media.playing iframe{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;border:0;display:block;background:#000}
+.video-wrap.playing iframe,.ep-media.playing iframe,.video-wrap.player-warming iframe,.ep-media.player-warming iframe{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;border:0;display:block;background:#000}
 .ep-media{position:relative;background:#1a100c}
 .ep-media.playing{background:#000}
-/* Player startup: the iframe stays transparent over the poster/thumbnail
-   until its document has loaded, then fades in — no blank black frame
-   while YouTube boots. A spinner on the poster shows the tap landed. */
-.video-wrap.playing iframe,.ep-media.playing iframe{opacity:0;transition:opacity .25s ease}
-.video-wrap.playing.is-ready iframe,.ep-media.playing.is-ready iframe{opacity:1}
+/* Player startup: the iframe warms in the background, transparent over
+   the poster/thumbnail until its document has loaded, then fades in —
+   no blank black frame while YouTube boots. Once ready, the poster and
+   our play button fade out and stop intercepting taps, so the tap lands
+   directly on the live YouTube player (single-tap sound on mobile).
+   A spinner on the poster shows an early tap landed. */
+.video-wrap.playing iframe,.ep-media.playing iframe,.video-wrap.player-warming iframe,.ep-media.player-warming iframe{opacity:0;transition:opacity .25s ease}
+.video-wrap.playing.is-ready iframe,.ep-media.playing.is-ready iframe,.video-wrap.player-warming.is-ready iframe,.ep-media.player-warming.is-ready iframe{opacity:1}
+.video-poster,.play,.ep-media img,.ep-play{transition:opacity .3s ease}
+.video-wrap.player-ready .video-poster,.video-wrap.player-ready .play,.ep-media.player-ready img,.ep-media.player-ready .ep-play{opacity:0;pointer-events:none}
 .video-wrap.loading::after,.ep-media.loading::after{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid rgba(253,243,231,.35);border-top-color:#fdf3e7;z-index:3;pointer-events:none;animation:hritey-video-spin .8s linear infinite}
 @keyframes hritey-video-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.video-wrap.playing iframe,.ep-media.playing iframe{transition:none}.video-wrap.loading::after,.ep-media.loading::after{animation:none}}
