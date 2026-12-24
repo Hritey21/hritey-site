@@ -17,7 +17,7 @@
   var WELCOME_VERSE={ref:'Matthew 11:28',text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'};
   var WELCOME_LINE='Welcome home, your daily bread is ready';
   // Bump with every release, together with app/version.json, so open apps refresh themselves.
-  var APP_VERSION='2026-12-20.1';
+  var APP_VERSION='2026-12-23.1';
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function isStandalone(){
@@ -710,7 +710,7 @@
     }
     var breadCard=wrap.closest('.bread-card');
     function showFacade(){
-      wrap.classList.remove('playing');
+      wrap.classList.remove('playing','loading','is-ready');
       if(breadCard)breadCard.classList.remove('is-playing');
       var iframe=wrap.querySelector('iframe');
       var closer=wrap.querySelector('.video-close');
@@ -725,10 +725,13 @@
       if(!vid)return;
       var cur=wrap.querySelector('iframe');
       if(cur){try{cur.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}return;}
-      if(poster)poster.hidden=true;
+      // Keep the poster (and a spinner) on screen while the player boots:
+      // hiding it here left a blank black frame until YouTube was ready.
+      // The iframe is created synchronously in this tap handler, exactly
+      // as before, so autoplay/playsinline keep their user-gesture chain.
       var playBtn=$('play-overlay');
       if(playBtn)playBtn.hidden=true;
-      wrap.classList.add('playing');
+      wrap.classList.add('playing','loading');
       if(breadCard)breadCard.classList.add('is-playing');
       var f=document.createElement('iframe');
       f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
@@ -754,7 +757,13 @@
         window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
       }
       requestAnimationFrame(function(){requestAnimationFrame(scrollVideoIntoView);});
-      f.addEventListener('load',function(){setTimeout(function(){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}},400);});
+      f.addEventListener('load',function(){
+        // Player document is in: cross-fade it over the poster, then retire
+        // the poster so it can never sit over the playing video.
+        wrap.classList.add('is-ready');wrap.classList.remove('loading');
+        setTimeout(function(){if(poster&&wrap.contains(f))poster.hidden=true;},300);
+        setTimeout(function(){try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');}catch(e){}},400);
+      });
     }
     showFacade();
     var playBtn=$('play-overlay');
@@ -851,15 +860,19 @@
     var playBtn=el('button','ep-play','▶');playBtn.type='button';
     playBtn.setAttribute('aria-label','Play '+(ep.title||'the latest episode')+' in the app');
     function showFamilyFacade(){
-      media.classList.remove('playing');media.textContent='';
+      media.classList.remove('playing','loading','is-ready');media.textContent='';
       if(thumbImg)media.appendChild(thumbImg);
+      if(playBtn)playBtn.hidden=false;
       media.appendChild(playBtn);
     }
     function playFamilyInline(){
       var vid=youtubeId(ep.url);
       if(!vid){openYouTube(ep.url||'https://www.youtube.com/@hriteyofficial');return;}
       if(media.classList.contains('playing'))return;
-      media.classList.add('playing');media.textContent='';
+      // Keep the thumbnail on screen (with a spinner) until the player
+      // loads, instead of clearing to a black frame on tap.
+      media.classList.add('playing','loading');
+      if(playBtn)playBtn.hidden=true;
       var f=document.createElement('iframe');
       f.src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0&modestbranding=1';
       f.title=ep.title||'Hritey Family episode';
@@ -868,6 +881,14 @@
       var closer=el('button','video-close ep-close','Close');closer.type='button';
       closer.setAttribute('aria-label','Close video');
       closer.addEventListener('click',function(ev){ev.stopPropagation();showFamilyFacade();});
+      f.addEventListener('load',function(){
+        media.classList.add('is-ready');media.classList.remove('loading');
+        setTimeout(function(){
+          if(!media.contains(f))return;
+          if(thumbImg)thumbImg.remove();
+          if(playBtn){playBtn.hidden=false;playBtn.remove();}
+        },300);
+      });
       media.appendChild(f);media.appendChild(closer);
     }
     showFamilyFacade();

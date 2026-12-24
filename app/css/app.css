@@ -670,6 +670,14 @@ html,body{background:var(--cream)}
 .video-wrap.playing iframe,.ep-media.playing iframe{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;border:0;display:block;background:#000}
 .ep-media{position:relative;background:#1a100c}
 .ep-media.playing{background:#000}
+/* Player startup: the iframe stays transparent over the poster/thumbnail
+   until its document has loaded, then fades in — no blank black frame
+   while YouTube boots. A spinner on the poster shows the tap landed. */
+.video-wrap.playing iframe,.ep-media.playing iframe{opacity:0;transition:opacity .25s ease}
+.video-wrap.playing.is-ready iframe,.ep-media.playing.is-ready iframe{opacity:1}
+.video-wrap.loading::after,.ep-media.loading::after{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3px solid rgba(253,243,231,.35);border-top-color:#fdf3e7;z-index:3;pointer-events:none;animation:hritey-video-spin .8s linear infinite}
+@keyframes hritey-video-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.video-wrap.playing iframe,.ep-media.playing iframe{transition:none}.video-wrap.loading::after,.ep-media.loading::after{animation:none}}
 .video-close{top:54px;right:auto;left:8px;font-size:14.5px;padding:5px 12px;min-height:36px;background:rgba(43,26,20,.78)}
 
 /* 4. Listen: tucked under the verses, never clipped by the fixed tab bar. */

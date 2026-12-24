@@ -1,11 +1,17 @@
 # Auto-link each day's public YouTube Short into data/days.json.
 # The site is GitHub Pages, so a push to main is the deploy.
 # Runs through the noon-PT posting window in both PST (UTC-8) and PDT (UTC-7).
+# Also runs through the evening-PT window (6 PM-10 PM PT): 01:00-06:00 UTC
+# covers 6 PM-10 PM PDT (01:00-05:00 UTC) and 5 PM-10 PM PST (01:00-06:00 UTC
+# the next UTC day; the script still resolves the date in America/Los_Angeles,
+# so it links the correct Pacific day). Every run is a cheap no-op once the
+# day's video is set, so the extra evening checks do not spam commits.
 name: Link daily Short
 
 on:
   schedule:
     - cron: "5,20,35,50 19-22 * * *"
+    - cron: "5,35 1-6 * * *"
   workflow_dispatch:
 
 permissions:
