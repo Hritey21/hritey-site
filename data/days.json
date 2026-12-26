@@ -116,7 +116,8 @@
       "theme": "Light in the Waiting"
     },
     "2026-12-13": {"theme": "Trust"},
-    "2026-12-20": {"theme": "Gratitude"}
+    "2026-12-20": {"theme": "Gratitude"},
+    "2026-12-27": {"theme": "Prepare the Way"}
   },
   "days": {
     "2026-11-15": {
@@ -2458,6 +2459,398 @@
         "father": "Saint John Chrysostom",
         "work": "Homily XVIII on Romans",
         "source_url": "https://ccel.org/ccel/s/schaff/npnf111"
+      }
+    },
+    "2026-12-27": {
+      "side": "Prepare ye the way of the LORD",
+      "audio_url": "/audio/2026-12-27.mp3",
+      "verses": [
+        {
+          "ref": "Isaiah 40:3",
+          "text": "The voice of him that crieth in the wilderness, Prepare ye the way of the LORD, make straight in the desert a highway for our God."
+        },
+        {
+          "ref": "Matthew 3:3",
+          "text": "For this is he that was spoken of by the prophet Esaias, saying, The voice of one crying in the wilderness, Prepare ye the way of the Lord, make his paths straight."
+        },
+        {
+          "ref": "Mark 1:3",
+          "text": "The voice of one crying in the wilderness, Prepare ye the way of the Lord, make his paths straight."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Isaiah 40:3, the voice of him that crieth in the wilderness says, Prepare ye the way of the LORD, make straight in the desert a highway for whom?",
+          "choices": [
+            "For our God",
+            "For the king",
+            "For the nations"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In Matthew 3:3, this is he that was spoken of by which prophet?",
+          "choices": [
+            "Esaias",
+            "Jeremy",
+            "Daniel"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Mark 1:3, the voice of one crying in the wilderness says, Prepare ye the way of the Lord, make his paths what?",
+          "choices": [
+            "Plain",
+            "Broad",
+            "Straight"
+          ],
+          "answer": 2
+        }
+      ],
+      "commentary": {
+        "text": "Seest thou that both by the words of the prophet, and by his own preaching, this one thing is manifested alone; that he was come, making a way and preparing beforehand, not bestowing the gift, which was the remission, but ordering in good time the souls of such as should receive the God of all?",
+        "father": "Saint John Chrysostom",
+        "work": "Homily X on Matthew",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf110"
+      }
+    },
+    "2026-12-28": {
+      "side": "The angel Gabriel was sent from God",
+      "audio_url": "/audio/2026-12-28.mp3",
+      "verses": [
+        {
+          "ref": "Daniel 9:21",
+          "text": "Yea, whiles I was speaking in prayer, even the man Gabriel, whom I had seen in the vision at the beginning, being caused to fly swiftly, touched me about the time of the evening oblation."
+        },
+        {
+          "ref": "Luke 1:19",
+          "text": "And the angel answering said unto him, I am Gabriel, that stand in the presence of God; and am sent to speak unto thee, and to shew thee these glad tidings."
+        },
+        {
+          "ref": "Luke 1:26",
+          "text": "And in the sixth month the angel Gabriel was sent from God unto a city of Galilee, named Nazareth,"
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Daniel 9:21, the man Gabriel touched Daniel about the time of what?",
+          "choices": [
+            "The morning sacrifice",
+            "The evening oblation",
+            "The midnight watch"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 1,
+          "q": "In Luke 1:19, the angel answering said unto him, I am Gabriel, that stand in the presence of whom?",
+          "choices": [
+            "God",
+            "The king",
+            "The high priest"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Luke 1:26, in the sixth month the angel Gabriel was sent from God unto a city of Galilee, named what?",
+          "choices": [
+            "Nazareth",
+            "Bethlehem",
+            "Jerusalem"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "When He was about to be born of a Virgin, Gabriel was then His servant, having received His service as a peculiar dignity.",
+        "father": "Saint Cyril of Jerusalem",
+        "work": "Catechetical Lecture 10",
+        "source_url": "https://www.newadvent.org/fathers/310110.htm"
+      }
+    },
+    "2026-12-29": {
+      "side": "Bring forth therefore fruits meet for repentance",
+      "audio_url": "/audio/2026-12-29.mp3",
+      "verses": [
+        {
+          "ref": "Isaiah 40:4",
+          "text": "Every valley shall be exalted, and every mountain and hill shall be made low: and the crooked shall be made straight, and the rough places plain:"
+        },
+        {
+          "ref": "Matthew 3:2",
+          "text": "And saying, Repent ye: for the kingdom of heaven is at hand."
+        },
+        {
+          "ref": "Matthew 3:8",
+          "text": "Bring forth therefore fruits meet for repentance:"
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Isaiah 40:4, every valley shall be exalted, and the crooked shall be made what?",
+          "choices": [
+            "Straight",
+            "Smooth only",
+            "Narrow"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In Matthew 3:2, repent ye: for what is at hand?",
+          "choices": [
+            "The kingdom of heaven",
+            "The day of the feast",
+            "The harvest"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Matthew 3:8, bring forth therefore fruits meet for what?",
+          "choices": [
+            "The temple",
+            "The sabbath",
+            "Repentance"
+          ],
+          "answer": 2
+        }
+      ],
+      "commentary": {
+        "text": "But by repentance I mean, not only to forsake our former evil deeds, but also to show forth good deeds greater than those.",
+        "father": "Saint John Chrysostom",
+        "work": "Homily X on Matthew",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf110"
+      }
+    },
+    "2026-12-30": {
+      "side": "He shall prepare the way before me",
+      "audio_url": "/audio/2026-12-30.mp3",
+      "verses": [
+        {
+          "ref": "Malachi 3:1",
+          "text": "Behold, I will send my messenger, and he shall prepare the way before me: and the Lord, whom ye seek, shall suddenly come to his temple, even the messenger of the covenant, whom ye delight in: behold, he shall come, saith the LORD of hosts."
+        },
+        {
+          "ref": "Mark 1:2",
+          "text": "As it is written in the prophets, Behold, I send my messenger before thy face, which shall prepare thy way before thee."
+        },
+        {
+          "ref": "Luke 1:76",
+          "text": "And thou, child, shalt be called the prophet of the Highest: for thou shalt go before the face of the Lord to prepare his ways;"
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Malachi 3:1, behold, I will send my messenger, and he shall prepare the way before whom?",
+          "choices": [
+            "Before me",
+            "Before the king",
+            "Before Moses"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In Mark 1:2, as it is written in the prophets, Behold, I send my messenger before thy face, which shall prepare thy way before whom?",
+          "choices": [
+            "Thee",
+            "The priests",
+            "The elders"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Luke 1:76, thou, child, shalt be called the prophet of the Highest: for thou shalt go before the face of the Lord to prepare his what?",
+          "choices": [
+            "Temple",
+            "Throne",
+            "Ways"
+          ],
+          "answer": 2
+        }
+      ],
+      "commentary": {
+        "text": "And it was on account of this that he, turning them to their Lord, prepared, in the spirit and power of Elias, a perfect people for the Lord.",
+        "father": "Saint Irenaeus of Lyons",
+        "work": "Against Heresies, Book 3, Chapter 10",
+        "source_url": "https://www.newadvent.org/fathers/0103310.htm"
+      }
+    },
+    "2026-12-31": {
+      "side": "Behold, a virgin shall conceive, and bear a son",
+      "audio_url": "/audio/2026-12-31.mp3",
+      "verses": [
+        {
+          "ref": "Isaiah 7:14",
+          "text": "Therefore the Lord himself shall give you a sign; Behold, a virgin shall conceive, and bear a son, and shall call his name Immanuel."
+        },
+        {
+          "ref": "Luke 1:28",
+          "text": "And the angel came in unto her, and said, Hail, thou that art highly favoured, the Lord is with thee: blessed art thou among women."
+        },
+        {
+          "ref": "Luke 1:31",
+          "text": "And, behold, thou shalt conceive in thy womb, and bring forth a son, and shalt call his name JESUS."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Isaiah 7:14, behold, a virgin shall conceive, and bear a son, and shall call his name what?",
+          "choices": [
+            "Immanuel",
+            "John",
+            "David"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In Luke 1:28, the angel came in unto her, and said, Hail, thou that art highly favoured, who is with thee?",
+          "choices": [
+            "The Lord",
+            "The prophet",
+            "The priest"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Luke 1:31, thou shalt conceive in thy womb, and bring forth a son, and shalt call his name what?",
+          "choices": [
+            "John",
+            "Zacharias",
+            "JESUS"
+          ],
+          "answer": 2
+        }
+      ],
+      "commentary": {
+        "text": "But the Virgin Mary received faith and joy, when the angel Gabriel announced the good tidings to her that the Spirit of the Lord would come upon her, and the power of the Highest would overshadow her: wherefore also the Holy Thing begotten of her is the Son of God; and she replied, Be it unto me according to thy word.",
+        "father": "Saint Justin Martyr",
+        "work": "Dialogue with Trypho, Chapter 100",
+        "source_url": "https://www.newadvent.org/fathers/01287.htm"
+      }
+    },
+    "2027-01-01": {
+      "side": "Behold, I will do a new thing",
+      "audio_url": "/audio/2027-01-01.mp3",
+      "verses": [
+        {
+          "ref": "Isaiah 43:19",
+          "text": "Behold, I will do a new thing; now it shall spring forth; shall ye not know it? I will even make a way in the wilderness, and rivers in the desert."
+        },
+        {
+          "ref": "2 Corinthians 5:17",
+          "text": "Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new."
+        },
+        {
+          "ref": "Revelation 21:5",
+          "text": "And he that sat upon the throne said, Behold, I make all things new. And he said unto me, Write: for these words are true and faithful."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Isaiah 43:19, behold, I will do a new thing; now it shall spring forth; I will even make a way in the wilderness, and rivers in where?",
+          "choices": [
+            "The desert",
+            "The sea",
+            "The city"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 1,
+          "q": "In 2 Corinthians 5:17, if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become what?",
+          "choices": [
+            "Old",
+            "New",
+            "Forgotten"
+          ],
+          "answer": 1
+        },
+        {
+          "verse": 2,
+          "q": "In Revelation 21:5, he that sat upon the throne said, Behold, I make all things what?",
+          "choices": [
+            "New",
+            "Old",
+            "Ready"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "This our rule of life he calls \"a new creature,\" both on account of what is past, and of what is to come; of what is past, because our soul, which had grown old with the oldness of sin, hath been all at once renewed by baptism, as if it had been created again.",
+        "father": "Saint John Chrysostom",
+        "work": "Commentary on Galatians, Chapter 6",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf113"
+      }
+    },
+    "2027-01-02": {
+      "side": "Before thou camest forth out of the womb I sanctified thee",
+      "audio_url": "/audio/2027-01-02.mp3",
+      "verses": [
+        {
+          "ref": "Jeremiah 1:5",
+          "text": "Before I formed thee in the belly I knew thee; and before thou camest forth out of the womb I sanctified thee, and I ordained thee a prophet unto the nations."
+        },
+        {
+          "ref": "Luke 2:40",
+          "text": "And the child grew, and waxed strong in spirit, filled with wisdom: and the grace of God was upon him."
+        },
+        {
+          "ref": "Luke 2:52",
+          "text": "And Jesus increased in wisdom and stature, and in favour with God and man."
+        }
+      ],
+      "quiz": [
+        {
+          "verse": 0,
+          "q": "In Jeremiah 1:5, before I formed thee in the belly I knew thee; and before thou camest forth out of the womb I sanctified thee, and I ordained thee a prophet unto whom?",
+          "choices": [
+            "Israel only",
+            "The kings",
+            "The nations"
+          ],
+          "answer": 2
+        },
+        {
+          "verse": 1,
+          "q": "In Luke 2:40, the child grew, and waxed strong in spirit, filled with wisdom: and the grace of God was upon whom?",
+          "choices": [
+            "Him",
+            "The shepherds",
+            "The wise men"
+          ],
+          "answer": 0
+        },
+        {
+          "verse": 2,
+          "q": "In Luke 2:52, Jesus increased in wisdom and stature, and in favour with whom?",
+          "choices": [
+            "God and man",
+            "The rulers",
+            "The scribes"
+          ],
+          "answer": 0
+        }
+      ],
+      "commentary": {
+        "text": "It is God who even now creates the children in the womb, as it is written in Job, Hast thou not poured me out as milk, and curdled me like cheese?",
+        "father": "Saint Cyril of Jerusalem",
+        "work": "Catechetical Lecture 12",
+        "source_url": "https://ccel.org/ccel/s/schaff/npnf207"
       }
     }
   },
