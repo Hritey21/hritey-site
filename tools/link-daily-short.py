@@ -1,9 +1,19 @@
 #!/usr/bin/env python3
 """Link today's public YouTube Short into data/days.json and deploy.
 
-Reads the HRITEY channel's public RSS feed, finds Shorts published on the
-given Pacific date that are not already in days.json, writes that day's
-`video` field, then commits and pushes so GitHub Pages can serve it.
+Reads the HRITEY channel's public RSS feed, finds the day's verse Short,
+writes that day's `video` field, then commits and pushes so GitHub Pages
+can serve it.
+
+Only verse videos may be linked: they are published at 12:00 PM Pacific.
+Saint videos are published at 6:00 PM Pacific and must never be linked to
+the website or app, so anything published in the evening is excluded.
+The noon window below (10:00 AM to 4:00 PM Pacific) leaves room for a
+verse video published late, e.g. 1:06 PM, while staying clear of 6:00 PM.
+A saint marker in the title also excludes a video outright, as a second
+guard, but the title alone is not trusted: later entries in a saint
+series may cite a liturgical source (e.g. Weddase Maryam) instead of
+naming a saint, which the time window still catches.
 
 Does nothing if there is no new Short, if the day already has a video,
 or if days.json has no entry for that date. Never overwrites an existing
@@ -30,7 +40,7 @@ import re
 import subprocess
 import sys
 import urllib.request
-from datetime import datetime
+from datetime import datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
@@ -49,6 +59,12 @@ FAMILY_MARKERS = (
     "kids bible story",
     "kids bible stories",
 )
+
+# Verse videos publish at noon Pacific; saint videos at 6 PM Pacific.
+VERSE_WINDOW_START = time(10, 0)
+VERSE_WINDOW_END = time(16, 0)  # exclusive
+
+SAINT_TITLE_RE = re.compile(r"\bsaint\b|\bst\.\s|\bweddase\s+maryam\b", re.I)
 
 
 def today_pt() -> str:
@@ -129,6 +145,43 @@ def is_family(entry: dict) -> bool:
     return any(m in title for m in FAMILY_MARKERS)
 
 
+def entry_published_pt(entry: dict) -> datetime | None:
+    published_pt = entry.get("published_pt")
+    if isinstance(published_pt, datetime):
+        dt = published_pt
+    else:
+        raw = entry.get("published") or ""
+        if not raw:
+            return None
+        try:
+            dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=TZ)
+    return dt.astimezone(TZ)
+
+
+def is_saint_video(entry: dict) -> bool:
+    return bool(SAINT_TITLE_RE.search(entry.get("title") or ""))
+
+
+def is_verse_video(entry: dict) -> bool:
+    """True only for a Short published in the noon-Pacific verse window.
+
+    Saint videos publish at 6 PM Pacific, so an evening (or otherwise
+    off-window) publication time excludes a video even when its title
+    names no saint. A video whose publication time cannot be determined
+    is not linked: its slot cannot be verified.
+    """
+    if is_saint_video(entry):
+        return False
+    published_pt = entry_published_pt(entry)
+    if published_pt is None:
+        return False
+    return VERSE_WINDOW_START <= published_pt.time() < VERSE_WINDOW_END
+
+
 def existing_video_ids(days: dict) -> dict[str, str]:
     """Map youtube_id -> date for every day that already has a video."""
     used = {}
@@ -157,6 +210,7 @@ def pick_short(entries: list[dict], date: str, used: dict[str, str], day: dict) 
         if e.get("youtube_id")
         and e.get("date_pt") == date
         and is_short(e)
+        and is_verse_video(e)
         and not is_family(e)
         and e["youtube_id"] not in used
     ]
@@ -292,11 +346,21 @@ def main(argv: list[str] | None = None) -> int:
     ]
     if not chosen:
         family = [e["youtube_id"] for e in today_shorts if is_family(e)]
+        saint = [e["youtube_id"] for e in today_shorts if is_saint_video(e)]
+        off_window = [
+            e["youtube_id"]
+            for e in today_shorts
+            if not is_saint_video(e) and not is_verse_video(e)
+        ]
         already = [e["youtube_id"] for e in today_shorts if e["youtube_id"] in used]
         other = [e["youtube_id"] for e in today_shorts]
         print(f"No new Daily Bread Short for {date} to link.")
         if other:
             print(f"  Shorts seen that day: {other}")
+        if saint:
+            print(f"  Skipped saint Shorts (never linked): {saint}")
+        if off_window:
+            print(f"  Skipped Shorts outside the noon-PT verse window: {off_window}")
         if family:
             print(f"  Skipped Hritey Family Shorts: {family}")
         if already:
