@@ -17,7 +17,7 @@
   var WELCOME_VERSE={ref:'Matthew 11:28',text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'};
   var WELCOME_LINE='Welcome home, your daily bread is ready';
   // Bump with every release, together with app/version.json, so open apps refresh themselves.
-  var APP_VERSION='2026-12-30.1';
+  var APP_VERSION='2026-12-30.2';
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function isStandalone(){
@@ -199,6 +199,36 @@
       return WEEKDAYS[d.getDay()]+', '+GREG_LONG[d.getMonth()]+' '+d.getDate();
     }
   }
+  // Same day in the Ethiopian/Eritrean (Ge'ez) church calendar, in Ge'ez
+  // script with Ge'ez numerals. ethiopianFor() above already handles the
+  // four-year leap cycle (Pagume gets a 6th day in a leap year); the
+  // numeral converter below is self-contained (ones/tens/hundred/ten-
+  // thousand signs, a leading 1 before ፻/፼ is dropped, as customary).
+  var ETH_WEEKDAYS_GEEZ=['ሰንበት','ሰኑይ','ሰሉስ','ራብዕ','ሓሙስ','ዓርቢ','ቀዳም'];
+  var GEEZ_ONES=['','፩','፪','፫','፬','፭','፮','፯','፰','፱'];
+  var GEEZ_TENS=['','፲','፳','፴','፵','፶','፷','፸','፹','፺'];
+  function geezNumeral(n){
+    if(!(n>0))return '';
+    var s=String(Math.floor(n));
+    if(s.length%2)s='0'+s;
+    var out='';
+    for(var i=0;i<s.length;i+=2){
+      var pair=+s.slice(i,i+2);
+      var power=(s.length-i-2)/2;
+      var mult=power===0?'':(power===1?'፻':(power===2?'፼':'፻፼'));
+      if(!pair)continue;
+      if(pair===1&&power>0){out+=mult;continue;}
+      out+=GEEZ_TENS[Math.floor(pair/10)]+GEEZ_ONES[pair%10]+mult;
+    }
+    return out;
+  }
+  function renderGeezDate(d){
+    var g=$('bread-geez-date');if(!g)return;
+    var e=ethiopianFor(d);
+    g.textContent=ETH_WEEKDAYS_GEEZ[d.getDay()]+' '+ETH_MONTHS_ET[e.month-1]+' '+
+      geezNumeral(e.day)+' '+geezNumeral(e.year)+' ዓ.ም.';
+    g.hidden=false;
+  }
   function scheduleBreadDate(){
     if(breadDateTimer)clearTimeout(breadDateTimer);
     var now=new Date();
@@ -207,7 +237,11 @@
   }
   function renderBreadDate(){
     var box=$('viewing-date');if(!box)return;
-    if(breadDateIsToday){box.textContent=formatBreadDate(new Date());box.hidden=false;}
+    if(breadDateIsToday){
+      var now=new Date();
+      box.textContent=formatBreadDate(now);box.hidden=false;
+      renderGeezDate(now);
+    }
     scheduleBreadDate();
   }
   renderBreadDate();
@@ -931,6 +965,7 @@
       var vd=parseKey(key);
       viewing.textContent='Viewing '+WEEKDAYS[vd.getDay()]+', '+GREG_LONG[vd.getMonth()]+' '+vd.getDate();
       viewing.hidden=false;back.hidden=false;
+      renderGeezDate(vd);
     }else{
       breadDateIsToday=true;back.hidden=true;
       renderBreadDate();

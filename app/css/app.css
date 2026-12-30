@@ -10,6 +10,9 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 @font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-MediumItalic.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
 @font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-Bold.woff2") format("woff2");font-weight:600 700;font-style:normal;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
 @font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-BoldItalic.woff2") format("woff2");font-weight:600 700;font-style:italic;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
+/* Self-hosted subset (weekday/month names + Ge'ez numerals only) for the
+   Ge'ez church-calendar date line; system Ethiopic faces are the fallback. */
+@font-face{font-family:"Noto Serif Ethiopic Date";src:url("../../assets/fonts/noto-serif-ethiopic-date.woff2") format("woff2");font-weight:400;font-display:swap}
 html,body,.app{
   font-variant-numeric:lining-nums tabular-nums;
   font-feature-settings:"lnum" 1,"tnum" 1;
@@ -159,6 +162,7 @@ html,body,.app{
 .view-title .eth{display:block;font-size:18px;color:var(--pom)}
 .theme-line{text-align:center;color:var(--pom);font-weight:800;font-size:20px;margin:0 0 8px}
 .viewing-date{text-align:center;font-weight:600;color:var(--pom);margin:2px 0 6px}
+.bread-geez-date{text-align:center;font-family:"Noto Serif Ethiopic Date","Noto Serif Ethiopic","Abyssinica SIL","Nyala",serif;font-weight:500;font-size:16.5px;line-height:1.35;color:var(--pom);margin:0 0 8px}
 .back-today{display:flex;align-items:center;justify-content:center;width:fit-content;margin:0 auto 10px;font-weight:600;font-size:16.5px;color:var(--pom);
   text-decoration:none;border:1.5px solid var(--pom);border-radius:999px;padding:5px 18px;background:var(--cream-2);min-height:48px}
 h3{font-size:21px;font-weight:600;margin:20px 0 8px}
