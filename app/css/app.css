@@ -10,9 +10,6 @@ body{margin:0;background:#e9d9b8;color:var(--ink);font-family:var(--serif);font-
 @font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-MediumItalic.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
 @font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-Bold.woff2") format("woff2");font-weight:600 700;font-style:normal;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
 @font-face{font-family:"Cormorant Lining";src:url("../../assets/fonts/cormorant-BoldItalic.woff2") format("woff2");font-weight:600 700;font-style:italic;font-display:swap;font-feature-settings:"lnum" 1,"tnum" 1}
-/* Self-hosted subset (weekday/month names + Ge'ez numerals only) for the
-   Ge'ez church-calendar date line; system Ethiopic faces are the fallback. */
-@font-face{font-family:"Noto Serif Ethiopic Date";src:url("../../assets/fonts/noto-serif-ethiopic-date.woff2") format("woff2");font-weight:400;font-display:swap}
 html,body,.app{
   font-variant-numeric:lining-nums tabular-nums;
   font-feature-settings:"lnum" 1,"tnum" 1;
@@ -66,8 +63,8 @@ html,body,.app{
   .header-bread .eth{font-size:13px}
 }
 .date{text-align:center;margin:12px 0 12px;font-size:18px}
-.date .eth-line{display:block;font-size:16.5px;color:var(--ink);font-family:var(--eth);font-weight:700}
-.date .eth-nums{font-family:"Cormorant Lining",var(--serif);font-weight:700;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+.date .eth-line,.bread-geez-date{display:block;font-size:16.5px;color:var(--ink);font-family:var(--eth);font-weight:700}
+.date .eth-nums,.bread-geez-date .eth-nums{font-family:"Cormorant Lining",var(--serif);font-weight:700;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
 .notice{text-align:center;font-size:15px;background:#f7ead8;border:1px solid var(--border);border-radius:10px;padding:6px 12px}
 [hidden]{display:none!important}
 
@@ -162,7 +159,7 @@ html,body,.app{
 .view-title .eth{display:block;font-size:18px;color:var(--pom)}
 .theme-line{text-align:center;color:var(--pom);font-weight:800;font-size:20px;margin:0 0 8px}
 .viewing-date{text-align:center;font-weight:600;color:var(--pom);margin:2px 0 6px}
-.bread-geez-date{text-align:center;font-family:"Noto Serif Ethiopic Date","Noto Serif Ethiopic","Abyssinica SIL","Nyala",serif;font-weight:500;font-size:16.5px;line-height:1.35;color:var(--pom);margin:0 0 8px}
+.bread-geez-date{text-align:center;margin:0 0 8px}
 .back-today{display:flex;align-items:center;justify-content:center;width:fit-content;margin:0 auto 10px;font-weight:600;font-size:16.5px;color:var(--pom);
   text-decoration:none;border:1.5px solid var(--pom);border-radius:999px;padding:5px 18px;background:var(--cream-2);min-height:48px}
 h3{font-size:21px;font-weight:600;margin:20px 0 8px}
@@ -526,7 +523,7 @@ html,body{background:var(--cream)}
   .hb-theme{font-size:18px;font-weight:700;max-width:none}
   .app .flourish{margin:8px 0 0;height:28px}
   .date{margin:8px 0 12px;font-size:19px;font-weight:700;text-align:center}
-  .date .eth-line{font-size:18px;font-weight:700;color:var(--ink)}
+  .date .eth-line,.bread-geez-date{font-size:18px;font-weight:700;color:var(--ink)}
 
   /* Even 12px gaps, cards fill the width */
   #view-home,#view-bread,#view-family{--stack-gap:12px}
@@ -655,8 +652,8 @@ html,body{background:var(--cream)}
    Ethiopic digits sit in .eth-nums (Cormorant Lining, already 700) at a
    slightly larger size so they match the weight of the Ge'ez letters. */
 .date{font-size:21px;font-weight:700;line-height:1.35;margin:14px 0 14px}
-.date .eth-line{font-size:19.5px;font-weight:700;line-height:1.45;margin-top:3px;letter-spacing:0}
-.date .eth-nums{font-size:1.07em;font-weight:700;letter-spacing:.01em}
+.date .eth-line,.bread-geez-date{font-size:19.5px;font-weight:700;line-height:1.45;margin-top:3px;letter-spacing:0}
+.date .eth-nums,.bread-geez-date .eth-nums{font-size:1.07em;font-weight:700;letter-spacing:.01em}
 .header-bread .eth,.view-title .eth{letter-spacing:0}
 
 /* 5. Home video card: the Short is no longer locked in a padded inner box.
@@ -753,7 +750,7 @@ h3{margin:22px 0 10px;line-height:1.25}
   #view-family .ep-media{width:100%;max-width:100%;margin:0 auto}
   #view-family .ep-body{padding-top:10px;text-align:center}
   .date{font-size:20px}
-  .date .eth-line{font-size:19px}
+  .date .eth-line,.bread-geez-date{font-size:19px}
 }
 
 /* ===== Dec 17 additions: Share + verse text size (issues 10-11) ===== */

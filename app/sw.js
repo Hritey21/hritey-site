@@ -1,7 +1,7 @@
 /* HRITEY app service worker — offline shell (scope: /app/) + daily push.
    Subscriptions are created in js/push.js; the sender is the Cloudflare
    Worker in /push-worker/ (it holds the VAPID private key as a secret). */
-var CACHE = 'hritey-app-v73';
+var CACHE = 'hritey-app-v74';
 // Caches the app owns besides the shell; never deleted on activate.
 var KEEP = ['hritey-content-backup', 'hritey-user-backup'];
 var SHELL = [
@@ -26,8 +26,7 @@ var SHELL = [
   '../assets/img/manuscript-band.jpg',
   '../assets/fonts/cormorant-Regular.woff2',
   '../assets/fonts/cormorant-Italic.woff2',
-  '../assets/fonts/noto-serif-ethiopic-subset.woff2',
-  '../assets/fonts/noto-serif-ethiopic-date.woff2'
+  '../assets/fonts/noto-serif-ethiopic-subset.woff2'
 ];
 self.addEventListener('install', function (event) {
   // cache: 'reload' skips the HTTP cache so a new version never installs stale files.
