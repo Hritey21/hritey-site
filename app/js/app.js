@@ -17,7 +17,7 @@
   var WELCOME_VERSE={ref:'Matthew 11:28',text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'};
   var WELCOME_LINE='Welcome home, your daily bread is ready';
   // Bump with every release, together with app/version.json, so open apps refresh themselves.
-  var APP_VERSION='2026-12-30.3';
+  var APP_VERSION='2026-12-30.4';
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function isStandalone(){
@@ -626,7 +626,8 @@
     var sunday=sundayOf(key);
     var keys=[];for(var i=0;i<7;i++)keys.push(addDays(sunday,i));
     box.appendChild(makeFolder(data,sunday,keys,'This week'));
-    $('theme-line').textContent=theme?('This week: '+theme):'';
+    // No theme line inside the Daily Bread section: the header already
+    // shows "This Week: <theme>", so repeating it here would duplicate it.
     $('header-theme').textContent=theme?('This Week: '+theme):"Today's Bread";
     safe('past-weeks',function(){renderPastWeeks(data,sunday,box);});
   }

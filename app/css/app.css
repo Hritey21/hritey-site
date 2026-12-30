@@ -157,7 +157,6 @@ html,body,.app{
 #weeks-title{font-weight:700}
 .view-title{text-align:center;font-weight:600;font-size:27px;margin:14px 0 4px}
 .view-title .eth{display:block;font-size:18px;color:var(--pom)}
-.theme-line{text-align:center;color:var(--pom);font-weight:800;font-size:20px;margin:0 0 8px}
 .viewing-date{text-align:center;font-weight:600;color:var(--pom);margin:2px 0 6px}
 .bread-geez-date{text-align:center;margin:0 0 8px}
 .back-today{display:flex;align-items:center;justify-content:center;width:fit-content;margin:0 auto 10px;font-weight:600;font-size:16.5px;color:var(--pom);
@@ -703,7 +702,6 @@ html,body{background:var(--cream)}
    breathe, folder/week rows line up, modal and small text get line-height. */
 h3{margin:22px 0 10px;line-height:1.25}
 .view-title{line-height:1.2;margin:16px 0 6px}
-.theme-line{line-height:1.3;margin-bottom:10px}
 .family-intro{line-height:1.45;margin:6px 0 14px}
 .header-bread p{line-height:1.3}
 .notice{line-height:1.4;padding:8px 12px}
