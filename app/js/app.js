@@ -17,7 +17,7 @@
   var WELCOME_VERSE={ref:'Matthew 11:28',text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'};
   var WELCOME_LINE='Welcome home, your daily bread is ready';
   // Bump with every release, together with app/version.json, so open apps refresh themselves.
-  var APP_VERSION='2026-12-24.1';
+  var APP_VERSION='2026-12-30.1';
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function isStandalone(){
@@ -182,6 +182,39 @@
     et.appendChild(document.createTextNode(' ዓ.ም.'));
     et.setAttribute('lang','ti');box.appendChild(et);
   })();
+
+  // ---- Daily Bread date: today's date under the weekly theme ---------------
+  // Shown whenever the Daily Bread view is looking at today; renderDay swaps
+  // in "Viewing ..." instead for another day. Formatted in the visitor's own
+  // local time with Intl (locale-aware, so a later language switch via
+  // <html lang>, e.g. Tigrinya, localises it too), and refreshed at local
+  // midnight — plus on return to the tab — so it never shows a stale date.
+  var breadDateIsToday=!(requestedDate&&requestedDate!==realTodayKey);
+  var breadDateTimer=null;
+  function formatBreadDate(d){
+    try{
+      return new Intl.DateTimeFormat(document.documentElement.lang||undefined,
+        {weekday:'long',month:'long',day:'numeric'}).format(d);
+    }catch(e){
+      return WEEKDAYS[d.getDay()]+', '+GREG_LONG[d.getMonth()]+' '+d.getDate();
+    }
+  }
+  function scheduleBreadDate(){
+    if(breadDateTimer)clearTimeout(breadDateTimer);
+    var now=new Date();
+    var next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);
+    breadDateTimer=setTimeout(renderBreadDate,Math.max(1000,next-now));
+  }
+  function renderBreadDate(){
+    var box=$('viewing-date');if(!box)return;
+    if(breadDateIsToday){box.textContent=formatBreadDate(new Date());box.hidden=false;}
+    scheduleBreadDate();
+  }
+  renderBreadDate();
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible')renderBreadDate();});
+  window.addEventListener('pageshow',renderBreadDate);
+  window.addEventListener('focus',renderBreadDate);
 
   // ---- Streak: one pomegranate per theme week (Sun–Sat), 7 seeds bottom-up.
   // A seed fills when that day's quiz is completed. One missed day a week is a
@@ -894,10 +927,14 @@
     // Viewing another day (e.g. a Catch up tap): say so, and offer a way back to today.
     var viewing=$('viewing-date'),back=$('back-today');
     if(key!==realTodayKey){
+      breadDateIsToday=false;
       var vd=parseKey(key);
       viewing.textContent='Viewing '+WEEKDAYS[vd.getDay()]+', '+GREG_LONG[vd.getMonth()]+' '+vd.getDate();
       viewing.hidden=false;back.hidden=false;
-    }else{viewing.hidden=true;back.hidden=true;}
+    }else{
+      breadDateIsToday=true;back.hidden=true;
+      renderBreadDate();
+    }
    });
   }
   function youtubeId(url){
