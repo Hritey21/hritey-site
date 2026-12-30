@@ -17,7 +17,7 @@
   var WELCOME_VERSE={ref:'Matthew 11:28',text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'};
   var WELCOME_LINE='Welcome home, your daily bread is ready';
   // Bump with every release, together with app/version.json, so open apps refresh themselves.
-  var APP_VERSION='2026-12-24.1';
+  var APP_VERSION='2026-12-30.4';
   function $(id){return document.getElementById(id);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function isStandalone(){
@@ -182,6 +182,57 @@
     et.appendChild(document.createTextNode(' ዓ.ም.'));
     et.setAttribute('lang','ti');box.appendChild(et);
   })();
+
+  // ---- Daily Bread date: today's date under the weekly theme ---------------
+  // Shown whenever the Daily Bread view is looking at today; renderDay swaps
+  // in "Viewing ..." instead for another day. Formatted in the visitor's own
+  // local time with Intl (locale-aware, so a later language switch via
+  // <html lang>, e.g. Tigrinya, localises it too), and refreshed at local
+  // midnight — plus on return to the tab — so it never shows a stale date.
+  var breadDateIsToday=!(requestedDate&&requestedDate!==realTodayKey);
+  var breadDateTimer=null;
+  function formatBreadDate(d){
+    try{
+      return new Intl.DateTimeFormat(document.documentElement.lang||undefined,
+        {weekday:'long',month:'long',day:'numeric'}).format(d);
+    }catch(e){
+      return WEEKDAYS[d.getDay()]+', '+GREG_LONG[d.getMonth()]+' '+d.getDate();
+    }
+  }
+  // Same day in the Ethiopian/Eritrean church calendar, rendered exactly
+  // in the style the app has always used on Home (see renderDate above):
+  // Ge'ez month name, Western numerals for day and year, then ዓ.ም. —
+  // no weekday in this line. ethiopianFor() handles the leap cycle
+  // (Pagume gets a 6th day in a leap year).
+  function renderGeezDate(d){
+    var g=$('bread-geez-date');if(!g)return;
+    var e=ethiopianFor(d);
+    g.textContent='';
+    g.appendChild(document.createTextNode(ETH_MONTHS_ET[e.month-1]+' '));
+    g.appendChild(el('span','eth-nums',e.day+', '+e.year));
+    g.appendChild(document.createTextNode(' ዓ.ም.'));
+    g.hidden=false;
+  }
+  function scheduleBreadDate(){
+    if(breadDateTimer)clearTimeout(breadDateTimer);
+    var now=new Date();
+    var next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);
+    breadDateTimer=setTimeout(renderBreadDate,Math.max(1000,next-now));
+  }
+  function renderBreadDate(){
+    var box=$('viewing-date');if(!box)return;
+    if(breadDateIsToday){
+      var now=new Date();
+      box.textContent=formatBreadDate(now);box.hidden=false;
+      renderGeezDate(now);
+    }
+    scheduleBreadDate();
+  }
+  renderBreadDate();
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible')renderBreadDate();});
+  window.addEventListener('pageshow',renderBreadDate);
+  window.addEventListener('focus',renderBreadDate);
 
   // ---- Streak: one pomegranate per theme week (Sun–Sat), 7 seeds bottom-up.
   // A seed fills when that day's quiz is completed. One missed day a week is a
@@ -575,7 +626,8 @@
     var sunday=sundayOf(key);
     var keys=[];for(var i=0;i<7;i++)keys.push(addDays(sunday,i));
     box.appendChild(makeFolder(data,sunday,keys,'This week'));
-    $('theme-line').textContent=theme?('This week: '+theme):'';
+    // No theme line inside the Daily Bread section: the header already
+    // shows "This Week: <theme>", so repeating it here would duplicate it.
     $('header-theme').textContent=theme?('This Week: '+theme):"Today's Bread";
     safe('past-weeks',function(){renderPastWeeks(data,sunday,box);});
   }
@@ -894,10 +946,15 @@
     // Viewing another day (e.g. a Catch up tap): say so, and offer a way back to today.
     var viewing=$('viewing-date'),back=$('back-today');
     if(key!==realTodayKey){
+      breadDateIsToday=false;
       var vd=parseKey(key);
       viewing.textContent='Viewing '+WEEKDAYS[vd.getDay()]+', '+GREG_LONG[vd.getMonth()]+' '+vd.getDate();
       viewing.hidden=false;back.hidden=false;
-    }else{viewing.hidden=true;back.hidden=true;}
+      renderGeezDate(vd);
+    }else{
+      breadDateIsToday=true;back.hidden=true;
+      renderBreadDate();
+    }
    });
   }
   function youtubeId(url){
